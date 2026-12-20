@@ -38,7 +38,7 @@ const {
       <use href="#half" transform="translate(32 0) scale(-1 1)"/>
     </svg> اطلس سه‌بعدی مغز</p>
     <h1>مغز، از نزدیک</h1>
-    <p class="ba-sub">{name} · {lead}</p>
+    <p class="ba-sub"><button type="button" data-ba-about aria-controls="atlas-panel">{name}</button> · {lead}</p>
   </header>
 
   <div class="ba-actions">
@@ -179,6 +179,7 @@ const {
   .ba-head p, .ba-head h1 { margin: 0; }
   .ba-kicker { display: flex; align-items: center; gap: 9px; color: var(--color-red-pen); font-size: 14px; font-weight: 650; }
   .ba-head h1 { font-size: clamp(34px, 4vw, 66px); font-weight: 850; letter-spacing: -.045em; line-height: 1.65; }
+  .ba-sub button { pointer-events: auto; cursor: pointer; background: none; border: 0; padding: 0; }
   .ba-sub { font-size: 14px; color: var(--color-ink-soft); }
   .ba-actions { top: 5%; left: var(--edge); }
   .ba-actions, .ba-action, .ba-tools, .ba-topics {

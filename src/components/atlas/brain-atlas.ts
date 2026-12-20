@@ -1561,7 +1561,9 @@ class BrainAtlas {
     this.root.querySelector('[data-ba-search-toggle]')?.addEventListener('click', () => {
       this.openSearch();
     });
-    this.root.querySelector('[data-ba-about]')?.addEventListener('click', () => this.openAbout());
+    this.root.querySelectorAll('[data-ba-about]').forEach((button) => {
+      button.addEventListener('click', () => this.openAbout());
+    });
     this.root
       .querySelector('[data-ba-display-button]')
       ?.addEventListener('click', () => this.openDisplay());
