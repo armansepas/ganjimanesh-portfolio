@@ -1,5 +1,6 @@
 import { annotateReadings, englishName, EnglishTooltip } from './glossary';
 import { anatomy, headLayers, Overlays, regionLayer, tissueColor, type Layer } from './layers';
+import { waitForFrame } from './first-frame';
 import { Tissue } from './tissue';
 // Interactive brain atlas for the portfolio.
 // Geometry: merged + meshopt-compressed region meshes in public/brain-atlas.
@@ -351,6 +352,17 @@ export class BrainAtlas {
       walk(this.data.regions);
       this.annotate = annotateReadings(this.meshRegions);
 
+      const paper = new Image();
+      paper.src = '/paper/fiber.png';
+      const mark = this.root.querySelector('.ba-loading-mark');
+      const strokes = mark?.getAnimations({ subtree: true })
+        .filter(animation => animation.effect?.getTiming().iterations !== Infinity) ?? [];
+      // A missing paper texture, fallback font or cancelled animation must
+      // never prevent access to the atlas.
+      const heroReady = Promise.allSettled([
+        document.fonts.ready, paper.decode(), ...strokes.map(animation => animation.finished),
+      ]);
+
       await this.loadSurface();
       const initial = this.byCode.get(location.hash.slice(1));
       if (initial?.model && !initial.surface) await this.ensureInternal();
@@ -359,10 +371,18 @@ export class BrainAtlas {
 
       // Direct links can change the canvas bounds by opening a drawer.
       // Render with the final camera before removing the loading overlay.
-      this.resize();
-      copyCam(this.goal, this.cam);
-      cancelAnimationFrame(this.frame);
-      this.animate();
+      const gl = this.renderer.getContext() as WebGL2RenderingContext;
+      let renderedFrame: number;
+      do {
+        this.resize();
+        copyCam(this.goal, this.cam);
+        cancelAnimationFrame(this.frame);
+        this.animate();
+        renderedFrame = this.renderer.info.render.frame;
+        await Promise.all([heroReady, waitForFrame(gl)]);
+        // A resize during startup can clear the drawing buffer and queue a
+        // replacement frame. Only reveal the frame we actually waited for.
+      } while (this.frame || this.renderer.info.render.frame !== renderedFrame);
       this.root.classList.add('is-ready');
       this.root.classList.remove('is-loading');
     } catch (error) {
