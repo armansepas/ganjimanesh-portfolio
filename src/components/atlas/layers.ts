@@ -21,6 +21,7 @@ export const headLayers = {
 };
 export const anatomy = {
   veins: 'وریدهای سطحی',
+  microvessels: 'وریدهای ظریف و مویرگ‌ها',
   arteries: 'شریان‌ها',
   fluid: 'مایع مغزی‌نخاعی در بطن‌ها',
   nerves: 'اعصاب مغزی',

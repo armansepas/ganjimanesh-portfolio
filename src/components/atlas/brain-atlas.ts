@@ -664,6 +664,8 @@ export class BrainAtlas {
       this.spread,
     );
     const revealLayer = this.revealLayer && !this.selected && !this.activeLayer;
+    this.tissue.setVessels(this.enabled.has('microvessels')
+      ? this.overlays.opacity.get('microvessels') ?? 1 : 0);
     this.tissue.setExposure(this.isolated ? 1 : this.spread, this.surfaceOpacity);
     const inside = this.surfaceOpacity < 1 || this.sliceValue < 1 || this.spread > 0;
     // The reconstructed sheet covers the assembled cortex. Use the closed
@@ -1337,6 +1339,11 @@ export class BrainAtlas {
     const wasHead = this.showingHead;
     if (enabled) this.enabled.add(key);
     else this.enabled.delete(key);
+    if (key === 'microvessels') {
+      if (enabled) this.appearance = 'tissue';
+      this.applyMaterials();
+      return;
+    }
     if (key !== 'veins' && key !== 'fluid') {
       const previous = this.home.radius;
       this.updateHome();
@@ -1404,7 +1411,8 @@ export class BrainAtlas {
         </label>`
                   : ''
               }
-              ${key in headLayers ? `<input type="range" min="0.04" max="1" step="0.01" data-alpha="${key}" aria-label="کدری ${label}" value="${this.overlays.opacity.get(key as Layer) ?? 1}" hidden>` : ''}`,
+              ${key === 'microvessels' ? '<small data-micro-note hidden>مسیر رگ‌ها در نمای بافت طبیعی شبیه‌سازی شده است.</small>' : ''}
+              ${key in headLayers || key === 'microvessels' ? `<input type="range" min="0.04" max="1" step="0.01" data-alpha="${key}" aria-label="کدری ${label}" value="${this.overlays.opacity.get(key as Layer) ?? 1}" hidden>` : ''}`,
           )
           .join('')}
         <small data-fixed-note hidden>برای نمایش پوشش‌های مغز فاصله را به صفر برگردانید.</small>
@@ -1490,6 +1498,7 @@ export class BrainAtlas {
       input('[data-fixed-note]').hidden =
         !this.spread ||
         !(this.enabled.has('veins') || (!this.showingHead && this.enabled.has('cranium')));
+      input('[data-micro-note]').hidden = !this.enabled.has('microvessels');
       input('[data-vein-note]').hidden = !this.enabled.has('veins');
       input('[data-fade-note]').hidden = !this.revealLayer;
       styles.forEach((button) =>
@@ -1528,6 +1537,7 @@ export class BrainAtlas {
       (button) =>
         (button.onclick = () => {
           this.appearance = button.dataset.style!;
+          if (this.appearance !== 'tissue') this.enabled.delete('microvessels');
           this.applyMaterials();
           sync();
         }),

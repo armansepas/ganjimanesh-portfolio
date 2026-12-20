@@ -40,6 +40,11 @@ and guide return HTTP 200 and submit the sitemap in Search Console.
 
 ## Explore
 
+- In «لایه‌های آناتومی», enable «وریدهای ظریف و مویرگ‌ها» for a branching
+  vessel pattern and wet highlights in tissue mode. The slider controls both.
+  These paths are illustrative. The separate large vein layer can be combined
+  with them. Switching away from tissue mode turns the fine pattern off.
+
 - Drag or use the arrow keys to rotate. Zoom with the wheel, pinch, or + and −.
   Double-click or press R to reset.
 - Open «نمایش و برش» for region colors, the default tissue rendering, the original
