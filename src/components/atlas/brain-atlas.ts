@@ -33,6 +33,10 @@ type ReadingLayer = {
   label: string;
   example: string;
   note: string;
+  detail: string;
+  group: string;
+  aliases?: string;
+  source?: string;
   codes: string[];
 };
 
@@ -697,6 +701,7 @@ class BrainAtlas {
       this.clearSelection();
       return;
     }
+    const topic = this.activeLayer;
     this.activeLayer = null;
 
     if (!fromCanvas) {
@@ -710,7 +715,7 @@ class BrainAtlas {
     this.hideHover();
     this.applyMaterials();
     this.updateUrl(region.code);
-    if (open) this.openDetail(region);
+    if (open) this.openDetail(region, topic);
     this.announce(region.fa);
     if (!region.surface && !this.internalLoaded) {
       this.ensureInternal().then(() => {
@@ -818,21 +823,72 @@ class BrainAtlas {
   }
 
   // ——— UI ———————————————————————————————————————————————
-  openTopics() {
+  private topicQuery = '';
+
+  openTopics(query = '') {
+    if (this.activeLayer) {
+      this.activeLayer = null;
+      this.applyMaterials();
+    }
+    const groups = new Set(this.layers.map((layer) => layer.group));
     this.openDrawer(
       `
       <div class="ba-drawer-head"><h2 class="ba-drawer-title">مغز در زندگی روزمره</h2>
       <button class="ba-close" data-ba-close aria-label="بستن">×</button></div>
-      <div class="ba-topic-grid">${this.layers
+      <label class="ba-search">
+        <span class="sr-only">جست‌وجوی موضوع یا ساختار</span>
+        <input type="search" data-topic-search placeholder="موضوع یا ساختار مغز، مثلاً ADHD، نقص توجه یا هیپوکامپ" autocomplete="off">
+      </label>
+      ${[...groups]
         .map(
-          (layer) => `<button class="ba-topic" data-topic="${layer.id}">
-      <strong>${this.esc(layer.label)}</strong>${this.esc(layer.example)}</button>`,
+          (group) => `<section data-topic-group>
+        <h3 class="ba-list-label">${this.esc(group)}</h3>
+        <div class="ba-topic-grid">${this.layers
+          .filter((layer) => layer.group === group)
+          .map(
+            (layer) => `<button class="ba-topic" data-topic="${layer.id}">
+          <strong>${this.esc(layer.label)}</strong>${this.esc(layer.example)}</button>`,
+          )
+          .join('')}</div>
+        </section>`,
         )
-        .join('')}</div>
+        .join('')}
+      <p class="ba-desc" role="status" data-topic-empty hidden>موضوعی پیدا نشد. نام دیگری را امتحان کنید.</p>
     `,
       'close',
       true,
     );
+    const input = this.root.querySelector<HTMLInputElement>('[data-topic-search]')!;
+    const normalize = (value: string) =>
+      value
+        .toLowerCase()
+        .replace(/ي/g, 'ی')
+        .replace(/ك/g, 'ک')
+        .replace(/[\s\u200c\u064b-\u065f-]/g, '');
+    const entries = this.layers.map((layer) => {
+      const names = layer.codes.map((code) => this.byCode.get(code)?.fa);
+      return {
+        button: this.root.querySelector<HTMLButtonElement>(`[data-topic="${layer.id}"]`)!,
+        terms: [layer.label, layer.aliases || '', layer.group, ...names].map((term) =>
+          normalize(term || ''),
+        ),
+      };
+    });
+    const filter = () => {
+      this.topicQuery = input.value;
+      const q = normalize(input.value);
+      for (const { button, terms } of entries)
+        button.hidden = !terms.some((term) => term.includes(q));
+      this.root.querySelectorAll<HTMLElement>('[data-topic-group]').forEach((group) => {
+        group.hidden = !group.querySelector('[data-topic]:not([hidden])');
+      });
+      this.root.querySelector<HTMLElement>('[data-topic-empty]')!.hidden = entries.some(
+        (entry) => !entry.button.hidden,
+      );
+    };
+    input.value = query;
+    input.oninput = filter;
+    filter();
   }
 
   openDrawer(html: string, focus?: 'search' | 'close' | null, sheet = false) {
@@ -1079,7 +1135,7 @@ class BrainAtlas {
     });
   }
 
-  openDetail(region: Region) {
+  openDetail(region: Region, topic: ReadingLayer | null) {
     const layers = this.layers.filter((item) => item.codes.includes(region.code || ''));
     const path = this.displayPath(region);
     const related = this.byCode.get(region.next);
@@ -1088,6 +1144,7 @@ class BrainAtlas {
         <p class="ba-eyebrow">${this.esc(path.slice(-2).join(' · ') || 'ساختار')}</p>
         <button class="ba-close" data-ba-close type="button" aria-label="بستن">×</button>
       </div>
+      ${topic ? `<button class="ba-text-button" data-topic="${topic.id}">بازگشت به ${this.esc(topic.label)}</button>` : ''}
       <h2 class="ba-detail-title">${this.esc(region.fa)}</h2>
       ${region.latin ? `<p class="ba-latin" dir="ltr">${this.esc(region.latin)}</p>` : ''}
       <p class="ba-desc">${this.esc(region.description)}</p>
@@ -1136,11 +1193,15 @@ class BrainAtlas {
         </div>
         <button class="ba-close" data-ba-close type="button" aria-label="بستن">×</button>
       </div>
-      <div class="ba-sheet-content"><div>
+      <div class="ba-sheet-content">
       <strong class="ba-example">${this.esc(layer.example)}</strong>
+      <div class="ba-topic-reading">
       <p class="ba-desc">${this.esc(layer.note)}</p>
-      ${layer.id === 'anxiety' ? '<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4276319/" class="ba-text-button" target="_blank" rel="noopener">مرور پژوهش‌های اضطراب و عدم قطعیت</a>' : ''}
-      </div><div><p class="ba-list-label">ساختارهای مرتبط</p>
+      <details class="ba-reading"><summary>بیشتر بخوانید</summary>
+        <p class="ba-desc">${this.esc(layer.detail)}</p>
+        ${layer.source ? `<a href="${this.esc(layer.source)}" class="ba-text-button" target="_blank" rel="noopener">مطالعهٔ منبع علمی ↗</a>` : ''}
+      </details>
+      </div><div class="ba-topic-regions"><p class="ba-list-label">ساختارهای مرتبط در مدل</p>
       <div class="ba-chips">
         ${regions
           .map(
@@ -1151,10 +1212,13 @@ class BrainAtlas {
           )
           .join('')}
       </div>
+      <p class="ba-drawer-foot">این ساختارها بخشی از شبکه‌های مرتبط‌اند. از این نقشه نمی‌توان برای تشخیص استفاده کرد.</p>
       </div></div><div class="ba-return"><button class="ba-text-button" data-ba-clear-layer type="button">بازگشت به مغز</button></div>
     `;
     this.openDrawer(html, 'close', true);
-    this.root.querySelector('[data-all]')?.addEventListener('click', () => this.openTopics());
+    this.root
+      .querySelector('[data-all]')
+      ?.addEventListener('click', () => this.openTopics(this.topicQuery));
   }
 
   openAbout() {

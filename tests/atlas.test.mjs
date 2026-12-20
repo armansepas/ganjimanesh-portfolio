@@ -27,7 +27,13 @@ test('every modeled structure has a distinct overview and expandable note', () =
 test('topics link to modeled structures', () => {
   assert.equal(new Set(atlas.layers.map((layer) => layer.id)).size, atlas.layers.length);
   for (const layer of atlas.layers) {
-    assert.ok(layer.example && layer.note && layer.codes.length, layer.id);
+    for (const field of ['label', 'group', 'example', 'note', 'detail']) {
+      assert.match(layer[field], /\p{Script=Arabic}/u, layer.id + ' ' + field);
+    }
+    assert.notEqual(layer.detail, layer.note);
+    assert.ok(layer.codes.length >= 2, layer.id);
+    assert.equal(new Set(layer.codes).size, layer.codes.length);
+    if (layer.source) assert.equal(new URL(layer.source).protocol, 'https:');
     for (const code of layer.codes) assert.ok(codes.has(code), layer.id + ' ' + code);
   }
 });

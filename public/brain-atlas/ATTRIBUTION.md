@@ -59,6 +59,16 @@ Additional references for the expanded readings include
 [basal ganglia](https://www.ncbi.nlm.nih.gov/books/NBK27905/) and
 [central nervous system](https://www.ncbi.nlm.nih.gov/books/NBK542179/).
 
+## Topic readings
+
+The expandable Persian readings link to their sources. The highlighted regions
+are examples of networks discussed in research. They cannot establish a
+diagnosis or show an individual’s brain activity. Additional reading covers
+[ADHD and inhibitory control](https://pmc.ncbi.nlm.nih.gov/articles/PMC3196255/),
+[cortical and striatal circuits](https://pmc.ncbi.nlm.nih.gov/articles/PMC9918667/),
+[attention and sleep loss](https://pmc.ncbi.nlm.nih.gov/articles/PMC4288604/)
+and [executive functions](https://pmc.ncbi.nlm.nih.gov/articles/PMC10008902/).
+
 ## Software
 
 - three.js — MIT

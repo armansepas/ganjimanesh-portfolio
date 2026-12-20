@@ -108,8 +108,11 @@ to this project.
 
 Each modeled entry in `atlas.json` has an overview (`description`), two
 expanded paragraphs (`detail` and `explore`), and a related structure code
-(`next`). Add topics to `layers` with an id, label, everyday example, note and
-region codes. The sheet reads the entire list.
+(`next`). Each topic in `layers` has an `id`, Persian `group`, `label`, everyday
+`example`, overview (`note`), expandable `detail` and modeled region `codes`.
+Include an HTTPS `source` for clinical readings. Optional `aliases` support
+alternate names. The sheet searches these alongside group and structure names.
+The same codes drive the 3D view and links back from each structure.
 
 The tissue finish uses a precomputed byte of
 ambient visibility per original surface vertex. After changing `surface.glb`,
