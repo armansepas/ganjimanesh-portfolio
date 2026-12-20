@@ -148,6 +148,7 @@
   bottom: 4vh;
   overflow: auto;
   scrollbar-width: thin;
+  scrollbar-gutter: stable;
   width: calc(var(--desk) - var(--edge));
   padding: 0 clamp(18px, 2.6vw, 42px) 22px;
   background: #f2eee4;
@@ -454,4 +455,31 @@
 }
 .lab-check .lab-omit {
   margin-top: 5px;
+}
+.lab-message {
+  display: grid;
+}
+.lab-message > span {
+  grid-area: 1 / 1;
+}
+.lab-message > [aria-hidden] {
+  visibility: hidden;
+  user-select: none;
+}
+/* Each group shares the same four slots, sized by the longest card in each. */
+.lab-options button[hidden] {
+  display: block;
+  visibility: hidden;
+}
+.lab-options button:nth-child(4n + 1) {
+  grid-area: 1 / 1;
+}
+.lab-options button:nth-child(4n + 2) {
+  grid-area: 1 / 2;
+}
+.lab-options button:nth-child(4n + 3) {
+  grid-area: 2 / 1;
+}
+.lab-options button:nth-child(4n) {
+  grid-area: 2 / 2;
 }

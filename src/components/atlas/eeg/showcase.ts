@@ -13,6 +13,12 @@ const next = (label: string) =>
   `<button class="lab-next" data-next><span>${label}</span>${arrow}</button>`;
 const back = `<button data-prev>${arrow}<span>مرحلهٔ قبل</span></button>`;
 
+// Stack alternatives in one grid cell so wrapping is measured at the current font and width.
+function message(name: string, alternatives: string[], current = '') {
+  return `<p class="lab-message"><span data-${name} role="status">${current}</span>
+    ${alternatives.map((text) => `<span aria-hidden="true">${text}</span>`).join('')}</p>`;
+}
+
 export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
   const root = atlas.root;
   const saved = {
@@ -208,7 +214,11 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
         <button data-case="${i}" ${item.group === lesson.group ? '' : 'hidden'} aria-pressed="${lesson === item}"><b>${item.title}</b><span>${completed.has(item.id) ? '✓ بررسی شد' : item.event}</span></button>`,
         )
         .join('')}</div>
-      <p data-context>${lesson.context}</p>
+      ${message(
+        'context',
+        cases.map((item) => item.context),
+        lesson.context,
+      )}
       ${next(prepared ? 'پخش نمونه' : 'شروع آماده‌سازی')}
       ${prepared ? '<button data-restart>تکرار از ابتدا</button>' : ''}
       <small>بازپخش ثبت‌های پژوهشی PhysioNet با مدل آموزشی. این نمایش داده‌ای از شما نمی‌گیرد و برای تشخیص یا خواندن افکار نیست. <a href="/eeg/CREDITS.md" target="_blank" rel="noopener">منابع و روش محاسبه ↗</a></small>`,
@@ -279,6 +289,10 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
       opacity.value = '58';
       cap.opacity(0.58);
     }
+    const instructions =
+      'روی نام هر الکترود بزنید تا ژل اضافه شود. سبز شدن نشانهٔ تکمیل این تمرین است.';
+    const connected =
+      'هر سه اتصال آماده‌اند. تقویت‌کننده سیگنال‌های ضعیف را برای ثبت دیجیتال آماده می‌کند.';
     caption.textContent = 'ژل رسانا · بررسی تماس الکترودها';
     stage(
       2,
@@ -286,7 +300,7 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
       `
       <p>کارشناس از ژل رسانا برای بهتر شدن تماس الکترود با پوست سر استفاده می‌کند، امپدانس را می‌سنجد و اتصال به تقویت‌کنندهٔ پشت کلاه را بررسی می‌کند.</p>
       <div class="lab-contacts" dir="ltr">${targets.map((name) => `<button data-contact="${name}">${name}</button>`).join('')}</div>
-      <p data-quality role="status">روی نام هر الکترود بزنید تا ژل اضافه شود. سبز شدن نشانهٔ تکمیل این تمرین است.</p>
+      ${message('quality', [instructions, connected], instructions)}
       ${next('اتصال و شروع ثبت')}
       <small>این مرحله شبیه‌سازی است. در ثبت واقعی، تماس همهٔ الکترودها و کیفیت سیگنال بررسی می‌شود.</small>`,
     );
@@ -310,7 +324,7 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
       if (ready.length)
         get('[data-quality]').textContent = start.disabled
           ? `${fa(ready.length)} از ۳ اتصال آماده شد.`
-          : 'هر سه اتصال آماده‌اند. تقویت‌کننده سیگنال‌های ضعیف را برای ثبت دیجیتال آماده می‌کند.';
+          : connected;
     }
     syncContacts();
     buttons.forEach(
@@ -380,6 +394,8 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
   }
   function playback(resume = false) {
     cap.fit(1);
+    const before = `بازهٔ اول · ${lesson.before} — کارشناس پیش از مقایسه، اثر پلک زدن، حرکت و نویز را بررسی می‌کند.`;
+    const after = `بازهٔ دوم · ${lesson.after} — کانال ${channel()} را دنبال کنید.`;
     if (!resume) seconds = reduced ? 1 : 0;
     stage(
       3,
@@ -387,7 +403,7 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
       `${monitor()}
       <div class="lab-transport"><button data-play></button>
       <input type="range" aria-label="زمان بازپخش" min="0" max="8" step=".01" value="0" dir="ltr" data-scrub></div>
-      <p data-event role="status"></p>
+      ${message('event', [before, after])}
       ${next('مقایسهٔ کمی')}
       <small>خط طلایی مرز دو قطعه است. این قطعه‌ها ممکن است پیوسته نباشند. ${lesson.group === 3 ? 'در هر دو بازه دستور یکسان است.' : 'نور روی مدل فقط راهنمای آناتومی است و از روی امواج محاسبه نشده است.'}</small>`,
     );
@@ -403,9 +419,7 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
       analyze.disabled = seconds < 8;
       const task = seconds >= 4;
       if (task !== lastTask) {
-        get('[data-event]').textContent = task
-          ? `بازهٔ دوم · ${lesson.after} — کانال ${channel()} را دنبال کنید.`
-          : `بازهٔ اول · ${lesson.before} — کارشناس پیش از مقایسه، اثر پلک زدن، حرکت و نویز را بررسی می‌کند.`;
+        get('[data-event]').textContent = task ? after : before;
         lastTask = task;
       }
     }
@@ -484,6 +498,11 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
         ? sensitivity(reversals[0])
         : 'هر چهار حذف را که امتحان کنیم، اندازهٔ اختلاف عوض می‌شود ولی جهت آن ثابت می‌ماند.'
       : `از چهار کانال، ${fa(rises)} کانال افزایش و ${fa(4 - rises)} کانال کاهش دارند. این نتیجه فقط برای این دو قطعه است.`;
+    const feedback = answers.map((_, i) =>
+      i === answers.length - 1
+        ? 'از این مقایسه نمی‌توان اضطراب یا افکار فرد را تشخیص داد. برای شناخت احساس او به گفت‌وگو و اطلاعات بیشتری نیاز داریم.'
+        : (i === answer ? 'درست است. ' : 'دوباره بررسی کنید. ') + evidence,
+    );
     stage(
       4,
       'از موج تا عدد',
@@ -493,10 +512,10 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
       <details class="lab-check" ${challenge || omitted >= 0 ? 'open' : ''}><summary>اگر یک ثانیه را کنار بگذاریم چه می‌شود؟</summary>
       <small>یک ثانیه را از هر دو قطعه موقتاً حذف کنید. این آزمایش حساسیت میانگین را نشان می‌دهد و به معنی وجود نویز در آن ثانیه نیست. اعداد بالا همیشه برای کل ثبت‌اند.</small>
       <div class="lab-omit">${[0, 1, 2, 3].map((i) => `<button data-omit="${i}" aria-pressed="${omitted === i}">ثانیهٔ ${fa(i + 1)}</button>`).join('')}</div>
-      <p data-result role="status">${omitted >= 0 ? sensitivity(omitted) : ''}</p></details>
+      ${message('result', [0, 1, 2, 3].map(sensitivity), omitted >= 0 ? sensitivity(omitted) : '')}</details>
       <p>${question}</p>
       <div class="lab-quiz">${answers.map((text) => `<button>${text}</button>`).join('')}</div>
-      <p role="status" data-feedback></p>
+      ${message('feedback', feedback)}
       ${next('پایان ثبت و دریافت گزارش')}<button data-replay>بازپخش</button>`,
     );
     cue();
@@ -515,10 +534,7 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
       (button, i) =>
         (button.onclick = () => {
           selectedAnswer = i;
-          get('[data-feedback]').textContent =
-            i === answers.length - 1
-              ? 'از این مقایسه نمی‌توان اضطراب یا افکار فرد را تشخیص داد. برای شناخت احساس او به گفت‌وگو و اطلاعات بیشتری نیاز داریم.'
-              : (i === answer ? 'درست است. ' : 'دوباره بررسی کنید. ') + evidence;
+          get('[data-feedback]').textContent = feedback[i];
           buttons.forEach((b, j) => b.setAttribute('aria-pressed', String(i === j)));
           buttons.forEach((b, j) => b.classList.toggle('ok', i === answer && i === j));
         }),
