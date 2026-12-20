@@ -1352,29 +1352,20 @@ export class BrainAtlas {
     const html = `
       <div class="ba-drawer-head">
         <div>
-          <p class="ba-eyebrow">درباره</p>
+          <p class="ba-eyebrow">درباره من</p>
           <h2 class="ba-drawer-title">${this.esc(name)}</h2>
         </div>
         <button class="ba-close" data-ba-close type="button" aria-label="بستن">×</button>
       </div>
-      <p class="ba-about-lead">${this.esc(lead)} · ارزیابی سازمانی بر پایه‌ی داده‌ی مغزی · ${this.esc(
-        location,
-      )}</p>
-      <p class="ba-desc">
-        کارشناسی ارشد علوم شناختی و کارشناسی روان‌شناسی.
-        همکار ارزیابی سازمانی در انستیتو مغز ایماژ و مدیر پروژه در کلینیک ایماژ.
-        با QEEG، نوروفیدبک، tDCS و ارزیابی شناختی کار می‌کنم.
-      </p>
-      <p class="ba-desc">
-        این اطلس، شکل تعاملی همان کار است: قبل از عدد، ساختار را ببینیم؛
-        قبل از برچسب، پرسش را روشن کنیم.
-      </p>
+      <p class="ba-about-lead">${this.esc(lead)} · ${this.esc(location)}</p>
+      <p class="ba-desc">من مهدیه گنجی‌منش هستم. در انستیتو مغز ایماژ با تیم ارزیابی سازمانی روی داده‌های نوار مغز کار می‌کنم و در کلینیک ایماژ مدیریت پروژه‌های آموزشی و درمانی را بر عهده دارم.</p>
       <div class="ba-detail-actions">
-        <a class="ba-text-button" href="mailto:${this.esc(email)}">ایمیل</a>
-        <button class="ba-text-button" data-ba-display type="button">تنظیم نمایش</button>
+        <a class="ba-text-button" href="/guide/about/">سوابق و پژوهش‌های من</a>
+        <a class="ba-text-button" href="mailto:${this.esc(email)}">ایمیل به من</a>
       </div>
-      <p class="ba-desc">این اطلس آموزشی است. شبکه‌ها و برش‌ها برای تشخیص بالینی کاربرد ندارند.</p>
-      <a href="https://www.ncbi.nlm.nih.gov/books/NBK10799/" class="ba-text-button" target="_blank" rel="noopener">مرجع مطالعهٔ علوم اعصاب</a>
+      <p class="ba-desc">کارشناسی روان‌شناسی را در دانشکده رفاه و کارشناسی ارشد علوم شناختی را با گرایش روان‌شناسی شناختی در مؤسسه علوم شناختی گذراندم. در پایان‌نامه‌ام به این پرداختم که هدف ما از انجام یک کار چه ارتباطی با پیدا کردن چند پاسخ متفاوت یا رسیدن به یک پاسخ مشخص دارد.</p>
+      <p class="ba-desc">در این اطلس می‌توانید از تجربه‌ای آشنا مثل تمرکز در یک جمع شلوغ شروع کنید، بخش‌های مرتبط مغز را ببینید و بعد با نمونه‌های واقعی ثبت امواج مغز آشنا شوید.</p>
+      <a class="ba-text-button" href="/guide/eeg/">نمونه‌های تحلیل نوار مغز</a>
       <p class="ba-drawer-foot">مدل‌های سه‌بعدی و داده‌ی پایه: Neurotorium · برای نمونهٔ پژوهشی</p>
     `;
     this.openDrawer(html, 'close');

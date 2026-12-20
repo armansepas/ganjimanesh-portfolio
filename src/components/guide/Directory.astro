@@ -6,13 +6,13 @@ const count = (n:number) => n.toLocaleString('fa-IR');
 ---
 <header>
   <div>
-    <h1>راهنمای مغز و<br/>روان‌شناسی شناختی</h1>
+    <h1>دانشنامه مغز و<br/>روان‌شناسی شناختی</h1>
     <p class="lead">از یک پرسش روزمره شروع کنید، ساختارهای مرتبط را در اطلس پیدا کنید یا تغییر امواج مغز را در {count(cases.length)} نمونهٔ واقعی دنبال کنید.</p>
     <label hidden id="search-label">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>
-      <input type="search" aria-label="جست‌وجوی راهنما" placeholder="جست‌وجوی موضوع یا ساختار مغز…" />
+      <input type="search" aria-label="جست‌وجوی دانشنامه" placeholder="جست‌وجوی موضوع یا ساختار مغز…" />
     </label>
-    <nav aria-label="بخش‌های راهنما">
+    <nav aria-label="بخش‌های دانشنامه">
       <a href="#topics">{count(topics.length)} موضوع</a>
       <a href="#anatomy">{count(structuresIndex.length)} ساختار</a>
       <a href="/guide/eeg/">نوار مغز (EEG)</a>
