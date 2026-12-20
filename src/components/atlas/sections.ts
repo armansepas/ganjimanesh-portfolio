@@ -119,7 +119,7 @@ export class Sections {
       const material = mesh.material as THREE.MeshMatcapMaterial;
       const visible =
         !!material.clippingPlanes &&
-        material.visible &&
+        material.userData.section &&
         material.opacity === 1 &&
         box.setFromObject(mesh).intersectsPlane(this.plane);
       let group = this.groups.get(mesh);

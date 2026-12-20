@@ -1,20 +1,63 @@
 import * as THREE from 'three';
 
-// No drawn vessels, hatching or normal-map stripes. Broad camera-relative
-// lighting keeps small internal structures legible while rotating the model.
+// One tileable 3D field shared by all pieces. Sample it at fixed specimen
+// coordinates so texture follows the tissue during rotation and separation.
+function textureField() {
+  const size = 64;
+  const data = new Uint8Array(size ** 3);
+  let state = 7831;
+  for (let i = 0; i < data.length; i++) {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    data[i] = state >>> 24;
+  }
+  const field = new THREE.Data3DTexture(data, size, size, size);
+  field.format = THREE.RedFormat;
+  field.wrapS = field.wrapT = field.wrapR = THREE.RepeatWrapping;
+  field.minFilter = THREE.LinearMipmapLinearFilter;
+  field.magFilter = THREE.LinearFilter;
+  field.generateMipmaps = true;
+  field.needsUpdate = true;
+  return field;
+}
+
 const shading = /* glsl */ `
-  vec3 key = normalize(vec3(-.52, .78, .71));
+  float broad = texture(field, samplePoint * .23).r - .5;
+  float fine = texture(field, samplePoint * 1.15).r - .5;
+  float grain = texture(field, samplePoint * 4.8).r - .5;
+  float height = .003*broad + .00145*fine + .00042*grain;
+  float crevice = 0.;
+  if (cerebellum) {
+    // Lobules curve around each cerebellar hemisphere. Modulate the
+    // spacing and depth of the small folia along those contours.
+    vec3 d = samplePoint - vec3(0.,-.38,-.52);
+    float band = d.y + .21*d.z - .23*d.x*d.x + .038*broad + .002*fine;
+    float phase = 297.*band + 2.5*sin(d.z*21. + d.x*7.) + 2.*sin(36.*band);
+    float ridge = .5 + .5*cos(phase);
+    float fade = 1.-smoothstep(1.2,3.5,fwidth(phase));
+    crevice = pow(ridge,2.5) * fade * (.82 + .3*cos(57.*band));
+    height -= .0027*crevice;
+  }
+  // Surface gradient of a scalar height field in view coordinates.
+  vec3 dx = dFdx(-vViewPosition), dy = dFdy(-vViewPosition);
+  vec3 u = cross(dy,normal), v = cross(normal,dx);
+  float det = dot(dx,u);
+  vec3 gradient = dFdx(height)*u + dFdy(height)*v;
+  normal = normalize(normal - sign(det)*gradient/max(abs(det),1e-9));
+
+  vec3 key = normalize(vec3(-.57, .85, .56));
   vec3 fill = normalize(vec3(.76, -.15, .5));
-  float diffuseKey = clamp((dot(normal,key) + .52) / 1.52, 0., 1.);
+  float diffuseKey = clamp((dot(normal,key) + .35) / 1.35, 0., 1.);
   float diffuseFill = clamp((dot(normal,fill) + .45) / 1.45, 0., 1.);
-  float exposure = mix(1., smoothstep(.0,1.,fold), shadowStrength);
-  vec3 occlusion = mix(vec3(.32,.21,.18), vec3(1.), exposure);
-  vec3 irradiance = vec3(.32,.29,.28)
-    + vec3(.53,.54,.53) * diffuseKey + .16 * diffuseFill;
-  float sheen = pow(max(0.,dot(normal,normalize(key+viewDir))), 18.);
+  float exposure = mix(1., pow(clamp(fold,0.,1.),1.42), shadowStrength);
+  vec3 occlusion = mix(vec3(.115,.039,.031), vec3(1.), exposure);
+  vec3 irradiance = vec3(.32,.24,.22) + vec3(.74,.8,.82)*diffuseKey + .18*diffuseFill;
+  vec3 halfVector = normalize(key+viewDir);
+  float h = max(0., dot(normal,halfVector));
+  float sheen = .068*pow(h,19.) + .38*pow(h,125.);
   float rim = pow(1. - clamp(dot(normal,viewDir),0.,1.), 3.);
-  vec3 outgoingLight = lightLevel * (diffuseColor.rgb * occlusion * irradiance
-    + (.054*sheen + .027*rim) * exposure);
+  vec3 tint = vec3(1.) + vec3(.18,.43,.37)*broad + .17*fine + .09*grain;
+  vec3 outgoingLight = lightLevel * (diffuseColor.rgb * tint * occlusion * irradiance
+    + (sheen + .072*rim) * exposure) * (1.-.23*crevice);
 `;
 
 // Subdivide the prominent outer folds once. Project each shared midpoint
@@ -81,6 +124,7 @@ function roundFolds(geometry: THREE.BufferGeometry, folds: Uint8Array) {
 }
 
 export class Tissue {
+  private field = textureField();
   private shadows = { value: 1 };
   light = { value: 1 };
 
@@ -90,27 +134,33 @@ export class Tissue {
 
   prepare(mesh: THREE.Mesh, baked?: Uint8Array) {
     const geometry = mesh.geometry;
-    let folds = baked ?? new Uint8Array(geometry.attributes.position.count).fill(255);
-    if (baked && /^(1\.1\.[1234]\.|2\.[13]\.)/.test(mesh.userData.code)) {
-      folds = roundFolds(geometry, folds);
+    if (!geometry.hasAttribute('visibility')) {
+      let folds = baked ?? new Uint8Array(geometry.attributes.position.count).fill(255);
+      if (baked && /^(1\.1\.[1234]\.|2\.[13]\.)/.test(mesh.userData.code)) {
+        folds = roundFolds(geometry, folds);
+      }
+      geometry.setAttribute('visibility', new THREE.BufferAttribute(folds, 1, true));
     }
-    geometry.setAttribute('visibility', new THREE.BufferAttribute(folds, 1, true));
     const material = mesh.material as THREE.MeshMatcapMaterial;
     material.onBeforeCompile = (shader) => {
       if (!material.userData.tissue) return;
+      shader.uniforms.field = { value: this.field };
+      shader.uniforms.rest = { value: mesh.userData.restWorld };
+      shader.uniforms.cerebellum = { value: /^2\.[13]\./.test(mesh.userData.code) };
       shader.uniforms.shadowStrength = this.shadows;
       shader.uniforms.lightLevel = this.light;
       shader.vertexShader =
-        'attribute float visibility; varying float fold;\n' +
+        'uniform vec3 rest; varying vec3 samplePoint; attribute float visibility; varying float fold;\n' +
         shader.vertexShader.replace(
           '#include <begin_vertex>',
           `
           #include <begin_vertex>
           fold = visibility;
+          samplePoint = mat3(modelMatrix) * position + rest;
         `,
         );
       shader.fragmentShader =
-        'varying float fold; uniform float shadowStrength, lightLevel;\n' +
+        'uniform highp sampler3D field; uniform bool cerebellum; varying vec3 samplePoint; varying float fold; uniform float shadowStrength, lightLevel;\n' +
         shader.fragmentShader.replace(
           'vec3 outgoingLight = diffuseColor.rgb * matcapColor.rgb;',
           shading,

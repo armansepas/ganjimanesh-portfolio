@@ -73,6 +73,7 @@ The atlas is static and has no runtime environment variables.
 - `src/data/facts.ts` — verified personal facts
 - `src/styles/global.css`, `src/styles/fonts.css` — tokens, reset, fonts
 - `public/brain-atlas/surface.glb` — outer surfaces, loaded first
+- `public/brain-atlas/cortex.glb` — progressive MRI-derived cortex for the assembled tissue view
 - `public/brain-atlas/internal.glb` — inner structures, loaded on demand
 - `public/brain-atlas/atlas.json` — hierarchy, Persian names, notes, layers
 - `public/brain-atlas/ATTRIBUTION.md` — source and licensing notes
@@ -113,6 +114,14 @@ expanded paragraphs (`detail` and `explore`), and a related structure code
 Include an HTTPS `source` for clinical readings. Optional `aliases` support
 alternate names. The sheet searches these alongside group and structure names.
 The same codes drive the 3D view and links back from each structure.
+
+After the first render, the assembled tissue view loads a compressed Colin 27
+cortical sheet (~1.9 MB) with approximate region labels. Closed base meshes
+remain available for cut picking, separation, isolation, guided topics and
+fallback if the detailed asset fails. To regenerate the sheet, install the same
+tools as for the veins and skull, then run
+`node scripts/surface.mjs | python scripts/cortex.py`. The script downloads
+and verifies a pinned FieldTrip surface or accepts a local MAT file argument.
 
 The tissue finish uses a precomputed byte of
 ambient visibility per original surface vertex. After changing `surface.glb`,

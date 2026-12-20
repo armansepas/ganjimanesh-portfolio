@@ -245,6 +245,7 @@ class BrainAtlas {
   regionObjects = new Map<string, THREE.Object3D>();
   regionMaterials = new Map<string, THREE.MeshMatcapMaterial[]>();
   pickables: THREE.Mesh[] = [];
+  private detailedCodes = new Set<string>();
 
   data: AtlasData | null = null;
   byCode = new Map<string, Region>();
@@ -347,6 +348,7 @@ class BrainAtlas {
       this.root.classList.remove('is-loading');
       this.applyMaterials();
       this.readHash();
+      void this.loadCortex().catch((error) => console.warn('Using base cortical surface', error));
     } catch (error) {
       console.error(error);
       this.fail();
@@ -394,6 +396,14 @@ class BrainAtlas {
     this.resetCamera(false);
   }
 
+  private async loadCortex() {
+    const { scene } = await this.loader.loadAsync('/brain-atlas/cortex.glb');
+    this.modelRoot.add(scene);
+    this.modelRoot.updateMatrixWorld(true);
+    this.registerObject(scene, true, true);
+    this.applyMaterials();
+  }
+
   async ensureInternal(): Promise<boolean> {
     if (this.internalLoaded) return true;
     if (this.internalPromise) return this.internalPromise;
@@ -428,7 +438,7 @@ class BrainAtlas {
     return this.internalPromise;
   }
 
-  registerObject(object: THREE.Object3D, surface: boolean) {
+  registerObject(object: THREE.Object3D, surface: boolean, detailed = false) {
     object.traverse((child: THREE.Object3D) => {
       if (!(child as THREE.Mesh).isMesh) return;
       const mesh = child as THREE.Mesh;
@@ -462,10 +472,15 @@ class BrainAtlas {
         clipIntersection: false,
       });
       mesh.material = material;
-      if (!surface) this.tissue.prepare(mesh);
+      if (detailed) {
+        this.detailedCodes.add(code);
+        material.userData.pial = true;
+        mesh.geometry.setAttribute('visibility', mesh.geometry.getAttribute('color'));
+      }
+      if (!surface || detailed) this.tissue.prepare(mesh);
 
       const root = this.findRegionRoot(mesh, object, code);
-      if (root) {
+      if (root && !detailed) {
         this.regionObjects.set(code, root);
         const center = new THREE.Box3().setFromObject(root).getCenter(new THREE.Vector3());
         // Bilateral meshes are centered on the midline. Spread them in
@@ -628,6 +643,17 @@ class BrainAtlas {
     const revealLayer = this.revealLayer && !this.selected && !this.activeLayer;
     this.tissue.setExposure(this.isolated ? 1 : this.spread, this.surfaceOpacity);
     const inside = this.surfaceOpacity < 1 || this.sliceValue < 1 || this.spread > 0;
+    // The reconstructed sheet covers the assembled cortex. Use the closed
+    // atlas meshes for independent pieces, isolation and guided networks.
+    const detailed =
+      this.appearance === 'tissue' &&
+      !this.spread &&
+      !this.isolated &&
+      !this.activeLayer &&
+      !revealLayer &&
+      this.surfaceOpacity === 1 &&
+      (!this.selected || this.selected.surface) &&
+      this.detailedCodes.size > 0;
     const layerSet = this.activeLayer ? new Set(this.activeLayer.codes) : null;
     this.invalidate();
     this.regionObjects.forEach((object) => {
@@ -685,7 +711,12 @@ class BrainAtlas {
         material.opacity = opacity;
         material.transparent = opacity < 1;
         material.depthWrite = opacity === 1;
-        material.visible = opacity > 0.01;
+        // The original white matter can otherwise break through the scan.
+        // Keep closed pieces available to the stencil and cut picking passes.
+        const covered =
+          detailed && (this.detailedCodes.has(code) || (code === '1.1.5.0.0' && !selected));
+        material.userData.section = !material.userData.pial && opacity > 0.01;
+        material.visible = opacity > 0.01 && (material.userData.pial ? detailed : !covered);
         // MeshMatcapMaterial keeps a cached opacity uniform; force a refresh
         // when the state changes so the cortex can actually fade.
         if (material.userData.baOpacity !== opacity) {

@@ -17,6 +17,18 @@ or a FreeSurfer/MNI surface released under a compatible licence).
 The atlas applies local fold smoothing, precomputed ambient visibility and
 procedural tissue shading.
 
+## Assembled cortical surface
+
+[`cortex.glb`](cortex.glb) adapts the [FieldTrip pial surface](https://www.fieldtriptoolbox.org/template/anatomy/)
+reconstructed with FreeSurfer from the [Colin 27 MRI template](https://nist.mni.mcgill.ca/colin-27-average-brain/).
+See [Holmes et al. (1998)](https://doi.org/10.1097/00004728-199803000-00032)
+and the [copyright and permission notice](COLIN27-LICENSE.txt) included in the GLB.
+The surface is fitted to the atlas envelope, shaded, simplified and split
+using approximate labels transferred from the base meshes. Those labels
+are illustrative and subject to the base atlas restrictions above.
+The cerebellum and brainstem retain their atlas geometry. Tissue colouring,
+fine texture, highlights and cerebellar folia are simulated.
+
 ## Cranial bones
 
 [cranium.glb](cranium.glb) adapts **BodyParts3D, © The Database Center for

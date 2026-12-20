@@ -100,3 +100,29 @@ for (const pack of ['veins', 'cranium']) {
     assert.ok(vertices > 0);
   });
 }
+
+test('the detailed cortex maps to the atlas and carries normals, fold shading and credits', async () => {
+  const bytes = await asset('cortex.glb');
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  const { scene, asset: metadata } = await loader.parseAsync(
+    bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length),
+    '',
+  );
+  assert.equal(metadata.copyright, (await asset('COLIN27-LICENSE.txt')).toString().trim());
+  const expected = regions
+    .filter((r) => r.surface && /^1\.1\.[1234]\./.test(r.code) && !r.code.startsWith('1.1.4.5.'))
+    .map((r) => r.code.replaceAll('.', ''));
+  const found = new Set();
+  let triangles = 0;
+  scene.traverse((mesh) => {
+    if (!mesh.isMesh) return;
+    found.add(mesh.parent.name);
+    const { position, normal, color } = mesh.geometry.attributes;
+    assert.equal(normal.count, position.count);
+    assert.equal(color.count, position.count);
+    assert.ok(color.normalized);
+    triangles += mesh.geometry.index.count / 3;
+  });
+  assert.deepEqual(found, new Set(expected));
+  assert.ok(triangles > 300000 && triangles < 350000);
+});
