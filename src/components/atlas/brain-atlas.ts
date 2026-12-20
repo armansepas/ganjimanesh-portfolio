@@ -435,6 +435,7 @@ class BrainAtlas {
       if (!code || !region) return;
 
       mesh.userData.code = code;
+      mesh.userData.restWorld = new THREE.Vector3().setFromMatrixPosition(mesh.matrixWorld);
       mesh.frustumCulled = true;
       const material = new THREE.MeshMatcapMaterial({
         matcap: this.matcap,
@@ -564,7 +565,13 @@ class BrainAtlas {
     this.renderer.clear();
     if (this.sliceValue < 1) {
       this.modelRoot.updateMatrixWorld();
-      this.sections.render(this.renderer, this.camera, this.pickables);
+      this.sections.render(
+        this.renderer,
+        this.camera,
+        this.pickables,
+        this.appearance === 'tissue',
+        this.spread,
+      );
     }
     this.renderer.render(this.scene, this.camera);
     const remaining =
@@ -576,6 +583,14 @@ class BrainAtlas {
   };
 
   applyMaterials() {
+    if (this.sliceValue === 1) this.sections.reset();
+    if (this.sliceValue < 1 && this.appearance === 'tissue' && !this.sections.open) {
+      void this.sections.prepare(() => {
+        this.updateSectionNote();
+        this.invalidate();
+      });
+    }
+    this.updateSectionNote();
     this.tissue.setExposure(this.isolated ? 1 : this.spread, this.surfaceOpacity);
     const inside = this.surfaceOpacity < 1 || this.sliceValue < 1 || this.spread > 0;
     const layerSet = this.activeLayer ? new Set(this.activeLayer.codes) : null;
@@ -602,8 +617,9 @@ class BrainAtlas {
         : inside && !region.external && !region.invisible
           ? 1
           : 0;
+      if (this.sections.open && this.sliceValue < 1 && region.id === 50) opacity = 0;
       if (this.isolated) opacity = selected ? 1 : 0;
-      else if (layerSet || (this.selected && !this.selected.surface)) {
+      else if (layerSet || (this.selected && !this.selected.surface && this.sliceValue === 1)) {
         opacity = SHELL_CODES.has(code) ? 0.065 : 0;
       }
       if (selected || inLayer) {
@@ -618,6 +634,13 @@ class BrainAtlas {
           material.userData.tissue = tissue;
           material.needsUpdate = true;
         }
+        const reveal = this.sections.open && this.sliceValue < 1 && !region.surface;
+        const clipping = reveal ? null : this.clippingPlanes;
+        if (material.clippingPlanes !== clipping) {
+          material.clippingPlanes = clipping;
+          material.needsUpdate = true;
+        }
+        material.userData.highlight = selected || this.hoveredCode === code;
         material.color.set(color);
         material.opacity = opacity;
         material.transparent = opacity < 1;
@@ -723,6 +746,18 @@ class BrainAtlas {
     this.openLayer(layer);
     this.announce(layer.label);
     void this.ensureInternal();
+  }
+
+  updateSectionNote() {
+    const note = this.root.querySelector<HTMLElement>('[data-section-note]');
+    if (!note) return;
+    note.hidden = this.sliceValue === 1 || this.appearance !== 'tissue' || this.sections.open;
+    note.textContent =
+      this.sections.status === 'failed'
+        ? 'بافت برش بارگیری نشد. برای تلاش دوباره برش را ببندید و باز کنید.'
+        : this.sections.status === 'loading'
+          ? 'در حال بارگیری بافت برش…'
+          : 'بافت برش از الگوی MRI مغز (ICBM 152) گرفته شده و تطبیق آن با مدل تقریبی است.';
   }
 
   rescaleSlice() {
@@ -1154,7 +1189,10 @@ class BrainAtlas {
           <button data-ba-plane="2">تاجی</button>
         </div>
         <input type="range" min="-0.95" max="1" step="0.01" value="${this.sliceValue}" aria-label="محل برش" data-ba-slice>
-        <small>سطح برش از مدل سه‌بعدی ساخته شده و تقریبی است.</small>
+        <label class="ba-open-cut" hidden>
+          <input type="checkbox" data-open-cut> نمایش کامل ساختارهای درونی
+        </label>
+        <small data-section-note role="status" hidden></small>
       </div>
       <div class="ba-return"><button class="ba-text-button" data-ba-reset>بازنشانی نمایش</button></div>
     `,
@@ -1177,6 +1215,11 @@ class BrainAtlas {
     const opacity = input('[data-ba-opacity]');
     const slice = input('[data-ba-slice]');
     const spread = input('[data-spread]');
+    const openCut = input('[data-open-cut]');
+    openCut.onchange = () => {
+      this.sections.open = openCut.checked;
+      this.applyMaterials();
+    };
     const styles = this.root.querySelectorAll<HTMLButtonElement>('[data-style]');
     const sync = () => {
       styles.forEach((button) =>
@@ -1186,6 +1229,9 @@ class BrainAtlas {
         faNum(Math.round(this.spread * 100)) + '٪';
       this.setOpacityInput(this.surfaceOpacity);
       slice.value = String(this.sliceValue);
+      this.updateSectionNote();
+      openCut.checked = this.sections.open;
+      openCut.parentElement!.hidden = this.sliceValue === 1;
       this.root
         .querySelectorAll<HTMLElement>('[data-ba-plane]')
         .forEach((button) =>
@@ -1233,8 +1279,8 @@ class BrainAtlas {
       update();
       if (align) {
         this.hasInteracted = true;
-        this.goal.theta = axis === 0 ? 1.25 : 0.28;
-        this.goal.phi = axis === 1 ? 0.32 : 1.35;
+        this.goal.theta = axis === 0 ? 1.03 : 0.43;
+        this.goal.phi = axis === 1 ? 0.47 : 1.23;
       }
     };
     slice.oninput = () => cut(this.sliceAxis, Number(slice.value));
@@ -1471,8 +1517,8 @@ class BrainAtlas {
       if (!code) continue;
       const region = this.byCode.get(code);
       if (!region) continue;
-      if (this.plane.distanceToPoint(intersection.point) < 0) continue;
       const material = mesh.material as THREE.MeshMatcapMaterial;
+      if (material.clippingPlanes && this.plane.distanceToPoint(intersection.point) < 0) continue;
       if (material.opacity < 0.12) continue;
       return code;
     }

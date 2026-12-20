@@ -104,3 +104,15 @@ for normal builds.
 node scripts/surface.mjs | python scripts/bake.py
 npm test
 ```
+
+## Tissue sections
+
+Cutting the tissue model loads the 805 KiB compressed ICBM 152 template once.
+The renderer samples the volume at the position of the cutting plane. The
+«نمایش کامل ساختارهای درونی» toggle cuts only the outer shell to expose
+the intact internal meshes. Region picks follow the 3D meshes, not MRI
+segmentation. Template alignment and tissue coloring are illustrative.
+
+The volume and its license are committed. To reproduce the asset, run
+`python scripts/volume.py` with Python 3, or supply the downloaded Nilearn
+NIfTI file as its first argument. The script verifies the source checksum.

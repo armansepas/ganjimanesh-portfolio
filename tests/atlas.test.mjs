@@ -1,3 +1,4 @@
+import { gunzipSync } from 'node:zlib';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -54,3 +55,22 @@ for (const pack of ['surface', 'internal']) {
     assert.deepEqual(found, new Set(expected));
   });
 }
+
+test('the cut volume contains its license and changing T1 signal on all three axes', async () => {
+  const raw = gunzipSync(await asset('t1.bin.gz'));
+  const end = raw.indexOf(0);
+  assert.deepEqual(raw.subarray(0, end), await asset('MNI-LICENSE.txt'));
+  const voxels = raw.subarray(end + 1);
+  const dims = [76, 188, 156];
+  assert.equal(voxels.length, dims[0] * dims[1] * dims[2]);
+  const at = ([x, y, z]) => voxels[x + dims[0] * (y + dims[1] * z)];
+  for (const [axis, size] of dims.entries()) {
+    const samples = Array.from({ length: size }, (_, i) => {
+      const point = [22, 96, 80];
+      point[axis] = i;
+      return at(point);
+    });
+    assert.ok(new Set(samples).size > 20);
+    assert.ok(Math.max(...samples) > 190);
+  }
+});

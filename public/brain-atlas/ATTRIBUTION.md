@@ -50,3 +50,12 @@ Additional references for the expanded readings include
 - gltfpack / meshoptimizer — MIT
 - Astro — MIT
 - Fonts: Vazirmatn via Fontsource (SIL Open Font License)
+
+## Cross-section volume
+
+The tissue cut uses a cropped, compressed hemisphere of the symmetric
+[ICBM 152 nonlinear 2009a T1 template](https://nist.mni.mcgill.ca/icbm-152-nonlinear-atlases-2009/),
+from the [Nilearn conversion](https://github.com/nilearn/nilearn/blob/main/nilearn/datasets/data/mni_icbm152_t1_tal_nlin_sym_09a_converted.nii.gz).
+See [McGill copyright and permission notice](MNI-LICENSE.txt), also included
+in the compressed volume. The warm palette is illustrative. The average MRI
+and the selectable meshes are different sources with approximate alignment.
