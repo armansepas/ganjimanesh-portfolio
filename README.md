@@ -34,9 +34,9 @@ The default public origin is `https://mahdiehganji.ir`. Set `SITE_URL` before
 the origin changes. The generated canonical links, sharing metadata, JSON-LD,
 `/robots.txt` and `/sitemap.xml` all use that origin.
 
-The static `/guide/` pages reuse the atlas, EEG examples and profile without
-loading the WebGL viewer. After deployment, check that the public sitemap
-and guide return HTTP 200 and submit the sitemap in Search Console.
+The static `/encyclopedia/` pages and `/about/` profile load without WebGL.
+Legacy `/guide/` links redirect permanently to their new paths. Keep those
+redirects out of the sitemap and use the canonical paths for new links.
 
 ## Explore
 

@@ -1360,12 +1360,12 @@ export class BrainAtlas {
       <p class="ba-about-lead">${this.esc(lead)} · ${this.esc(location)}</p>
       <p class="ba-desc">من مهدیه گنجی‌منش هستم. در انستیتو مغز ایماژ با تیم ارزیابی سازمانی روی داده‌های نوار مغز کار می‌کنم و در کلینیک ایماژ مدیریت پروژه‌های آموزشی و درمانی را بر عهده دارم.</p>
       <div class="ba-detail-actions">
-        <a class="ba-text-button" href="/guide/about/">سوابق و پژوهش‌های من</a>
+        <a class="ba-text-button" href="/about/">سوابق و پژوهش‌های من</a>
         <a class="ba-text-button" href="mailto:${this.esc(email)}">ایمیل به من</a>
       </div>
       <p class="ba-desc">کارشناسی روان‌شناسی را در دانشکده رفاه و کارشناسی ارشد علوم شناختی را با گرایش روان‌شناسی شناختی در مؤسسه علوم شناختی گذراندم. در پایان‌نامه‌ام به این پرداختم که هدف ما از انجام یک کار چه ارتباطی با پیدا کردن چند پاسخ متفاوت یا رسیدن به یک پاسخ مشخص دارد.</p>
       <p class="ba-desc">در این اطلس می‌توانید از تجربه‌ای آشنا مثل تمرکز در یک جمع شلوغ شروع کنید، بخش‌های مرتبط مغز را ببینید و بعد با نمونه‌های واقعی ثبت امواج مغز آشنا شوید.</p>
-      <a class="ba-text-button" href="/guide/eeg/">نمونه‌های تحلیل نوار مغز</a>
+      <a class="ba-text-button" href="/encyclopedia/eeg/">نمونه‌های تحلیل نوار مغز</a>
       <p class="ba-drawer-foot">مدل‌های سه‌بعدی و داده‌ی پایه: Neurotorium · برای نمونهٔ پژوهشی</p>
     `;
     this.openDrawer(html, 'close');

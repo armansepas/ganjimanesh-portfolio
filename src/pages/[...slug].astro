@@ -1,30 +1,46 @@
 ---
-import Base from '../../layouts/Base.astro';
-import Directory from '../../components/guide/Directory.astro';
-import EegExamples from '../../components/guide/EegExamples.astro';
-import { certifications, education, experience, profile, thesis } from '../../data/facts';
-import { entries, structuresIndex, topics } from '../../data/guide';
-import { cases } from '../../components/atlas/eeg/recordings';
+import Base from '../layouts/Base.astro';
+import Directory from '../components/guide/Directory.astro';
+import EegExamples from '../components/guide/EegExamples.astro';
+import { certifications, education, experience, profile, thesis } from '../data/facts';
+import { entries, structuresIndex, topics, pagePath } from '../data/guide';
+import { cases } from '../components/atlas/eeg/recordings';
 
 export function getStaticPaths() {
-  return [undefined, ...entries.map(entry => entry.slug)].map(slug => ({ params: { slug } }));
+  return [
+    { params: { slug: 'encyclopedia' } },
+    ...entries.map(entry => ({
+      params: { slug: pagePath(entry.slug).slice(1, -1) },
+      props: { entry },
+    })),
+  ];
 }
 
-const entry = entries.find(item => item.slug === Astro.params.slug);
+interface Props { entry?: (typeof entries)[number] }
+const { entry } = Astro.props;
 const title = entry?.title ?? 'دانشنامه مغز و روان‌شناسی شناختی';
 const description = entry?.description ?? 'ساختارهای مغز، موضوع‌های روان‌شناسی شناختی و نمونه‌های ثبت نوار مغز را بخوانید و هر ساختار را در اطلس سه‌بعدی ببینید.';
 const about = entry?.slug === 'about';
+const pageTitle = about ? `${profile.name} | روان‌شناس شناختی در تهران`
+  : entry?.kind === 'anatomy' ? `${title} | ساختار و عملکرد | ${profile.name}`
+  : entry?.kind === 'topic' ? `${title} | دانشنامه مغز | ${profile.name}`
+  : `${title} | ${profile.name}`;
+const metaDescription = entry?.kind === 'topic'
+  ? `${title} در روان‌شناسی شناختی. ${description} ساختارهای مرتبط را در اطلس سه‌بعدی مغز ببینید.`
+  : description;
 const next = entry?.kind === 'topic' && topics.find(t => t.slug === entry.reading[2]);
 const contents = entry?.kind === 'anatomy' ? entry.regions.map(r => ({href:'#r-' + r.code, name:r.fa}))
   : entry?.slug === 'eeg' ? cases.map(c => ({href:'#' + c.id, name:c.title})) : [];
 const breadcrumbs = [
   { name:'اطلس سه‌بعدی مغز', path:'/' },
-  { name:'دانشنامه مغز', path:'/guide/' },
-  ...(entry ? [{name:title, path:`/guide/${entry.slug}/`}] : []),
+  ...(about ? [] : [{ name:'دانشنامه مغز', path:'/encyclopedia/' }]),
+  ...(entry ? [{name:title, path:pagePath(entry.slug)}] : []),
 ];
 ---
-<Base title={about ? `${title} | روانشناس شناختی` : `${title} | ${profile.name}`}
-  description={description} breadcrumbs={breadcrumbs} pageType={about ? 'ProfilePage' : entry ? 'WebPage' : 'CollectionPage'}>
+<Base title={pageTitle} description={metaDescription}
+  article={entry && !about ? { headline: title, section: entry.kind === 'topic' ? entry.topic.group : entry.kind === 'anatomy' ? 'ساختارهای مغز' : 'نوار مغز' } : undefined}
+  directory={!entry ? entries.filter(item => item.slug !== 'about').map(item => ({name:item.title, path:pagePath(item.slug)})) : undefined}
+  breadcrumbs={breadcrumbs} pageType={about ? 'ProfilePage' : entry ? 'WebPage' : 'CollectionPage'}>
   <main>
     <header class="guide-head">
     <nav class="trail" aria-label="مسیر صفحه">
@@ -32,7 +48,7 @@ const breadcrumbs = [
       {breadcrumbs.map((item,i) => i === breadcrumbs.length - 1 ?
         <span aria-current="page">{item.name}</span> : <a href={item.path}>{item.name}</a>)}
     </nav>
-    <a class="profile-link" href={about ? `mailto:${profile.email}` : '/guide/about/'}>{about ? 'تماس با من' : 'درباره من'}</a>
+    <a class="profile-link" href={about ? `mailto:${profile.email}` : '/about/'}>{about ? 'تماس با من' : 'درباره من'}</a>
     </header>
     {!entry ? <Directory /> :
       <div class="columns article">
@@ -49,10 +65,10 @@ const breadcrumbs = [
             <p>من مهدیه گنجی‌منش هستم. کارم از سنجش توجه و حافظه تا تحلیل کمی امواج مغز و مدیریت پروژه‌های آموزشی و درمانی را در بر می‌گیرد. اینجا می‌توانید با نمونه‌هایی از پرسش‌هایی که در ارزیابی شناختی مطرح می‌شوند آشنا شوید.</p>
             <h2>از یک پرسش روزمره تا ارزیابی شناختی</h2>
             <p>فرض کنید وسط خواندن یک متن، صدای پیامی تمرکزتان را به هم می‌زند. وقتی به متن برمی‌گردید، پیدا کردن سطر قبلی سخت است یا به یاد آوردن آنچه تا آن لحظه خوانده‌اید؟ در گفت‌وگوی روزمره شاید هر دو را «حواس‌پرتی» بنامیم. در ارزیابی، تفاوت این دو تجربه به انتخاب پرسش بعدی کمک می‌کند.</p>
-            <p>در دانشنامه می‌توانید همین مثال را از دو مسیر <a href="/guide/attention/">توجه</a> و <a href="/guide/working-memory/">حافظهٔ کاری</a> دنبال کنید و ساختارهای مرتبط را در مدل سه‌بعدی ببینید.</p>
+            <p>در دانشنامه می‌توانید همین مثال را از دو مسیر <a href="/encyclopedia/attention/">توجه</a> و <a href="/encyclopedia/working-memory/">حافظهٔ کاری</a> دنبال کنید و ساختارهای مرتبط را در مدل سه‌بعدی ببینید.</p>
             <h2>کار من با نوار مغز</h2>
             <p>در انستیتو مغز ایماژ با تیم ارزیابی منابع انسانی سازمان‌ها همکاری می‌کنم. بخشی از کارم ارزیابی الکتروفیزیولوژیک و ثبت و تحلیل کمی فعالیت الکتریکی مغز (QEEG) است. برای آشنایی با این فرایند، در بخش EEG می‌توانید ببینید هنگام بستن چشم‌ها یا انجام یک محاسبهٔ ذهنی چه تغییری در نمونهٔ ثبت‌شده رخ می‌دهد.</p>
-            <a href="/guide/eeg/">مقایسهٔ نمونه‌های واقعی نوار مغز</a>
+            <a href="/encyclopedia/eeg/">مقایسهٔ نمونه‌های واقعی نوار مغز</a>
             <h2>مسیر تحصیلی و پژوهش من</h2>
             {education.map(item => <p><strong>{item.degree} {item.field && `· گرایش ${item.field}`}</strong><br/>{item.org}</p>)}
             <p>در پایان‌نامهٔ کارشناسی ارشدم این پرسش را بررسی کردم که تمرکز روی یاد گرفتن یک مهارت یا نشان دادن توانایی خود به دیگران، چه ارتباطی با شیوهٔ حل مسئله دارد. یک بار مسئله پیدا کردن چند کاربرد متفاوت برای یک وسیله است و بار دیگر پیدا کردن پاسخی واحد از میان چند گزینه. در این پژوهش نقش گشودگی به تجربه را هم بررسی کردم.</p>
@@ -94,7 +110,7 @@ const breadcrumbs = [
                 <a href={`/#${region.code}`}>مشاهدهٔ {region.fa} در مدل سه‌بعدی</a>
                 <div class="links">
                   {adjacent && <a href={adjacent.href}>{adjacent.title}</a>}
-                  {related.slice(0,3).map(t => <a href={`/guide/${t.slug}/`}>{t.title}</a>)}
+                  {related.slice(0,3).map(t => <a href={pagePath(t.slug)}>{t.title}</a>)}
                 </div>
               </section>
             })}
@@ -106,16 +122,16 @@ const breadcrumbs = [
             <h2>در این صفحه</h2>
             {contents.map(c => <a href={c.href}>{c.name}</a>)}
           </nav>}
-          {next && <section><h2>برای ادامهٔ مطالعه</h2><a href={`/guide/${next.slug}/`}><strong>{next.title}</strong><br/>{next.description}</a></section>}
-          <a href="/guide/#topics">موضوع‌های شناختی</a>
-          <a href="/guide/#anatomy">ساختارهای مغز</a>
-          {entry.slug !== 'eeg' && <a href="/guide/eeg/">نمونه‌های نوار مغز</a>}
+          {next && <section><h2>برای ادامهٔ مطالعه</h2><a href={pagePath(next.slug)}><strong>{next.title}</strong><br/>{next.description}</a></section>}
+          <a href="/encyclopedia/#topics">موضوع‌های شناختی</a>
+          <a href="/encyclopedia/#anatomy">ساختارهای مغز</a>
+          {entry.slug !== 'eeg' && <a href="/encyclopedia/eeg/">نمونه‌های نوار مغز</a>}
         </aside>
       </div>}
     <footer>
-      <a href="/guide/about/">{profile.name} · {profile.lead}</a>
-      <span>این راهنما آموزشی است و برای تشخیص فردی کاربرد ندارد.</span>
-      <a href={entry ? '/guide/' : '/'}>{entry ? 'دانشنامه مغز' : 'بازگشت به اطلس'}</a>
+      <a href="/about/">{profile.name} · {profile.lead}</a>
+      <span>این دانشنامه آموزشی است و برای تشخیص فردی کاربرد ندارد.</span>
+      <a href={entry ? '/encyclopedia/' : '/'}>{entry ? 'دانشنامه مغز' : 'بازگشت به اطلس'}</a>
     </footer>
   </main>
 </Base>

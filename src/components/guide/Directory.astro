@@ -1,5 +1,5 @@
 ---
-import { anatomy, topics, structuresIndex, overview } from '../../data/guide';
+import { anatomy, topics, structuresIndex, overview, pagePath } from '../../data/guide';
 import { cases } from '../atlas/eeg/recordings';
 const groups = [...new Set(topics.map(t => t.topic.group))];
 const count = (n:number) => n.toLocaleString('fa-IR');
@@ -15,7 +15,7 @@ const count = (n:number) => n.toLocaleString('fa-IR');
     <nav aria-label="بخش‌های دانشنامه">
       <a href="#topics">{count(topics.length)} موضوع</a>
       <a href="#anatomy">{count(structuresIndex.length)} ساختار</a>
-      <a href="/guide/eeg/">نوار مغز (EEG)</a>
+      <a href="/encyclopedia/eeg/">نوار مغز (EEG)</a>
     </nav>
   </div>
   <figure><img src="/atlas-preview.jpg" width="1200" height="630" alt="نمای جانبی نیمکرهٔ مغز و مخچه در اطلس" /></figure>
@@ -27,7 +27,7 @@ const count = (n:number) => n.toLocaleString('fa-IR');
       <h2>{group}</h2>
       <div class="questions">
         {topics.filter(t => t.topic.group === group).map(t =>
-          <a data-term={[t.topic.english, t.topic.aliases, group].join(' ')} href={`/guide/${t.slug}/`}><strong>{t.title}</strong><span>{t.description}</span></a>)}
+          <a data-term={[t.topic.english, t.topic.aliases, group].join(' ')} href={pagePath(t.slug)}><strong>{t.title}</strong><span>{t.description}</span></a>)}
       </div>
     </section>)}
   </div>
@@ -35,13 +35,13 @@ const count = (n:number) => n.toLocaleString('fa-IR');
     <section id="anatomy" data-group>
       <h2>ساختارهای مغز</h2>
       {anatomy.map(chapter => <div data-group>
-        <a class="row" data-term="" href={`/guide/${chapter.slug}/`}>{chapter.title}<small>{count(chapter.regions.length)} ساختار</small></a>
-        {chapter.regions.map(r => <a hidden data-region data-term={r.name} href={`/guide/${chapter.slug}/#r-${r.code}`}>{r.fa}</a>)}
+        <a class="row" data-term="" href={pagePath(chapter.slug)}>{chapter.title}<small>{count(chapter.regions.length)} ساختار</small></a>
+        {chapter.regions.map(r => <a hidden data-region data-term={r.name} href={`${pagePath(chapter.slug)}#r-${r.code}`}>{r.fa}</a>)}
       </div>)}
     </section>
     <section data-group>
       <h2>ارزیابی شناختی</h2>
-      {overview.slice().reverse().map(item => <a data-term={item.slug} href={`/guide/${item.slug}/`}><strong>{item.title}</strong><span>{item.description}</span></a>)}
+      {overview.slice().reverse().map(item => <a data-term={item.slug} href={pagePath(item.slug)}><strong>{item.title}</strong><span>{item.description}</span></a>)}
     </section>
   </aside>
 </div>

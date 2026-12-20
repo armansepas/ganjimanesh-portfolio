@@ -20,6 +20,10 @@ function structures(region: Region): Region[] {
   return [...(region.model ? [region] : []), ...region.children.flatMap(structures)];
 }
 
+export function pagePath(slug: string) {
+  return slug === 'about' ? '/about/' : `/encyclopedia/${slug}/`;
+}
+
 export const anatomy = atlas.regions.map(root => {
   const slug = chapters[root.fa];
   if (!slug) throw new Error(`Missing guide route for ${root.fa}`);
@@ -31,7 +35,7 @@ export const anatomy = atlas.regions.map(root => {
 });
 
 export const structuresIndex = anatomy.flatMap(chapter => chapter.regions.map(region => ({
-  region, title: region.fa, href: `/guide/${chapter.slug}/#r-${region.code}`,
+  region, title: region.fa, href: `${pagePath(chapter.slug)}#r-${region.code}`,
 })));
 
 export const topics = atlas.layers.map(topic => ({

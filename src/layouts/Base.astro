@@ -8,22 +8,33 @@ interface Props {
   description: string;
   bodyClass?: string;
   pageType?: 'WebPage' | 'ProfilePage' | 'CollectionPage';
+  article?: { headline: string; section: string };
+  directory?: { name: string; path: string }[];
   breadcrumbs?: { name: string; path: string }[];
   themeColor?: string;
 }
 
-const { title, description, breadcrumbs, bodyClass = '', pageType = 'WebPage', themeColor = '#f9f6ee' } = Astro.props;
+const { title, description, breadcrumbs, article, directory, bodyClass = '', pageType = 'WebPage', themeColor = '#f9f6ee' } = Astro.props;
 const home = Astro.site!.href;
 const canonical = new URL(Astro.url.pathname.replace(/\/?$/, '/'), home).href;
 const image = new URL('/atlas-preview.jpg', home).href;
 const imageAlt = 'اطلس سه‌بعدی مغز مهدیه گنجی‌منش، روان‌شناس شناختی';
 const author = { '@id': home + '#person' };
 const website = { '@id': home + '#website' };
+const mainEntity = pageType === 'ProfilePage' ? author : article ? {
+  '@type': 'Article', headline: article.headline, articleSection: article.section,
+  author, image, description, inLanguage: 'fa', mainEntityOfPage: canonical,
+} : directory ? {
+  '@type': 'ItemList',
+  itemListElement: directory.map(({name, path}, i) => ({
+    '@type': 'ListItem', position: i + 1, name, url: new URL(path, home).href,
+  })),
+} : undefined;
 const schema = {
   '@context': 'https://schema.org',
   '@graph': [
     { ...author, '@type': 'Person', name: profile.name, alternateName: profile.latin,
-      jobTitle: profile.lead, url: home + 'guide/about/' },
+      jobTitle: profile.lead, url: home + 'about/' },
     { ...website, '@type': 'WebSite', name: profile.name, url: home, inLanguage: 'fa', author },
     { '@type': pageType, name: title, description, url: canonical, inLanguage: 'fa',
       breadcrumb: breadcrumbs && {
@@ -32,7 +43,7 @@ const schema = {
           '@type': 'ListItem', position: i + 1, name, item: new URL(path, home).href,
         })),
       },
-      isPartOf: website, author, image, mainEntity: pageType === 'ProfilePage' ? author : undefined },
+      isPartOf: website, author, image, mainEntity },
   ],
 };
 ---
@@ -55,7 +66,9 @@ const schema = {
     <slot name="head" />
     <meta property="og:locale" content="fa_IR" />
     <meta property="og:site_name" content={profile.name} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={article ? 'article' : pageType === 'ProfilePage' ? 'profile' : 'website'} />
+    {article && <meta property="article:author" content={home + 'about/'} />}
+    {article && <meta property="article:section" content={article.section} />}
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
