@@ -29,7 +29,7 @@ Review [model permissions](public/brain-atlas/ATTRIBUTION.md) before redistribut
 
 ## Search and sharing
 
-The default public origin is `https://mahdiehgangi.ir`. Set `SITE_URL` before
+The default public origin is `https://mahdiehganji.ir`. Set `SITE_URL` before
 `npm run build` or `docker compose up -d --build` to change it. Rebuild when
 the origin changes. The generated canonical links, sharing metadata, JSON-LD,
 `/robots.txt` and `/sitemap.xml` all use that origin.

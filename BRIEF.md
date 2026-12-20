@@ -81,7 +81,7 @@ one email.
 
 ## Facts (verified)
 
-Name: مهدیه گنجی‌منش · mahdiehgangi.ir · ganimanesh_mahdieh@yahoo.com · تهران.
+Name: مهدیه گنجی‌منش · mahdiehganji.ir · ganimanesh_mahdieh@yahoo.com · تهران.
 MSc Cognitive Sciences (in progress), BA Psychology (Rafah). Project manager at
 کلینیک ایماژ. Organizational assessment based on brain data at انستیتو مغز ایماژ.
 QEEG, neurofeedback, tDCS, NIBS, TMS, CANTAB, Python test design. WordPress sites
