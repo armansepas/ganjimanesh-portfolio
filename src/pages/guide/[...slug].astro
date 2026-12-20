@@ -107,7 +107,11 @@ const breadcrumbs = [
   .trail, footer, .links { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem 1rem; font-size:.92rem }
   .trail { padding-bottom:1rem; border-bottom:1px solid #d8d8cb }
   .trail a, aside a, .links a { text-decoration:none }
-  .trail a::after { content:'‹'; margin-inline-start:1rem; color:#86938a }
+  .trail a { display:inline-flex; align-items:center }
+  .trail a::after {
+    content:''; width:.42em; height:.42em; margin-inline-start:1rem;
+    border:solid #86938a; border-width:0 0 1.5px 1.5px; transform:rotate(45deg);
+  }
   a { color:#205c53; text-underline-offset:.36em; text-decoration-color:#88a59b }
   @media (hover:hover) { a:hover, a:hover strong { color:#a73f2b; text-decoration-color:currentColor } }
   h1 { font-size:clamp(2rem,4vw,3rem); margin:0; line-height:1.5; letter-spacing:-.025em }
