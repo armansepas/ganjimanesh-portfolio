@@ -1,7 +1,11 @@
+import { annotateReadings, englishName, EnglishTooltip } from './glossary';
+import { anatomy, headLayers, Overlays, regionLayer, tissueColor, type Layer } from './layers';
+import { Tissue } from './tissue';
 // Interactive brain atlas for the portfolio.
 // Geometry: merged + meshopt-compressed region meshes in public/brain-atlas.
 // Rendering: three.js with a generated pencil-hatch matcap, paper palette, local clipping.
 
+import { Sections } from './sections';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
@@ -18,6 +22,9 @@ export type Region = {
   external: boolean;
   invisible: boolean;
   description: string;
+  detail: string;
+  explore: string;
+  next: string;
   path: string[];
   children: Region[];
 };
@@ -25,7 +32,14 @@ export type Region = {
 type ReadingLayer = {
   id: string;
   label: string;
+  english: string;
+  exampleEn: string;
+  example: string;
   note: string;
+  detail: string;
+  group: string;
+  aliases?: string;
+  source?: string;
   codes: string[];
 };
 
@@ -37,11 +51,14 @@ type AtlasData = {
 
 const PALETTE = {
   surface: '#dfcfb0',
-  surfaceDeep: '#d2bf9b',
-  selected: '#c2553d',
-  hover: '#5875a8',
-  ink: '#2a241c',
-  paper: '#efe6d2',
+};
+
+const lobes: Record<string, string> = {
+  '1.1.2': '#ecb96e',
+  '1.1.3': '#b39dcc',
+  '1.1.4': '#78bdb9',
+  '1.1.1': '#eb917c',
+  '1.1.5': '#fff1cc',
 };
 
 const GROUP_COLORS: Record<string, string> = {
@@ -87,8 +104,7 @@ const faNum = (value: number | string) =>
   String(value).replace(/\d/g, (digit) => '۰۱۲۳۴۵۶۷۸۹'[Number(digit)]);
 
 const reduceMotion =
-  typeof window !== 'undefined' &&
-  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
@@ -191,7 +207,33 @@ function copyCam(from: CamState, to?: CamState): CamState {
   return next;
 }
 
-class BrainAtlas {
+const outerPaths: Record<number, [number, number, number]> = {
+  25: [0, 0.65, 2.02],
+  26: [0, 1.87, 1.02],
+  4: [0, 1.83, -1.25],
+  5: [0, 0.12, -2.17],
+  6: [0, -1.68, 1.4],
+  110: [0, -1.67, -1.39],
+  50: [-1.65, 0.22, 0.1],
+  13: [0.8, 1.43, 0.48],
+  14: [0.7, 1.52, -0.34],
+  109: [0.58, -1.38, -0.68],
+  94: [0.4, -1.44, 0.27],
+  99: [0, -2.12, 0],
+};
+function separation(region: Region, center: THREE.Vector3) {
+  const path = outerPaths[region.id];
+  if (path) return new THREE.Vector3(...path);
+  const angle = region.id * 2.39996;
+  const offset = new THREE.Vector3(Math.sin(angle), Math.cos(angle), Math.sin(angle * 2));
+  return center
+    .normalize()
+    .multiplyScalar(region.surface ? 1.25 : 0.65)
+    .addScaledVector(offset, region.surface ? 0.48 : 0.27);
+}
+
+export class BrainAtlas {
+  lab?: { close(): void; recenter(): void };
   root: HTMLElement;
   canvas: HTMLCanvasElement;
   renderer: THREE.WebGLRenderer;
@@ -201,16 +243,13 @@ class BrainAtlas {
   matcap: THREE.Texture;
 
   modelRoot = new THREE.Group();
-  surfaceScene: THREE.Object3D | null = null;
-  internalScene: THREE.Object3D | null = null;
-  surfaceLoaded = false;
   internalLoaded = false;
   internalPromise: Promise<boolean> | null = null;
 
   regionObjects = new Map<string, THREE.Object3D>();
-  regionMeshes = new Map<string, THREE.Mesh[]>();
   regionMaterials = new Map<string, THREE.MeshMatcapMaterial[]>();
   pickables: THREE.Mesh[] = [];
+  private detailedCodes = new Set<string>();
 
   data: AtlasData | null = null;
   byCode = new Map<string, Region>();
@@ -224,6 +263,17 @@ class BrainAtlas {
 
   plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 1.4);
   clippingPlanes = [this.plane];
+  sections = new Sections(this.plane);
+  appearance = 'tissue';
+  tissue = new Tissue();
+  overlays: Overlays;
+  enabled = new Set<Layer>();
+  boneOpacity = 0.58;
+  private ambient = new THREE.HemisphereLight(0xfff8ee, 0xffe1d7, 1.55);
+  private keyLight = new THREE.DirectionalLight(0xfff6ec, 2.05);
+  spread = 0;
+  isolated = false;
+  frame = 0;
   sliceAxis = 0;
   sliceValue = 1;
   surfaceOpacity = 1;
@@ -242,18 +292,21 @@ class BrainAtlas {
   hoverPoint: { x: number; y: number } | null = null;
 
   clock = new THREE.Clock();
-  running = true;
+  private english: EnglishTooltip;
+  private annotate?: ReturnType<typeof annotateReadings>;
 
   constructor(root: HTMLElement) {
     this.root = root;
+    this.english = new EnglishTooltip(root);
     this.canvas = root.querySelector<HTMLCanvasElement>('[data-ba-canvas]')!;
     this.renderer = new THREE.WebGLRenderer({
       canvas: this.canvas,
       antialias: true,
+      stencil: true,
       alpha: true,
       powerPreference: 'high-performance',
     });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.renderer.autoClear = false;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.NoToneMapping;
     this.renderer.localClippingEnabled = true;
@@ -264,18 +317,21 @@ class BrainAtlas {
 
     this.loader = new GLTFLoader();
     this.loader.setMeshoptDecoder(MeshoptDecoder);
+    this.overlays = new Overlays(this.loader, this.modelRoot, this.clippingPlanes);
+    this.camera.add(this.ambient, this.keyLight, this.keyLight.target);
+    this.keyLight.position.set(-3, 4, 5);
+    this.scene.add(this.camera);
 
     this.matcap = createMatcap();
     this.matcap.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
 
     this.scene.add(this.modelRoot);
-    this.modelRoot.add(new THREE.AmbientLight(0xffffff, 1));
   }
 
   async start() {
     this.bindEvents();
     this.resize();
-    this.animate();
+    this.invalidate();
 
     try {
       const response = await fetch('/brain-atlas/atlas.json');
@@ -293,12 +349,14 @@ class BrainAtlas {
         });
       };
       walk(this.data.regions);
-      this.buildLayerStrip();
+      this.annotate = annotateReadings(this.meshRegions);
+
       await this.loadSurface();
       this.root.classList.add('is-ready');
       this.root.classList.remove('is-loading');
       this.applyMaterials();
       this.readHash();
+      void this.loadCortex().catch((error) => console.warn('Using base cortical surface', error));
     } catch (error) {
       console.error(error);
       this.fail();
@@ -313,7 +371,12 @@ class BrainAtlas {
   }
 
   async loadSurface() {
-    const gltf = await this.loader.loadAsync('/brain-atlas/surface.glb');
+    const [gltf, folds] = await Promise.all([
+      this.loader.loadAsync('/brain-atlas/surface.glb'),
+      fetch('/brain-atlas/folds.bin')
+        .then((r) => (r.ok ? r.arrayBuffer() : null))
+        .catch(() => null),
+    ]);
     const object = gltf.scene;
     object.updateMatrixWorld(true);
 
@@ -327,16 +390,33 @@ class BrainAtlas {
     this.modelRoot.updateMatrixWorld(true);
 
     this.registerObject(object, true);
-    this.surfaceScene = object;
-    this.surfaceLoaded = true;
+    let cursor = 0;
+    for (const mesh of this.pickables) {
+      const count = mesh.geometry.attributes.position.count;
+      const values =
+        folds && folds.byteLength >= cursor + count
+          ? new Uint8Array(folds, cursor, count)
+          : new Uint8Array(count).fill(255);
+      this.tissue.prepare(mesh, values);
+      cursor += count;
+    }
     this.updateHome();
     this.resetCamera(false);
+  }
+
+  private async loadCortex() {
+    const { scene } = await this.loader.loadAsync('/brain-atlas/cortex.glb');
+    this.modelRoot.add(scene);
+    this.modelRoot.updateMatrixWorld(true);
+    this.registerObject(scene, true, true);
+    this.applyMaterials();
   }
 
   async ensureInternal(): Promise<boolean> {
     if (this.internalLoaded) return true;
     if (this.internalPromise) return this.internalPromise;
 
+    this.root.querySelector('[data-ba-busy]')!.textContent = 'در حال دریافت ساختارهای درونی…';
     this.root.classList.add('is-busy');
     this.internalPromise = (async () => {
       try {
@@ -347,11 +427,16 @@ class BrainAtlas {
         this.modelRoot.add(object);
         this.modelRoot.updateMatrixWorld(true);
         this.registerObject(object, false);
-        this.internalScene = object;
         this.internalLoaded = true;
+        this.applyMaterials();
         return true;
       } catch (error) {
         console.error(error);
+        this.internalPromise = null;
+        this.root.querySelector('[data-ba-busy]')!.textContent =
+          'دریافت مدل داخلی ناموفق بود. دوباره تلاش کنید.';
+        this.root.classList.add('load-error');
+        setTimeout(() => this.root.classList.remove('load-error'), 4500);
         return false;
       } finally {
         this.root.classList.remove('is-busy');
@@ -361,7 +446,7 @@ class BrainAtlas {
     return this.internalPromise;
   }
 
-  registerObject(object: THREE.Object3D, surface: boolean) {
+  registerObject(object: THREE.Object3D, surface: boolean, detailed = false) {
     object.traverse((child: THREE.Object3D) => {
       if (!(child as THREE.Mesh).isMesh) return;
       const mesh = child as THREE.Mesh;
@@ -382,6 +467,7 @@ class BrainAtlas {
       if (!code || !region) return;
 
       mesh.userData.code = code;
+      mesh.userData.restWorld = new THREE.Vector3().setFromMatrixPosition(mesh.matrixWorld);
       mesh.frustumCulled = true;
       const material = new THREE.MeshMatcapMaterial({
         matcap: this.matcap,
@@ -394,12 +480,29 @@ class BrainAtlas {
         clipIntersection: false,
       });
       mesh.material = material;
+      if (detailed) {
+        this.detailedCodes.add(code);
+        material.userData.pial = true;
+        mesh.geometry.setAttribute('visibility', mesh.geometry.getAttribute('color'));
+      }
+      if (!surface || detailed) this.tissue.prepare(mesh);
 
       const root = this.findRegionRoot(mesh, object, code);
-      if (root) this.regionObjects.set(code, root);
-      const meshes = this.regionMeshes.get(code) ?? [];
-      meshes.push(mesh);
-      this.regionMeshes.set(code, meshes);
+      if (root && !detailed) {
+        this.regionObjects.set(code, root);
+        const center = new THREE.Box3().setFromObject(root).getCenter(new THREE.Vector3());
+        // Bilateral meshes are centered on the midline. Spread them in
+        // the sagittal plane, keeping each mesh's original local transform.
+        const origin = new THREE.Vector3().setFromMatrixPosition(root.matrixWorld);
+        const parent = root.parent!;
+        // The atlas combines both hemispheres in a single mesh. Give
+        // adjacent lobes their own radial paths in the lateral view.
+        const direction = separation(region, center);
+        root.userData.offset = parent
+          .worldToLocal(origin.clone().add(direction))
+          .sub(parent.worldToLocal(origin));
+        root.userData.rest = root.position.clone();
+      }
       const materials = this.regionMaterials.get(code) ?? [];
       materials.push(material);
       this.regionMaterials.set(code, materials);
@@ -414,10 +517,7 @@ class BrainAtlas {
   findRegionRoot(mesh: THREE.Mesh, scene: THREE.Object3D, code: string) {
     let current: THREE.Object3D | null = mesh;
     while (current && current !== scene) {
-      if (
-        current.name &&
-        this.codeByName.get(current.name.replace(/\./g, '')) === code
-      ) {
+      if (current.name && this.codeByName.get(current.name.replace(/\./g, '')) === code) {
         return current;
       }
       current = current.parent;
@@ -425,17 +525,42 @@ class BrainAtlas {
     return mesh;
   }
 
+  get showingHead() {
+    return [...this.enabled].some((key) => key in headLayers);
+  }
+
+  private get maxZoomDistance() {
+    return this.showingHead ? Math.max(24, this.home.radius * 4.5) : 14;
+  }
+
   updateHome() {
     const aspect = this.width / this.height || 1;
     const fov = this.camera.fov * (Math.PI / 180);
     const tan = Math.tan(fov / 2);
-    const heightRadius = 1.45 / tan;
-    const widthRadius = 1.22 / (tan * Math.max(aspect, 0.35));
+    const heightRadius = 1.28 / tan;
+    const widthRadius = 1.35 / (tan * Math.max(aspect, 0.35));
     const radius = Math.max((aspect < 0.85 ? 1.06 : 1) * heightRadius, widthRadius, 3.3);
     this.home.target.set(0, 0, 0);
-    this.home.radius = clamp(radius, 3.3, 8.5);
-    this.home.theta = 1.22;
+    this.home.radius = clamp(
+      radius *
+        (this.enabled.has('nerves')
+          ? 1.45
+          : this.enabled.has('arteries')
+            ? 1.35
+            : this.enabled.has('cranium')
+              ? 1.23
+              : 1),
+      3.3,
+      13,
+    );
+    this.home.theta = 1.29;
     this.home.phi = 1.16;
+    if (this.showingHead) {
+      this.home.target.set(-0.02, -0.85, 0.05);
+      this.home.radius = Math.max(2.76 / tan, 2.04 / (tan * aspect));
+      this.home.theta = 0.18;
+      this.home.phi = 1.53;
+    }
     if (!this.hasInteracted) {
       copyCam(this.home, this.goal);
     }
@@ -443,16 +568,17 @@ class BrainAtlas {
 
   resetCamera(animate = true) {
     this.hasInteracted = false;
+    this.invalidate();
     copyCam(this.home, this.goal);
     if (!animate || reduceMotion) copyCam(this.home, this.cam);
   }
 
   get width() {
-    return this.root.clientWidth;
+    return this.canvas.clientWidth;
   }
 
   get height() {
-    return this.root.clientHeight;
+    return this.canvas.clientHeight;
   }
 
   resize() {
@@ -460,15 +586,25 @@ class BrainAtlas {
     const height = this.height;
     if (!width || !height) return;
     const aspect = width / height;
+    const ratio = Math.min(window.devicePixelRatio, 1.75, Math.sqrt(2600000 / (width * height)));
+    if (this.renderer.getPixelRatio() !== ratio) this.renderer.setPixelRatio(ratio);
     this.renderer.setSize(width, height, false);
     this.camera.aspect = aspect;
     this.camera.fov = aspect < 0.8 ? 48 : 34;
     this.camera.updateProjectionMatrix();
-    if (!this.hasInteracted) this.updateHome();
+    const previous = this.home.radius;
+    this.updateHome();
+    if (this.hasInteracted) this.goal.radius *= this.home.radius / previous;
+    this.invalidate();
+  }
+
+  invalidate() {
+    if (!this.frame) this.frame = requestAnimationFrame(this.animate);
   }
 
   animate = () => {
-    if (!this.running) return;
+    this.frame = 0;
+
     const dt = Math.min(this.clock.getDelta(), 0.05);
     const ease = reduceMotion ? 1 : 1 - Math.exp(-dt * 9);
 
@@ -489,77 +625,121 @@ class BrainAtlas {
       this.cam.target.z + this.cam.radius * sinPhi * Math.cos(this.cam.theta),
     );
     this.camera.lookAt(this.cam.target);
+    // The camera belongs to the main scene, but the section pass renders first.
+    this.camera.updateMatrixWorld();
+    this.renderer.clear();
+    if (this.sliceValue < 1) {
+      this.modelRoot.updateMatrixWorld();
+      this.sections.render(
+        this.renderer,
+        this.camera,
+        this.pickables,
+        this.spread,
+        this.appearance === 'tissue' ? this.tissue.light.value : 1,
+        !this.isolated && !this.activeLayer && this.surfaceOpacity === 1,
+      );
+    }
     this.renderer.render(this.scene, this.camera);
-    requestAnimationFrame(this.animate);
+    const remaining =
+      Math.abs(this.goal.theta - this.cam.theta) +
+      Math.abs(this.goal.phi - this.cam.phi) +
+      Math.abs(this.goal.radius - this.cam.radius) +
+      this.cam.target.distanceTo(this.goal.target);
+    if (remaining > 0.0001) this.invalidate();
   };
 
   applyMaterials() {
+    if (this.sliceValue === 1) this.sections.reset();
+    if (this.sliceValue < 1) {
+      void this.sections.prepare(() => {
+        this.updateSectionNote();
+        this.invalidate();
+      });
+    }
+    this.updateSectionNote();
+    this.overlays.update(
+      this.enabled,
+      this.boneOpacity,
+      this.isolated || !!this.activeLayer || !!this.selected,
+      this.spread,
+    );
+    const revealLayer = this.revealLayer && !this.selected && !this.activeLayer;
+    this.tissue.setExposure(this.isolated ? 1 : this.spread, this.surfaceOpacity);
+    const inside = this.surfaceOpacity < 1 || this.sliceValue < 1 || this.spread > 0;
+    // The reconstructed sheet covers the assembled cortex. Use the closed
+    // atlas meshes for independent pieces, isolation and guided networks.
+    const detailed =
+      this.appearance === 'tissue' &&
+      !this.spread &&
+      !this.isolated &&
+      !this.activeLayer &&
+      !revealLayer &&
+      this.surfaceOpacity === 1 &&
+      (!this.selected || this.selected.surface) &&
+      this.detailedCodes.size > 0;
     const layerSet = this.activeLayer ? new Set(this.activeLayer.codes) : null;
-    const shellOpacity = 0.012 + this.surfaceOpacity * 0.008;
-
+    this.invalidate();
+    this.regionObjects.forEach((object) => {
+      object.position
+        .copy(object.userData.rest)
+        .addScaledVector(object.userData.offset, this.spread);
+    });
     this.byCode.forEach((region, code) => {
       const materials = this.regionMaterials.get(code);
       if (!materials) return;
       const selected = this.selected?.code === code;
-      const hovered = this.hoveredCode === code;
-      const inLayer = !!layerSet?.has(code);
-
-      let color = region.surface ? PALETTE.surface : groupColor(code);
-      let opacity = 1;
-
-      if (selected) {
-        color = PALETTE.selected;
-        opacity = 1;
-      } else if (hovered) {
-        color = PALETTE.hover;
-        opacity = 1;
-      } else if (layerSet) {
-        if (region.surface) {
-          if (inLayer) {
-            color = PALETTE.selected;
-            opacity = 0.9;
-          } else if (SHELL_CODES.has(code)) {
-            color = PALETTE.surfaceDeep;
-            opacity = shellOpacity;
-          } else {
-            opacity = 0;
-          }
-        } else {
-          color = inLayer ? PALETTE.selected : groupColor(code);
-          opacity = inLayer ? 1 : region.external || region.invisible ? 0 : 0.2;
-        }
-      } else if (this.selected) {
-        if (this.selected.surface) {
-          // A surface region is read in place: keep the whole cortex visible.
-          if (region.surface) {
-            opacity = this.surfaceOpacity;
-          } else {
-            opacity = region.external || region.invisible ? 0 : 1;
-          }
-        } else if (region.surface) {
-          if (SHELL_CODES.has(code)) {
-            color = PALETTE.surfaceDeep;
-            opacity = shellOpacity;
-          } else {
-            opacity = 0;
-          }
-        } else {
-          opacity = region.external || region.invisible ? 0 : 0.4;
-        }
-      } else {
-        if (region.surface) {
-          opacity = this.surfaceOpacity;
-        } else {
-          opacity = region.external || region.invisible ? 0 : 1;
-        }
+      const inLayer = layerSet?.has(code);
+      const cortical = lobes[code.split('.').slice(0, 3).join('.')];
+      const tissue = this.appearance === 'tissue';
+      const overlay = regionLayer(region);
+      let color = tissue ? tissueColor(region) : groupColor(code);
+      if (!tissue && region.surface) {
+        color = this.appearance === 'paper' ? PALETTE.surface : cortical || color;
       }
+      let opacity = region.surface
+        ? this.surfaceOpacity
+        : inside && !region.external && !region.invisible
+          ? 1
+          : 0;
+      if (revealLayer) opacity = SHELL_CODES.has(code) ? this.surfaceOpacity * 0.061 : 0;
+      if (overlay) opacity = this.enabled.has(overlay) ? 1 : 0;
+      if (this.sections.open && this.sliceValue < 1 && region.id === 50) opacity = 0;
+      if (this.isolated) opacity = selected ? 1 : 0;
+      else if (layerSet || (this.selected && !this.selected.surface && this.sliceValue === 1)) {
+        opacity = SHELL_CODES.has(code) ? 0.065 : 0;
+      }
+      if (selected || inLayer) {
+        if (!tissue) color = '#c44232';
+        opacity = 1;
+      } else if (this.hoveredCode === code && opacity > 0.1) color = tissue ? color : '#4389ad';
 
       materials.forEach((material) => {
+        if (material.userData.tissue !== tissue) {
+          material.userData.tissue = tissue;
+          material.needsUpdate = true;
+        }
+        const reveal = this.sections.open && this.sliceValue < 1 && !region.surface;
+        const clipping = reveal ? null : this.clippingPlanes;
+        if (material.clippingPlanes !== clipping) {
+          material.clippingPlanes = clipping;
+          material.needsUpdate = true;
+        }
+        material.userData.highlight = selected || this.hoveredCode === code;
         material.color.set(color);
+        // Use only changes in luminance for focus in tissue mode.
+        if (tissue && !this.isolated) {
+          if (selected || this.hoveredCode === code) material.color.multiplyScalar(1.22);
+          else if (this.selected?.surface) material.color.multiplyScalar(0.68);
+        }
         material.opacity = opacity;
         material.transparent = opacity < 1;
-        material.depthWrite = opacity > 0.92;
-        material.visible = opacity > 0.01;
+        material.depthWrite = opacity === 1;
+        // The original white matter can otherwise break through the scan.
+        // Keep closed pieces available to the stencil and cut picking passes.
+        const covered =
+          detailed && (this.detailedCodes.has(code) || (code === '1.1.5.0.0' && !selected));
+        material.userData.section = !material.userData.pial && opacity > 0.01;
+        material.visible = opacity > 0.01 && (material.userData.pial ? detailed : !covered);
         // MeshMatcapMaterial keeps a cached opacity uniform; force a refresh
         // when the state changes so the cortex can actually fade.
         if (material.userData.baOpacity !== opacity) {
@@ -570,47 +750,43 @@ class BrainAtlas {
     });
   }
 
-  selectRegion(region: Region | null, { open = true } = {}) {
+  selectRegion(region: Region | null, { open = true, fromCanvas = false } = {}) {
     if (!region) {
       this.clearSelection();
       return;
     }
+    const topic = this.activeLayer;
     this.activeLayer = null;
-    this.updateLayerStrip();
 
-    const activate = () => {
-      this.selected = region;
+    if (!fromCanvas) {
+      this.sliceValue = 1;
       this.surfaceOpacity = 1;
-      this.setOpacityInput(this.surfaceOpacity);
-      this.applyMaterials();
-      this.focusRegion(region);
-      this.updateUrl(region.code);
-      if (open) this.openDetail(region);
-      this.announce(region.fa);
-    };
-
-    if (!region.surface && !this.internalLoaded) {
-      this.ensureInternal().then((ok) => {
-        if (ok) activate();
-        else {
-          this.selected = region;
-          this.applyMaterials();
-          if (open) this.openDetail(region);
-        }
-      });
-      return;
+      this.spread = 0;
+      this.rescaleSlice();
     }
-    activate();
+    this.isolated = false;
+    this.selected = region;
+    this.hideHover();
+    this.applyMaterials();
+    this.updateUrl(region.code);
+    if (open) this.openDetail(region, topic);
+    this.announce(region.fa);
+    if (!region.surface && !this.internalLoaded) {
+      this.ensureInternal().then(() => {
+        if (this.selected === region) this.focusRegion(region);
+      });
+    } else this.focusRegion(region);
   }
 
   focusRegion(region: Region) {
     if (!region.code) return;
-    if (region.surface) {
+    if (region.surface && !this.isolated) {
       // Keep a lateral reading view for cortical patches; flying into the
       // medial surface would put the camera inside the cortex.
       this.goal.target.set(0, 0, 0);
-      this.goal.radius = this.home.radius * 0.97;
+      this.goal.radius = this.home.radius * (0.97 + this.spread * 1.57);
       this.hasInteracted = true;
+      this.invalidate();
       return;
     }
     const object = this.regionObjects.get(region.code);
@@ -620,21 +796,23 @@ class BrainAtlas {
     if (box.isEmpty()) return;
     const sphere = box.getBoundingSphere(new THREE.Sphere());
     const target = sphere.center.clone().lerp(this.home.target, 0.3);
-    this.goal.target.copy(target);
-    this.goal.radius = clamp(sphere.radius * 5, 4.2, 7);
+    this.goal.target.copy(this.isolated ? sphere.center : target);
+    this.invalidate();
+    this.goal.radius = this.isolated
+      ? clamp(sphere.radius * this.home.radius, 0.45, 9)
+      : this.home.radius;
     this.hasInteracted = true;
   }
 
   clearSelection({ close = true } = {}) {
+    this.isolated = false;
     this.selected = null;
-    this.hoveredCode = null;
+    this.hideHover();
     this.activeLayer = null;
     this.surfaceOpacity = 1;
-    this.setOpacityInput(1);
-    this.applyMaterials();
     this.rescaleSlice();
     this.resetCamera(true);
-    this.updateLayerStrip();
+
     this.updateUrl(null);
     if (close) this.closeDrawer();
     this.announce('همه ساختارها');
@@ -642,51 +820,50 @@ class BrainAtlas {
 
   clearLayer() {
     this.activeLayer = null;
-    this.updateLayerStrip();
+
     this.applyMaterials();
     this.closeDrawer();
   }
 
   selectLayer(layer: ReadingLayer) {
-    if (this.activeLayer?.id === layer.id) {
-      this.clearLayer();
-      return;
-    }
+    this.isolated = false;
     this.selected = null;
     this.surfaceOpacity = 1;
-    this.setOpacityInput(this.surfaceOpacity);
+    this.sliceValue = 1;
+    this.spread = 0;
+    this.rescaleSlice();
     this.activeLayer = layer;
-    this.updateLayerStrip();
+
     this.resetCamera(true);
-    this.goal.radius = clamp(this.home.radius * 0.95, 3.3, 8);
     this.updateUrl(null);
 
-    const open = () => {
-      this.applyMaterials();
-      this.openLayer(layer);
-      this.announce(layer.label);
-    };
-    if (!this.internalLoaded) this.ensureInternal().then(open);
-    else open();
+    this.applyMaterials();
+    this.openLayer(layer);
+    this.announce(layer.label);
+    void this.ensureInternal();
   }
 
-  setSliceAxis(axis: number) {
-    this.sliceAxis = axis;
-    this.rescaleSlice();
-    this.root.querySelectorAll<HTMLElement>('[data-ba-plane]').forEach((button) => {
-      const active = Number(button.dataset.baPlane) === axis;
-      button.setAttribute('aria-pressed', String(active));
-    });
+  updateSectionNote() {
+    const note = this.root.querySelector<HTMLElement>('[data-section-note]');
+    if (!note) return;
+    note.hidden = this.sliceValue === 1;
+    note.textContent =
+      this.sections.status === 'failed'
+        ? 'بافت برش بارگیری نشد. برای تلاش دوباره برش را ببندید و باز کنید.'
+        : this.sections.status === 'loading'
+          ? 'در حال بارگیری بافت برش…'
+          : 'بافت برش از الگوی MRI مغز (ICBM 152) گرفته شده و تطبیق آن با مدل تقریبی است.';
   }
 
   rescaleSlice() {
-    const normal = new THREE.Vector3(
-      this.sliceAxis === 0 ? 1 : 0,
-      this.sliceAxis === 1 ? 1 : 0,
-      this.sliceAxis === 2 ? 1 : 0,
-    );
-    this.plane.normal.copy(normal);
-    this.plane.constant = this.sliceValue * 1.35;
+    this.plane.normal.set(0, 0, 0).setComponent(this.sliceAxis, -1);
+    this.plane.constant =
+      this.sliceValue === 1
+        ? 20
+        : this.showingHead
+          ? (this.sliceAxis === 1 ? -0.86 : 0) +
+            this.sliceValue * ([1.6, 2.45, 1.9][this.sliceAxis] + this.spread * 7)
+          : this.sliceValue * ([0.8, 0.95, 1.18][this.sliceAxis] + this.spread * 2.24);
     this.applyMaterials();
   }
 
@@ -703,37 +880,123 @@ class BrainAtlas {
   }
 
   // ——— UI ———————————————————————————————————————————————
-  buildLayerStrip() {
-    const wrap = this.root.querySelector<HTMLElement>('[data-ba-layers]');
-    if (!wrap) return;
-    wrap.replaceChildren();
-    this.layers.forEach((layer) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'ba-layer';
-      button.dataset.baLayer = layer.id;
-      button.setAttribute('aria-pressed', 'false');
-      button.textContent = layer.label;
-      button.addEventListener('click', () => this.selectLayer(layer));
-      wrap.appendChild(button);
+  private topicQuery = '';
+
+  openTopics(query = '') {
+    if (this.activeLayer) {
+      this.activeLayer = null;
+      this.applyMaterials();
+    }
+    const groups = new Set(this.layers.map((layer) => layer.group));
+    this.openDrawer(
+      `
+      <div class="ba-drawer-head"><h2 class="ba-drawer-title">مغز در زندگی روزمره</h2>
+      <button class="ba-close" data-ba-close aria-label="بستن">×</button></div>
+      <label class="ba-search">
+        <span class="sr-only">جست‌وجوی موضوع یا ساختار</span>
+        <input type="search" data-topic-search placeholder="موضوع یا ساختار مغز، مثلاً ADHD، نقص توجه یا هیپوکامپ" autocomplete="off">
+      </label>
+      ${[...groups]
+        .map(
+          (group) => `<section data-topic-group>
+        <h3 class="ba-list-label">${this.esc(group)}</h3>
+        <div class="ba-topic-grid">${this.layers
+          .filter((layer) => layer.group === group)
+          .map(
+            (layer) => `<button class="ba-topic" data-topic="${layer.id}">
+          <strong>${this.esc(layer.label)}</strong>${this.esc(layer.example)}</button>`,
+          )
+          .join('')}</div>
+        </section>`,
+        )
+        .join('')}
+      <p class="ba-desc" role="status" data-topic-empty hidden>موضوعی پیدا نشد. نام دیگری را امتحان کنید.</p>
+    `,
+      'close',
+      true,
+    );
+    const input = this.root.querySelector<HTMLInputElement>('[data-topic-search]')!;
+    const normalize = (value: string) =>
+      value
+        .toLowerCase()
+        .replace(/ي/g, 'ی')
+        .replace(/ك/g, 'ک')
+        .replace(/[\s\u200c\u064b-\u065f\/-]/g, '');
+    const entries = this.layers.map((layer) => {
+      const names = layer.codes.flatMap((code) => {
+        const region = this.byCode.get(code);
+        return region ? [region.fa, englishName(region)] : [];
+      });
+      return {
+        button: this.root.querySelector<HTMLButtonElement>(`[data-topic="${layer.id}"]`)!,
+        terms: [layer.label, layer.english, layer.aliases || '', layer.group, ...names].map(
+          (term) => normalize(term || ''),
+        ),
+      };
     });
+    const filter = () => {
+      this.topicQuery = input.value;
+      const q = normalize(input.value);
+      for (const { button, terms } of entries)
+        button.hidden = !terms.some((term) => term.includes(q));
+      this.root.querySelectorAll<HTMLElement>('[data-topic-group]').forEach((group) => {
+        group.hidden = !group.querySelector('[data-topic]:not([hidden])');
+      });
+      this.root.querySelector<HTMLElement>('[data-topic-empty]')!.hidden = entries.some(
+        (entry) => !entry.button.hidden,
+      );
+    };
+    input.value = query;
+    input.oninput = filter;
+    filter();
   }
 
-  updateLayerStrip() {
-    this.root.querySelectorAll<HTMLElement>('[data-ba-layer]').forEach((button) => {
-      const active = button.dataset.baLayer === this.activeLayer?.id;
-      button.setAttribute('aria-pressed', String(active));
-    });
-  }
-
-  openDrawer(html: string, focus?: 'search' | 'close' | null) {
+  openDrawer(html: string, focus?: 'search' | 'close' | null, sheet = false) {
     const drawer = this.root.querySelector<HTMLElement>('[data-ba-drawer]');
     const body = this.root.querySelector<HTMLElement>('[data-ba-drawer-body]');
     if (!drawer || !body) return;
+    drawer.classList.toggle('ba-sheet', sheet);
+    this.root.classList.toggle('has-topics', sheet);
+    this.root.querySelector('[data-topics]')?.setAttribute('aria-expanded', String(sheet));
     body.innerHTML = html;
+    if (body.querySelector('[data-english]')) this.annotate?.(body);
+    this.english.bind(body);
+    if (sheet) {
+      const header = body.querySelector<HTMLElement>('.ba-drawer-head')!;
+      header.onpointerdown = (event) => {
+        if ((event.target as Element).closest('button')) return;
+        header.setPointerCapture(event.pointerId);
+        const start = event.clientY;
+        let distance = 0;
+        drawer.style.transition = 'none';
+        header.onpointermove = (move) => {
+          distance = Math.max(0, move.clientY - start);
+          drawer.style.transform = `translateY(${distance}px)`;
+        };
+        header.onlostpointercapture = () => {
+          header.onpointermove = null;
+          drawer.style.transition = drawer.style.transform = '';
+          if (distance > 60) this.closeDrawer();
+        };
+      };
+    }
+    body.scrollTop = 0;
+    body.querySelector('[data-ba-close]')?.addEventListener('click', () => this.closeDrawer());
+    body.querySelectorAll<HTMLElement>('[data-topic]').forEach((button) => {
+      button.onclick = () => {
+        const layer = this.layers.find((item) => item.id === button.dataset.topic);
+        if (layer) {
+          if (this.activeLayer === layer) this.openLayer(layer);
+          else this.selectLayer(layer);
+        }
+      };
+    });
     drawer.hidden = false;
-    requestAnimationFrame(() => drawer.classList.add('is-open'));
+    requestAnimationFrame(() => {
+      if (this.root.classList.contains('has-panel')) drawer.classList.add('is-open');
+    });
     this.root.classList.add('has-panel');
+    this.hideHover();
     const search = body.querySelector<HTMLInputElement>('[data-ba-search]');
     if (search) {
       search.focus({ preventScroll: true });
@@ -765,10 +1028,13 @@ class BrainAtlas {
   }
 
   closeDrawer() {
+    this.english.hide();
     const drawer = this.root.querySelector<HTMLElement>('[data-ba-drawer]');
     if (!drawer || drawer.hidden) return;
     drawer.classList.remove('is-open');
-    this.root.classList.remove('has-panel');
+    this.root.classList.remove('has-panel', 'has-topics');
+    this.root.querySelector('[data-topics]')?.setAttribute('aria-expanded', 'false');
+    this.canvas.focus({ preventScroll: true });
     window.setTimeout(() => {
       if (!drawer.classList.contains('is-open')) drawer.hidden = true;
     }, 280);
@@ -805,9 +1071,6 @@ class BrainAtlas {
     `;
     this.openDrawer(html);
     this.renderResults('');
-    this.root.querySelector('[data-ba-drawer] [data-ba-close]')?.addEventListener('click', () =>
-      this.closeDrawer(),
-    );
   }
 
   renderResults(query: string) {
@@ -833,7 +1096,9 @@ class BrainAtlas {
             button.className = 'ba-entry';
             button.dataset.baPick = region.code || '';
             button.innerHTML = `<span class="ba-entry-fa">${this.esc(region.fa)}</span>${
-              region.latin ? `<span class="ba-entry-la" dir="ltr">${this.esc(region.latin)}</span>` : ''
+              region.latin
+                ? `<span class="ba-entry-la" dir="ltr">${this.esc(region.latin)}</span>`
+                : ''
             }`;
             button.addEventListener('click', () => {
               if (region.code) {
@@ -902,7 +1167,8 @@ class BrainAtlas {
 
     const matches = this.meshRegions
       .filter((region) => {
-        const haystack = `${region.fa} ${region.name} ${region.latin} ${region.path.join(' ')}`.toLowerCase();
+        const haystack =
+          `${region.fa} ${region.name} ${region.latin} ${region.path.join(' ')}`.toLowerCase();
         return haystack.includes(q);
       })
       .sort((a, b) => rank(a) - rank(b) || a.fa.length - b.fa.length);
@@ -932,41 +1198,55 @@ class BrainAtlas {
     });
   }
 
-  openDetail(region: Region) {
-    const layer = this.layers.find((item) => item.codes.includes(region.code || ''));
+  private englishMarker(english: string, example = '') {
+    return `<button type="button" class="ba-en" data-english="${this.esc(english)}"
+      data-example="${this.esc(example)}" aria-label="معادل انگلیسی" dir="ltr">EN</button>`;
+  }
+
+  openDetail(region: Region, topic: ReadingLayer | null) {
+    const layers = this.layers.filter((item) => item.codes.includes(region.code || ''));
     const path = this.displayPath(region);
-    const note = region.description
-      ? `<p class="ba-desc">${this.esc(region.description)}</p>`
-      : `<p class="ba-desc ba-desc--quiet">این ساختار بخشی از «${this.esc(
-          path[path.length - 1] || 'مغز',
-        )}» است. یادداشت کوتاه آن هنوز نوشته نشده است.</p>`;
+    const related = this.byCode.get(region.next);
     const html = `
       <div class="ba-drawer-head">
-        <button class="ba-back" data-ba-back type="button" aria-label="بازگشت به فهرست">→</button>
+        <p class="ba-eyebrow">${this.esc(path.slice(-2).join(' · ') || 'ساختار')}</p>
         <button class="ba-close" data-ba-close type="button" aria-label="بستن">×</button>
       </div>
-      <p class="ba-eyebrow">${this.esc(path.slice(-2).join(' · ') || 'ساختار')}</p>
-      <h2 class="ba-detail-title">${this.esc(region.fa)}</h2>
+      ${topic ? `<button class="ba-text-button" data-topic="${topic.id}">بازگشت به ${this.esc(topic.label)}</button>` : ''}
+      <h2 class="ba-detail-title">${this.esc(region.fa)} ${this.englishMarker(englishName(region))}</h2>
       ${region.latin ? `<p class="ba-latin" dir="ltr">${this.esc(region.latin)}</p>` : ''}
-      ${note}
-      ${
-        layer
-          ? `<p class="ba-layer-note"><span>لایه</span> ${this.esc(layer.label)}</p>`
-          : ''
-      }
-      <div class="ba-detail-actions">
+      <p class="ba-desc">${this.esc(region.description)}</p>
+      <details class="ba-reading"><summary>بیشتر بخوانید</summary>
+        <p class="ba-desc">${this.esc(region.detail)}</p>
+        <p class="ba-desc">${this.esc(region.explore)}</p>
+        ${
+          related
+            ? `<button class="ba-text-button" data-ba-pick="${related.code}">
+          ادامهٔ مسیر در ${this.esc(related.fa)} ←</button>`
+            : ''
+        }
+        ${layers.length ? '<p class="ba-list-label">موضوع‌های مرتبط</p>' : ''}
+        <div class="ba-chips">${layers.map((layer) => `<button class="ba-chip" data-topic="${layer.id}">${this.esc(layer.label)}</button>`).join('')}</div>
+      </details>
+      <button class="ba-primary" data-isolate>فقط این ساختار</button>
+      <div class="ba-return">
+        <button class="ba-text-button" data-ba-back>فهرست</button>
         <button class="ba-text-button" data-ba-clear type="button">بازگشت به مغز</button>
         <button class="ba-text-button" data-ba-copy type="button">کپی پیوند</button>
       </div>
       <p class="ba-drawer-foot">${region.surface ? 'ساختار سطحی' : 'ساختار درونی'} · مدل: Neurotorium</p>
     `;
     this.openDrawer(html, 'close');
-    this.root.querySelector('[data-ba-drawer] [data-ba-close]')?.addEventListener('click', () =>
-      this.closeDrawer(),
-    );
-    this.root.querySelector('[data-ba-drawer] [data-ba-back]')?.addEventListener('click', () =>
-      this.openSearch(),
-    );
+    const isolate = this.root.querySelector<HTMLButtonElement>('[data-isolate]')!;
+    isolate.onclick = () => {
+      this.isolated = !this.isolated;
+      this.sliceValue = 1;
+      this.spread = 0;
+      this.surfaceOpacity = 1;
+      this.rescaleSlice();
+      this.focusRegion(region);
+      isolate.textContent = this.isolated ? 'نمایش در مغز' : 'فقط این ساختار';
+    };
   }
 
   openLayer(layer: ReadingLayer) {
@@ -976,13 +1256,20 @@ class BrainAtlas {
     const html = `
       <div class="ba-drawer-head">
         <div>
-          <p class="ba-eyebrow">لایه‌ی خواندن</p>
-          <h2 class="ba-drawer-title">${this.esc(layer.label)}</h2>
+          <button class="ba-text-button" data-all>همهٔ موضوع‌ها</button>
+          <h2 class="ba-drawer-title">${this.esc(layer.label)} ${this.englishMarker(layer.english, layer.exampleEn)}</h2>
         </div>
         <button class="ba-close" data-ba-close type="button" aria-label="بستن">×</button>
       </div>
+      <div class="ba-sheet-content">
+      <strong class="ba-example">${this.esc(layer.example)}</strong>
+      <div class="ba-topic-reading">
       <p class="ba-desc">${this.esc(layer.note)}</p>
-      <p class="ba-list-label">ساختارهای این لایه</p>
+      <details class="ba-reading"><summary>بیشتر بخوانید</summary>
+        <p class="ba-desc">${this.esc(layer.detail)}</p>
+        ${layer.source ? `<a href="${this.esc(layer.source)}" class="ba-text-button" target="_blank" rel="noopener">مطالعهٔ منبع علمی ↗</a>` : ''}
+      </details>
+      </div><div class="ba-topic-regions"><p class="ba-list-label">ساختارهای مرتبط در مدل</p>
       <div class="ba-chips">
         ${regions
           .map(
@@ -993,13 +1280,13 @@ class BrainAtlas {
           )
           .join('')}
       </div>
-      <button class="ba-text-button" data-ba-clear-layer type="button">پاک کردن لایه</button>
-      <p class="ba-drawer-foot">روی ساختارها کلیک کنید تا از نزدیک ببینید.</p>
+      <p class="ba-drawer-foot">این ساختارها بخشی از شبکه‌های مرتبط‌اند. از این نقشه نمی‌توان برای تشخیص استفاده کرد.</p>
+      </div></div><div class="ba-return"><button class="ba-text-button" data-ba-clear-layer type="button">بازگشت به مغز</button></div>
     `;
-    this.openDrawer(html, 'close');
-    this.root.querySelector('[data-ba-drawer] [data-ba-close]')?.addEventListener('click', () =>
-      this.closeDrawer(),
-    );
+    this.openDrawer(html, 'close', true);
+    this.root
+      .querySelector('[data-all]')
+      ?.addEventListener('click', () => this.openTopics(this.topicQuery));
   }
 
   openAbout() {
@@ -1019,7 +1306,7 @@ class BrainAtlas {
         location,
       )}</p>
       <p class="ba-desc">
-        کارشناسی ارشد علوم شناختی (در حال تحصیل) و کارشناسی روان‌شناسی.
+        کارشناسی ارشد علوم شناختی و کارشناسی روان‌شناسی.
         همکار ارزیابی سازمانی در انستیتو مغز ایماژ و مدیر پروژه در کلینیک ایماژ.
         با QEEG، نوروفیدبک، tDCS و ارزیابی شناختی کار می‌کنم.
       </p>
@@ -1031,72 +1318,284 @@ class BrainAtlas {
         <a class="ba-text-button" href="mailto:${this.esc(email)}">ایمیل</a>
         <button class="ba-text-button" data-ba-display type="button">تنظیم نمایش</button>
       </div>
+      <p class="ba-desc">این اطلس آموزشی است. شبکه‌ها و برش‌ها برای تشخیص بالینی کاربرد ندارند.</p>
+      <a href="https://www.ncbi.nlm.nih.gov/books/NBK10799/" class="ba-text-button" target="_blank" rel="noopener">مرجع مطالعهٔ علوم اعصاب</a>
       <p class="ba-drawer-foot">مدل‌های سه‌بعدی و داده‌ی پایه: Neurotorium · برای نمونهٔ پژوهشی</p>
     `;
     this.openDrawer(html, 'close');
-    this.root.querySelector('[data-ba-drawer] [data-ba-close]')?.addEventListener('click', () =>
-      this.closeDrawer(),
+  }
+
+  get revealLayer() {
+    return (
+      this.sliceValue === 1 &&
+      !this.spread &&
+      (this.enabled.has('fluid') || this.enabled.has('arteries') || this.enabled.has('nerves'))
     );
+  }
+
+  private async enableLayer(key: Layer, enabled: boolean): Promise<void> {
+    const wasHead = this.showingHead;
+    if (enabled) this.enabled.add(key);
+    else this.enabled.delete(key);
+    if (key !== 'veins' && key !== 'fluid') {
+      const previous = this.home.radius;
+      this.updateHome();
+      if (this.hasInteracted) this.goal.radius *= this.home.radius / previous;
+    }
+    if (wasHead !== this.showingHead) {
+      copyCam(this.home, this.goal);
+      this.goal.radius *= 1 + this.spread * (this.showingHead ? 2.9 : 1.57);
+    }
+    this.rescaleSlice();
+    if (!enabled) return;
+    if (key !== 'fluid' && key !== 'arteries' && key !== 'nerves') {
+      try {
+        await this.overlays.load(key);
+      } catch (error) {
+        console.warn(error);
+        if (this.enabled.has(key)) {
+          void this.enableLayer(key, false);
+          this.root.querySelector('[data-ba-busy]')!.textContent =
+            'بارگیری لایه ناموفق بود. دوباره تلاش کنید.';
+          this.root.classList.add('load-error');
+          setTimeout(() => this.root.classList.remove('load-error'), 4000);
+        }
+      }
+    } else if (!(await this.ensureInternal())) {
+      return this.enableLayer(key, false);
+    }
+    this.applyMaterials();
   }
 
   openDisplay() {
-    const html = `
+    this.openDrawer(
+      `
       <div class="ba-drawer-head">
-        <div>
-          <p class="ba-eyebrow">نمایش</p>
-          <h2 class="ba-drawer-title">مغز را باز کنید</h2>
-        </div>
-        <button class="ba-close" data-ba-close type="button" aria-label="بستن">×</button>
+        <h2 class="ba-drawer-title">تنظیم نمایش</h2>
+        <button class="ba-close" data-ba-close aria-label="بستن">×</button>
       </div>
+      <div class="ba-control">
+        <span>بافت و رنگ</span>
+        <div class="ba-segment">
+          <button data-style="tissue">بافت مغز</button>
+          <button data-style="regions">ناحیه‌ها</button>
+          <button data-style="paper">مدادی</button>
+        </div>
+        <button class="ba-text-button" data-scan>مشاهدهٔ اسکن واقعی مغز ↗</button>
+      </div>
+      <details class="ba-control ba-anatomy" ${this.enabled.size ? 'open' : ''}>
+        <summary>
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+            <path d="m2 6 8-4 8 4-8 4zM2 10l8 4 8-4M2 14l8 4 8-4"/>
+          </svg>
+          لایه‌های آناتومی <b data-count></b>
+        </summary>
+        ${Object.entries(anatomy)
+          .map(
+            ([key, label]) =>
+              `${key === 'face' ? '<h4>چهره و سر</h4><small>چهره بازسازی تقریبی از روی دو عکس است. ساختارهای درونی آموزشی‌اند و به این فرد تعلق ندارند. <a href="/brain-atlas/ATTRIBUTION.md" target="_blank" rel="noopener">منابع مدل</a></small>' : key === 'neck' ? '<h4>گردن و نخاع</h4><small>نخاع، ریشه‌های عصبی و مسیر رگ‌های گردن شماتیک هستند.</small>' : ''}
+              <label class="ba-layer-choice">${label}<input type="checkbox" role="switch" data-anatomy="${key}"></label>
+              ${
+                key === 'cranium'
+                  ? `<label class="ba-control" data-bone-control hidden>
+          <span>کدری جمجمه <b data-bone-value></b></span>
+          <input type="range" min="0.08" max="1" step="0.01" value="${this.boneOpacity}" data-bone>
+          <small>تطبیق جمجمه با مغز تقریبی است. <a href="/brain-atlas/ATTRIBUTION.md" target="_blank" rel="noopener">BodyParts3D</a></small>
+        </label>`
+                  : ''
+              }
+              ${key in headLayers ? `<input type="range" min="0.04" max="1" step="0.01" data-alpha="${key}" aria-label="کدری ${label}" value="${this.overlays.opacity.get(key as Layer) ?? 1}" hidden>` : ''}`,
+          )
+          .join('')}
+        <small data-fixed-note hidden>برای نمایش پوشش‌های مغز فاصله را به صفر برگردانید.</small>
+        <small data-vein-note hidden>مسیر وریدهای سطحی شماتیک است.</small>
+        <small data-fade-note hidden>پوسته برای دیدن لایه‌های درونی کم‌رنگ شده است.</small>
+      </details>
+      <label class="ba-control" data-light-control>
+        <span>نور بافت <b data-light-value></b></span>
+        <input type="range" min="0.55" max="1.45" step="0.01" value="${this.tissue.light.value}" data-light>
+      </label>
       <label class="ba-control">
-        <span>شفافیت پوسته <b data-ba-opacity-value>۱۰۰٪</b></span>
-        <input type="range" min="0.05" max="1" step="0.01" value="1" data-ba-opacity />
+        <span>فاصلهٔ ساختارها <b data-distance></b></span>
+        <input type="range" min="0" max="1" step="0.01" value="${this.spread}" data-spread>
+      </label>
+      <label class="ba-control">
+        <span>کدری پوسته <b data-ba-opacity-value></b></span>
+        <input type="range" min="0" max="1" step="0.01" value="${this.surfaceOpacity}" data-ba-opacity>
       </label>
       <div class="ba-control">
-        <span>صفحه‌ی برش</span>
+        <span>برش مغز <button class="ba-text-button" data-whole>بدون برش</button></span>
         <div class="ba-segment" role="group" aria-label="صفحه برش">
-          <button type="button" data-ba-plane="0" aria-pressed="true">سهمی</button>
-          <button type="button" data-ba-plane="1" aria-pressed="false">افقی</button>
-          <button type="button" data-ba-plane="2" aria-pressed="false">تاجی</button>
+          <button data-ba-plane="0">سهمی</button>
+          <button data-ba-plane="1">افقی</button>
+          <button data-ba-plane="2">تاجی</button>
         </div>
-        <input type="range" min="-1" max="1" step="0.01" value="1" data-ba-slice />
+        <input type="range" min="-0.95" max="1" step="0.01" value="${this.sliceValue}" aria-label="محل برش" data-ba-slice>
+        <label class="ba-open-cut" hidden>
+          <input type="checkbox" data-open-cut> نمایش کامل ساختارهای درونی
+        </label>
+        <small data-section-note role="status" hidden></small>
       </div>
-      <div class="ba-detail-actions">
-        <button class="ba-text-button" data-ba-reset type="button">بازنشانی نمایش</button>
-      </div>
-      <p class="ba-drawer-foot">برای دیدن ساختارهای درونی، پوسته را شفاف کنید.</p>
-    `;
-    this.openDrawer(html, 'close');
-    const opacity = this.root.querySelector<HTMLInputElement>('[data-ba-opacity]');
-    const slice = this.root.querySelector<HTMLInputElement>('[data-ba-slice]');
-    opacity?.addEventListener('input', () => {
-      this.surfaceOpacity = Number(opacity.value);
-      this.setOpacityInput(this.surfaceOpacity);
-      this.applyMaterials();
-    });
-    slice?.addEventListener('input', () => {
-      this.sliceValue = Number(slice.value);
-      this.rescaleSlice();
-    });
-    this.root.querySelectorAll<HTMLElement>('[data-ba-plane]').forEach((button) => {
-      button.addEventListener('click', () => this.setSliceAxis(Number(button.dataset.baPlane)));
-    });
-    this.root.querySelector('[data-ba-reset]')?.addEventListener('click', () => this.resetAll());
-    this.root.querySelector('[data-ba-drawer] [data-ba-close]')?.addEventListener('click', () =>
-      this.closeDrawer(),
+      <div class="ba-return"><button class="ba-text-button" data-ba-reset>بازنشانی نمایش</button></div>
+    `,
+      'close',
     );
-    this.setOpacityInput(this.surfaceOpacity);
+    const input = (selector: string) => this.root.querySelector<HTMLInputElement>(selector)!;
+    input('[data-scan]').onclick = () => {
+      this.root.querySelector<HTMLDialogElement>('[data-specimen]')!.showModal();
+    };
+    this.root.querySelector<HTMLButtonElement>('[data-play-scan]')!.onclick = () => {
+      const dialog = this.root.querySelector<HTMLDialogElement>('[data-specimen]')!;
+      const frame = document.createElement('iframe');
+      frame.title = 'Human Brain · RISD Nature Lab';
+      frame.src =
+        'https://sketchfab.com/models/06dd00c44ebd4b4c86475c6c5c33d500/embed?autostart=1&ui_infos=0';
+      frame.allowFullscreen = true;
+      dialog.querySelector('[data-scan-frame]')!.replaceChildren(frame);
+      dialog.classList.add('playing');
+    };
+    const choices = this.root.querySelectorAll<HTMLInputElement>('[data-anatomy]');
+    const bone = input('[data-bone]');
+    const light = input('[data-light]');
+    const opacity = input('[data-ba-opacity]');
+    const slice = input('[data-ba-slice]');
+    const spread = input('[data-spread]');
+    const openCut = input('[data-open-cut]');
+    openCut.onchange = () => {
+      this.sections.open = openCut.checked;
+      this.applyMaterials();
+    };
+    const styles = this.root.querySelectorAll<HTMLButtonElement>('[data-style]');
+    const alphas = this.root.querySelectorAll<HTMLInputElement>('[data-alpha]');
+    alphas.forEach(
+      (slider) =>
+        (slider.oninput = () => {
+          this.overlays.opacity.set(slider.dataset.alpha as Layer, Number(slider.value));
+          this.applyMaterials();
+        }),
+    );
+    const sync = () => {
+      alphas.forEach(
+        (slider) => (slider.hidden = !this.enabled.has(slider.dataset.alpha as Layer)),
+      );
+      choices.forEach(
+        (choice) => (choice.checked = this.enabled.has(choice.dataset.anatomy as Layer)),
+      );
+      input('[data-count]').textContent = this.enabled.size ? faNum(this.enabled.size) : '';
+      input('[data-bone-control]').hidden = !this.enabled.has('cranium');
+      input('[data-bone-value]').textContent = faNum(Math.round(this.boneOpacity * 100)) + '٪';
+      input('[data-light-control]').hidden = this.appearance !== 'tissue';
+      input('[data-light-value]').textContent =
+        faNum(Math.round(this.tissue.light.value * 100)) + '٪';
+      input('[data-fixed-note]').hidden =
+        !this.spread ||
+        !(this.enabled.has('veins') || (!this.showingHead && this.enabled.has('cranium')));
+      input('[data-vein-note]').hidden = !this.enabled.has('veins');
+      input('[data-fade-note]').hidden = !this.revealLayer;
+      styles.forEach((button) =>
+        button.setAttribute('aria-pressed', String(button.dataset.style === this.appearance)),
+      );
+      this.root.querySelector('[data-distance]')!.textContent =
+        faNum(Math.round(this.spread * 100)) + '٪';
+      this.setOpacityInput(this.surfaceOpacity);
+      slice.value = String(this.sliceValue);
+      this.updateSectionNote();
+      openCut.checked = this.sections.open;
+      openCut.parentElement!.hidden = this.sliceValue === 1;
+      this.root
+        .querySelectorAll<HTMLElement>('[data-ba-plane]')
+        .forEach((button) =>
+          button.setAttribute(
+            'aria-pressed',
+            String(this.sliceValue < 1 && Number(button.dataset.baPlane) === this.sliceAxis),
+          ),
+        );
+    };
+    const update = () => {
+      if (this.selected || this.activeLayer) {
+        this.selected = this.activeLayer = null;
+        this.isolated = false;
+        this.updateUrl(null);
+
+        this.resetCamera();
+      }
+      if (this.sliceValue < 1 || this.surfaceOpacity < 1 || this.spread > 0)
+        void this.ensureInternal();
+      this.rescaleSlice();
+      sync();
+    };
+    styles.forEach(
+      (button) =>
+        (button.onclick = () => {
+          this.appearance = button.dataset.style!;
+          this.applyMaterials();
+          sync();
+        }),
+    );
+    choices.forEach((choice) => {
+      choice.onchange = () => {
+        if (this.selected || this.activeLayer) this.clearSelection({ close: false });
+        const loading = this.enableLayer(choice.dataset.anatomy as Layer, choice.checked);
+        sync();
+        loading.then(() => {
+          if (choice.isConnected) sync();
+        });
+      };
+    });
+    bone.oninput = () => {
+      this.boneOpacity = Number(bone.value);
+      this.applyMaterials();
+      sync();
+    };
+    light.oninput = () => {
+      this.tissue.light.value = Number(light.value);
+      this.invalidate();
+      sync();
+    };
+    opacity.oninput = () => {
+      this.surfaceOpacity = Number(opacity.value);
+      update();
+    };
+    spread.oninput = () => {
+      this.spread = Number(spread.value);
+      update();
+      this.hasInteracted = true;
+      this.goal.radius = this.home.radius * (1 + this.spread * (this.showingHead ? 2.9 : 1.57));
+    };
+    const cut = (axis: number, value: number) => {
+      const align = this.sliceValue === 1 || axis !== this.sliceAxis;
+      this.sliceAxis = axis;
+      this.sliceValue = value;
+      update();
+      if (align) {
+        this.hasInteracted = true;
+        this.goal.theta = axis === 0 ? 1.03 : 0.43;
+        this.goal.phi = axis === 1 ? 0.47 : 1.23;
+      }
+    };
+    slice.oninput = () => cut(this.sliceAxis, Number(slice.value));
+    this.root.querySelectorAll<HTMLElement>('[data-ba-plane]').forEach((button) => {
+      button.onclick = () => cut(Number(button.dataset.baPlane), 0);
+    });
+    input('[data-whole]').onclick = () => {
+      this.sliceValue = 1;
+      update();
+    };
+    input('[data-ba-reset]').onclick = () => this.resetAll();
+    sync();
   }
 
   resetAll() {
+    this.enabled.clear();
+    this.overlays.opacity.clear();
+    this.sections.open = false;
+    this.boneOpacity = 0.58;
+    this.tissue.light.value = 1;
+    this.updateHome();
     this.sliceAxis = 0;
     this.sliceValue = 1;
-    this.surfaceOpacity = 1;
-    this.setOpacityInput(1);
-    this.root.querySelectorAll<HTMLInputElement>('[data-ba-slice]').forEach((input) => {
-      input.value = '1';
-    });
-    this.setSliceAxis(0);
+    this.spread = 0;
+    this.appearance = 'tissue';
     this.clearSelection();
   }
 
@@ -1117,18 +1616,38 @@ class BrainAtlas {
   }
 
   readHash() {
-    const code = decodeURIComponent(location.hash.replace(/^#/, ''));
+    const code = location.hash.slice(1);
     if (!code) {
       if (this.selected || this.activeLayer) this.clearSelection({ close: false });
       return;
     }
     const region = this.byCode.get(code);
-    if (region) this.selectRegion(region, { open: true });
+    if (region?.model) this.selectRegion(region, { open: true });
   }
 
   // ——— pointer + keyboard ———————————————————————————————
   bindEvents() {
     const canvas = this.canvas;
+    const launch = this.root.querySelector<HTMLButtonElement>('[data-eeg]')!;
+    launch.onclick = async () => {
+      if (this.lab || !this.root.classList.contains('is-ready')) return;
+      launch.disabled = true;
+      try {
+        const { showcase } = await import('./eeg/showcase');
+        if (!this.root.classList.contains('has-panel')) this.lab = showcase(this, launch);
+      } catch (error) {
+        console.error(error);
+        launch.textContent = 'تلاش دوباره برای EEG';
+      } finally {
+        launch.disabled = false;
+      }
+    };
+    this.root.querySelector('[data-topics]')?.addEventListener('click', () => this.openTopics());
+    const specimen = this.root.querySelector<HTMLDialogElement>('[data-specimen]')!;
+    specimen.onclose = () => {
+      specimen.querySelector('[data-scan-frame]')!.replaceChildren();
+      specimen.classList.remove('playing');
+    };
 
     canvas.addEventListener('pointerdown', (event) => {
       this.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
@@ -1148,14 +1667,16 @@ class BrainAtlas {
         this.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
       }
 
+      if (this.pointers.size) this.invalidate();
+      if (event.pointerType === 'touch' && !this.pointers.size) return;
       if (this.pointers.size === 2) {
         const [a, b] = [...this.pointers.values()];
         const distance = Math.hypot(a.x - b.x, a.y - b.y);
         if (this.pinchDistance > 0) {
           this.goal.radius = clamp(
             this.goal.radius * (this.pinchDistance / distance),
-            1.8,
-            9,
+            0.4,
+            this.maxZoomDistance,
           );
           this.hasInteracted = true;
         }
@@ -1168,6 +1689,7 @@ class BrainAtlas {
         const dx = event.clientX - this.drag.x;
         const dy = event.clientY - this.drag.y;
         if (Math.abs(dx) + Math.abs(dy) > 3) this.drag.moved = true;
+        if (!this.drag.moved) return;
         this.goal.theta -= dx * 0.0062;
         this.goal.phi = clamp(this.goal.phi - dy * 0.0062, 0.28, Math.PI - 0.28);
         this.drag.x = event.clientX;
@@ -1177,6 +1699,7 @@ class BrainAtlas {
         return;
       }
 
+      if (this.lab) return;
       this.hoverPoint = { x: event.clientX, y: event.clientY };
       if (!this.hoverRaf) {
         this.hoverRaf = requestAnimationFrame(() => {
@@ -1189,7 +1712,7 @@ class BrainAtlas {
     const end = (event: PointerEvent) => {
       this.pointers.delete(event.pointerId);
       if (this.pointers.size < 2) this.pinchDistance = 0;
-      if (this.drag && !this.drag.moved && event.pointerId === this.drag.id) {
+      if (!this.lab && this.drag && !this.drag.moved && event.pointerId === this.drag.id) {
         this.pickAt(event.clientX, event.clientY);
       }
       if (event.pointerId === this.drag?.id) this.drag = null;
@@ -1207,38 +1730,51 @@ class BrainAtlas {
     canvas.addEventListener(
       'wheel',
       (event) => {
-        if (this.root.dataset.baWheel === 'off') return;
         event.preventDefault();
+        this.invalidate();
         this.goal.radius = clamp(
           this.goal.radius * Math.exp(event.deltaY * 0.0011),
-          1.8,
-          9,
+          0.4,
+          this.maxZoomDistance,
         );
         this.hasInteracted = true;
       },
       { passive: false },
     );
 
-    canvas.addEventListener('dblclick', () => this.clearSelection());
+    canvas.addEventListener('dblclick', () => (this.lab ? this.lab.recenter() : this.resetAll()));
 
     this.root.querySelector('[data-ba-search-toggle]')?.addEventListener('click', () => {
       this.openSearch();
     });
-    this.root.querySelector('[data-ba-about]')?.addEventListener('click', () => this.openAbout());
-    this.root.querySelector('[data-ba-display-button]')?.addEventListener('click', () =>
-      this.openDisplay(),
-    );
-    this.root.querySelector('[data-ba-reset-button]')?.addEventListener('click', () =>
-      this.resetAll(),
-    );
-    this.root.querySelector('[data-ba-drawer] [data-ba-close]')?.addEventListener('click', () =>
-      this.closeDrawer(),
-    );
+    this.root.querySelectorAll('[data-ba-about]').forEach((button) => {
+      button.addEventListener('click', () => this.openAbout());
+    });
+    this.root
+      .querySelector('[data-ba-display-button]')
+      ?.addEventListener('click', () => this.openDisplay());
+    this.root.querySelectorAll<HTMLElement>('[data-zoom]').forEach((button) => {
+      button.onclick = () => {
+        this.hasInteracted = true;
+        this.goal.radius = clamp(
+          this.goal.radius * Number(button.dataset.zoom),
+          0.4,
+          Math.max(24, this.maxZoomDistance),
+        );
+        this.invalidate();
+      };
+    });
+    this.root
+      .querySelector('[data-ba-reset-button]')
+      ?.addEventListener('click', () => this.resetAll());
 
     window.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && this.english.hide()) return;
+      if (specimen.open) return;
+      if (this.lab && event.key === 'Escape') return this.lab.close();
       const target = event.target as HTMLElement | null;
       if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) {
-        if (event.key === 'Escape') (target as HTMLInputElement).blur();
+        if (event.key === 'Escape') this.closeDrawer();
         return;
       }
       if (event.key === 'Escape') {
@@ -1247,6 +1783,8 @@ class BrainAtlas {
         else if (this.selected || this.activeLayer) this.clearSelection();
         return;
       }
+      this.invalidate();
+      if (event.key.startsWith('Arrow')) event.preventDefault();
       if (event.key === 'ArrowLeft') {
         this.goal.theta += 0.12;
         this.hasInteracted = true;
@@ -1258,25 +1796,29 @@ class BrainAtlas {
       } else if (event.key === 'ArrowDown') {
         this.goal.phi = clamp(this.goal.phi + 0.08, 0.28, Math.PI - 0.28);
       } else if (event.key === '+' || event.key === '=') {
-        this.goal.radius = clamp(this.goal.radius * 0.9, 1.8, 9);
+        this.goal.radius = clamp(this.goal.radius * 0.9, 0.4, this.maxZoomDistance);
       } else if (event.key === '-' || event.key === '_') {
-        this.goal.radius = clamp(this.goal.radius * 1.1, 1.8, 9);
+        this.goal.radius = clamp(this.goal.radius * 1.1, 0.4, this.maxZoomDistance);
       } else if (event.key.toLowerCase() === 'r') {
-        this.resetAll();
+        if (this.lab) this.lab.recenter();
+        else this.resetAll();
       }
     });
 
-    window.addEventListener('hashchange', () => this.readHash());
+    window.addEventListener('hashchange', () => {
+      this.lab?.close();
+      this.readHash();
+    });
 
     const observer = new ResizeObserver(() => this.resize());
-    observer.observe(this.root);
+    observer.observe(this.canvas);
   }
 
   pickAt(clientX: number, clientY: number) {
     const hit = this.raycast(clientX, clientY);
     if (hit) {
       const region = this.byCode.get(hit);
-      if (region) this.selectRegion(region);
+      if (region) this.selectRegion(region, { fromCanvas: true });
     } else {
       this.clearSelection();
     }
@@ -1289,8 +1831,17 @@ class BrainAtlas {
       -((clientY - rect.top) / rect.height) * 2 + 1,
     );
     this.raycaster.setFromCamera(this.pointer, this.camera);
-    const transparentShell = this.surfaceOpacity < 0.58 || !!this.activeLayer || !!this.selected;
-    const targets = this.pickables;
+    if (this.overlays.blocksPick(this.raycaster, this.plane)) return null;
+    if (this.sliceValue < 1) {
+      const cap = this.sections.pick(this.raycaster);
+      if (cap) return cap;
+    }
+    const targets = this.pickables.filter((mesh) => {
+      const mat = mesh.material as THREE.Material;
+      return (
+        mat.visible && mat.opacity >= (this.byCode.get(mesh.userData.code)?.surface ? 0.5 : 0.12)
+      );
+    });
     const intersections = this.raycaster.intersectObjects(targets, false);
     for (const intersection of intersections) {
       const mesh = intersection.object as THREE.Mesh;
@@ -1298,8 +1849,8 @@ class BrainAtlas {
       if (!code) continue;
       const region = this.byCode.get(code);
       if (!region) continue;
-      if (transparentShell && region.surface && !this.activeLayer) continue;
       const material = mesh.material as THREE.MeshMatcapMaterial;
+      if (material.clippingPlanes && this.plane.distanceToPoint(intersection.point) < 0) continue;
       if (material.opacity < 0.12) continue;
       return code;
     }
@@ -1312,12 +1863,9 @@ class BrainAtlas {
       if (code) this.positionHover(clientX, clientY);
       return;
     }
+    if (!code) return this.hideHover();
     this.hoveredCode = code;
     this.applyMaterials();
-    if (!code) {
-      this.hideHover();
-      return;
-    }
     const region = this.byCode.get(code);
     const hover = this.root.querySelector<HTMLElement>('[data-ba-hover]');
     if (!region || !hover) return;
@@ -1343,6 +1891,8 @@ class BrainAtlas {
   }
 
   hideHover() {
+    this.hoverPoint = null;
+    if (!this.hoveredCode) return;
     this.hoveredCode = null;
     this.applyMaterials();
     const hover = this.root.querySelector<HTMLElement>('[data-ba-hover]');
