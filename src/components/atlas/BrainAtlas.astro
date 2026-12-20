@@ -11,9 +11,14 @@ const {
   lead = 'روان‌شناس شناختی',
   location = 'تهران',
 } = Astro.props;
+
+// One set of strokes for the hero and its animated loading mark.
+const outline = 'M16 6C15 1 8 2 8 7C4 7 2 12 4 15C0 18 3 23 6 23C6 29 14 31 16 26';
+const folds = 'M8 7Q8 11 11 11M4 15Q9 14 9 19M6 23Q10 24 12 21M16 14Q12 14 12 17';
+const mirror = 'translate(32 0) scale(-1 1)';
 ---
 
-<div
+<main
   class="ba"
   data-brain-atlas
   data-ba-name={name}
@@ -34,10 +39,10 @@ const {
 
   <header class="ba-head">
     <p class="ba-kicker"><svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true">
-      <path id="half" d="M16 6C15 1 8 2 8 7C4 7 2 12 4 15C0 18 3 23 6 23C6 29 14 31 16 26ZM8 7Q8 11 11 11M4 15Q9 14 9 19M6 23Q10 24 12 21M16 14Q12 14 12 17"/>
-      <use href="#half" transform="translate(32 0) scale(-1 1)"/>
+      <path id="half" d={outline + "Z" + folds}/>
+      <use href="#half" transform={mirror}/>
     </svg> اطلس سه‌بعدی مغز</p>
-    <h1>مغز، از نزدیک</h1>
+    <h1>از مغز تا رفتار</h1>
     <p class="ba-sub"><button type="button" data-ba-about aria-controls="atlas-panel">{name}</button> · {lead}</p>
   </header>
 
@@ -63,9 +68,10 @@ const {
     <button data-zoom="1.2" aria-label="کوچک‌نمایی">−</button>
   </div>
   <p class="ba-credit">
-    مدل پایه:
+    <a href="/guide/">راهنمای متنی</a>
+    <span> · مدل پایه:
     <a href="https://neurotorium.org/tool/brain-atlas/" target="_blank" rel="noopener">Neurotorium</a> ·
-    <a href="/brain-atlas/ATTRIBUTION.md" target="_blank" rel="noopener">Colin 27</a>
+    <a href="/brain-atlas/ATTRIBUTION.md" target="_blank" rel="noopener">Colin 27</a></span>
   </p>
 
   <button class="ba-topics" data-topics aria-expanded="false" aria-controls="atlas-panel">
@@ -95,10 +101,23 @@ const {
 
   <p class="ba-busy" data-ba-busy>در حال باز کردن درون مغز…</p>
 
-  <div class="ba-loading" data-ba-loading>
-    <p class="ba-loading-mark">مغز</p>
-    <span class="ba-loading-line" aria-hidden="true"></span>
+  <div class="ba-loading" data-ba-loading role="status">
+    <svg class="ba-loading-mark" viewBox="0 0 32 32" width="82" height="82"
+      fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true">
+      {[undefined, mirror].map(transform => (
+        <g transform={transform}>
+          <path class="ba-outline" pathLength="1" d={outline} />
+          <path class="ba-folds" pathLength="1" d={folds} />
+          <g class="ba-tip" style={`offset-path:path('${outline}')`}>
+            <circle r="1.18" fill="currentColor" stroke="none" />
+            <path d="M-1 -1L2 0L-1 1Z" fill="currentColor" stroke="none" />
+          </g>
+        </g>
+      ))}
+      <path class="ba-midline" pathLength="1" d="M16 26V6" />
+    </svg>
     <p class="ba-loading-text" data-ba-loading-text>در حال آماده‌سازی اطلس…</p>
+    <a href="/guide/">مطالعهٔ راهنمای متنی</a>
   </div>
 
   <p class="ba-live sr-only" aria-live="polite" data-ba-live></p>
@@ -109,11 +128,12 @@ const {
 
   <noscript>
     <div class="ba-noscript">
+      <a href="/guide/">مطالعهٔ راهنمای مغز و روان‌شناسی شناختی</a>
       <p>برای دیدن اطلس سه‌بعدی به جاوااسکریپت نیاز است.</p>
       <p><a href={`mailto:${email}`}>{email}</a></p>
     </div>
   </noscript>
-</div>
+</main>
 
 <script>
   const root = document.querySelector<HTMLElement>('[data-brain-atlas]');
@@ -137,11 +157,10 @@ const {
     --color-ink-soft: #596961;
     --color-red-pen: #a73f2b;
     --color-blue-pen: #35736b;
-    background: #f9f6ee;
+    background: var(--color-paper);
     color: var(--color-ink);
     position: relative;
     height: 100dvh;
-    min-height: 480px;
     isolation: isolate;
     overflow: hidden;
   }
@@ -150,12 +169,19 @@ const {
     inset: 0;
     pointer-events: none;
   }
-  .ba-paper {
+  .ba-loading::before, .ba-loading::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .ba-paper, .ba-loading::before {
     background: radial-gradient(ellipse at center, #fffef9 0%, transparent 75%),
       url('/paper/fiber.png');
     opacity: .47;
   }
-  .ba-grain {
+  .ba-grain, .ba-loading::after {
     background: radial-gradient(#715f482e .8px, transparent 1px) center/18px 18px;
     mask-image: radial-gradient(ellipse 55% 54%, black 25%, transparent);
   }
@@ -167,10 +193,9 @@ const {
   }
   .ba-canvas {
     position: absolute;
-    top: 5%;
-    right: 0;
+    inset: 0 0 auto auto;
     width: 100%;
-    height: 87%;
+    height: 100%;
     cursor: grab;
     touch-action: none;
     outline-offset: -5px;
@@ -182,6 +207,10 @@ const {
     z-index: 2;
   }
   .ba-head { top: 5%; right: var(--edge); pointer-events: none; }
+  .ba.is-magnified :is(.ba-head,.ba-actions,.ba-tools,.ba-topics) {
+    text-shadow: 0 0 4px #f9f6ee, 0 0 10px #f9f6ee;
+  }
+  .ba.is-magnified .ba-grain { opacity: 0; }
   .ba-head p, .ba-head h1 { margin: 0; }
   .ba-kicker { display: flex; align-items: center; gap: 9px; color: var(--color-red-pen); font-size: 14px; font-weight: 650; }
   .ba-head h1 { font-size: clamp(34px, 4vw, 66px); font-weight: 850; letter-spacing: -.045em; line-height: 1.65; }
@@ -218,9 +247,6 @@ const {
     transition: color .18s;
   }
   .ba-primary { font-weight: 700; }
-  .ba-action:hover, .ba-topics:hover, .ba-tools button:hover, .ba-primary:hover {
-    color: var(--color-red-pen);
-  }
   .ba-tools {
     right: var(--edge);
     bottom: max(3%, env(safe-area-inset-bottom));
@@ -255,7 +281,7 @@ const {
     overflow: hidden;
   }
   .ba-drawer.is-open { opacity: 1; transform: none; }
-  .ba-drawer-inner { height: 100%; overflow: auto; padding: 0 24px 28px; scrollbar-width: thin; }
+  .ba-drawer-inner { height: 100%; overflow: auto; padding: 0 24px 28px; }
   .ba-drawer-head { position: sticky; top: 0; padding: 22px 0 10px; background: #f6f2e9; z-index: 1; }
   .ba-drawer-head .ba-eyebrow { margin: 4px 0 0; }
   .ba-specimen {
@@ -302,12 +328,10 @@ const {
   .ba-topic[hidden] { display: none; }
   .ba-sheet [data-topic-group] h3 { margin: 12px 0 0; color: var(--color-red-pen); font-size: 13px; }
   .ba-topic strong { font-size: 16px; color: var(--green); }
-  .ba-topic:hover strong, .ba-example { color: var(--color-red-pen); }
-  .ba-example { display: block; line-height: 1.9; margin: 14px 0; }
+  .ba-example { color: var(--color-red-pen); display: block; line-height: 1.9; margin: 14px 0; }
   .ba-reading { margin-bottom: 20px; border-block: 1px solid #314e4621; padding: 12px 0; }
   .ba-reading summary { color: var(--green); font-weight: 650; font-size: 14px; cursor: pointer; }
   .ba-reading p { margin-top: 12px; }
-  .ba-open-cut:not([hidden]) { display: flex; align-items: center; gap: 6px; margin: 8px 0; font-size: 13px; accent-color: var(--green); cursor: pointer; }
   .ba-control small { color: var(--color-ink-soft); font-size: 11px; }
   .ba.load-error .ba-busy { opacity: 1; z-index: 25; }
   .ba-hover {
@@ -376,11 +400,6 @@ const {
     font-size: 22px;
     line-height: 1;
     cursor: pointer;
-  }
-
-  .ba-close:hover,
-  .ba-back:hover {
-    color: var(--color-red-pen, #b23a2b);
   }
 
   .ba-back {
@@ -458,10 +477,6 @@ const {
     line-height: 1.75;
   }
 
-  .ba-entry:hover .ba-entry-fa {
-    color: var(--color-red-pen, #b23a2b);
-  }
-
   .ba-entry-fa {
     font-size: 13px;
     line-height: 1.85;
@@ -499,10 +514,6 @@ const {
     background: none;
     text-align: start;
     cursor: pointer;
-  }
-
-  .ba-group-label--button:hover {
-    color: var(--color-ink, #2a241c);
   }
 
   .ba-empty {
@@ -543,7 +554,7 @@ const {
     cursor: help;
   }
   .ba-term { text-underline-offset: calc(.3em + 2px); }
-  .ba-term:hover, .ba [data-english][aria-describedby] { color: var(--color-red-pen); }
+  .ba [data-english][aria-describedby] { color: var(--color-red-pen); }
   .ba-english-tip {
     position: fixed;
     z-index: 40;
@@ -603,11 +614,6 @@ const {
     cursor: pointer;
   }
 
-  .ba-text-button:hover {
-    color: var(--color-red-pen, #b23a2b);
-    border-color: currentColor;
-  }
-
   .ba-list-label {
     margin: 26px 0 10px;
     font-size: 10.5px;
@@ -633,11 +639,6 @@ const {
     cursor: pointer;
   }
 
-  .ba-chip:hover {
-    border-color: var(--color-red-pen, #b23a2b);
-    color: var(--color-red-pen, #b23a2b);
-  }
-
   .ba-drawer-foot {
     margin: 22px 0 0;
     font-size: 10px;
@@ -655,11 +656,9 @@ const {
 
   .ba-control[hidden] { display: none; }
   .ba-drawer-inner:has(.ba-anatomy) {
-    scrollbar-width: none;
     overscroll-behavior: contain;
     overflow-anchor: none;
   }
-  .ba-drawer-inner:has(.ba-anatomy)::-webkit-scrollbar { display: none; }
   .ba-anatomy summary {
     display: flex;
     align-items: center;
@@ -693,6 +692,7 @@ const {
   .ba-anatomy h4 { margin: 14px 0 6px; font-size: 14px; color: var(--green); }
   .ba-anatomy [data-alpha]:not([hidden]) { display: block; width: 92%; margin: 0 auto 8px; accent-color: var(--green); }
   .ba-anatomy [data-alpha][hidden] { display: none; }
+  .ba-layer-choice[hidden] { display: none; }
   .ba-layer-choice {
     display: flex;
     align-items: center;
@@ -708,9 +708,6 @@ const {
   }
   .ba-layer-choice:first-of-type { margin-top: 9px; }
   .ba-layer-choice:has(:checked) { color: var(--green); }
-  @media (hover: hover) {
-    .ba-layer-choice:hover { background: #214f490a; }
-  }
   .ba-layer-choice input {
     appearance: none;
     flex: none;
@@ -793,6 +790,28 @@ const {
     background: #f6e6da;
   }
 
+  @media (hover: hover) {
+    .ba :is(.ba-action, .ba-topics, .ba-primary, .ba-close, .ba-back, .ba-tree-toggle,
+      .ba-group-label--button, .ba-tools button, .ba-sub button, .ba-text-button,
+      .ba-term, .ba-en, .ba-reading summary, .ba-anatomy summary, a):hover:not(:disabled),
+    .ba-topic:enabled:hover strong,
+    .ba-entry:enabled:hover .ba-entry-fa {
+      color: var(--color-red-pen);
+    }
+    .ba .ba-action.ba-eeg:enabled:hover { color: var(--green); }
+    .ba-layer-choice:hover { background: #214f490a; }
+    .ba-chip:enabled:hover,
+    .ba-segment button:enabled:hover:not([aria-pressed='true']) {
+      color: var(--green);
+      background: #214f4917;
+    }
+    .ba.is-magnified :is(.ba-actions button, .ba-tools button, .ba-topics):enabled:hover {
+      background: #f9f6eedb;
+      border-radius: 8px;
+      color: var(--green);
+    }
+  }
+
   /* ——— status ——————————————————————————————————————— */
   .ba-busy {
     position: absolute;
@@ -823,60 +842,54 @@ const {
     place-content: center;
     justify-items: center;
     gap: 10px;
-    background: #efe6d2;
-    transition:
-      opacity 620ms ease,
-      visibility 0s linear 620ms;
+    background: var(--color-paper);
+    isolation: isolate;
   }
 
-  .ba.is-ready .ba-loading {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-  }
+  .ba.is-ready .ba-loading { display: none; }
 
   .ba-loading-mark {
-    margin: 0;
-    font-family: inherit;
-    font-size: 58px;
-    line-height: 1;
-    color: var(--color-ink, #2a241c);
+    color: var(--color-red-pen);
+    --trace: 320ms;
   }
 
-  .ba-loading-line {
-    display: block;
-    width: 88px;
-    height: 1px;
-    background: rgba(42, 36, 28, 0.25);
-    position: relative;
-    overflow: hidden;
+  .ba-tip { opacity: 0; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ba:not(.is-failed) .ba-loading-mark {
+      animation: ba-breathe 1.2s 480ms ease-in-out infinite alternate;
+    }
+    .ba:not(.is-failed) .ba-loading-mark :is(.ba-outline,.ba-midline,.ba-folds) {
+      stroke-dasharray: 1;
+      animation: ba-trace var(--trace) linear backwards;
+    }
+    .ba:not(.is-failed) .ba-loading-mark .ba-midline {
+      animation-duration: 120ms;
+      animation-delay: var(--trace);
+    }
+    .ba:not(.is-failed) .ba-loading-mark .ba-folds {
+      animation-duration: 160ms;
+      animation-delay: 250ms;
+    }
+    @supports (offset-path: path('M0 0L1 1')) {
+      .ba:not(.is-failed) .ba-tip {
+        animation: ba-follow var(--trace) linear;
+      }
+    }
   }
 
-  .ba-loading-line::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: var(--color-red-pen, #b23a2b);
-    transform-origin: right;
-    animation: ba-draw 1.8s cubic-bezier(0.63, 0, 0.3, 1) infinite;
+  @keyframes ba-trace {
+    0% { stroke-dashoffset: 1; opacity: 0; }
+    3% { opacity: 1; }
+    100% { stroke-dashoffset: 0; }
   }
-
-  @keyframes ba-draw {
-    0% {
-      transform: scaleX(0);
-    }
-    45% {
-      transform: scaleX(1);
-      transform-origin: right;
-    }
-    55% {
-      transform: scaleX(1);
-      transform-origin: left;
-    }
-    100% {
-      transform: scaleX(0);
-      transform-origin: left;
-    }
+  @keyframes ba-follow {
+    from { offset-distance: 0%; opacity: 1; }
+    90% { opacity: 1; }
+    to { offset-distance: 100%; opacity: 0; }
+  }
+  @keyframes ba-breathe {
+    to { opacity: .72; transform: scale(.96); }
   }
 
   .ba-loading-text {
@@ -885,9 +898,8 @@ const {
     color: var(--color-ink-soft, #6f6353);
   }
 
-  .ba.is-failed .ba-loading-line {
-    display: none;
-  }
+  .ba:not(.is-failed) .ba-loading a { display: none; }
+
 
   .ba-noscript {
     position: absolute;
@@ -897,12 +909,12 @@ const {
     place-content: center;
     gap: 8px;
     text-align: center;
-    background: #efe6d2;
+    background: var(--color-paper);
     font-size: 14px;
   }
 
   @media (max-width: 1100px) {
-    .ba-credit { display: none; }
+    .ba-credit span { display: none; }
   }
   @media (max-width: 800px) {
     .ba-head { top: 18px; }
@@ -911,11 +923,10 @@ const {
     .ba-actions { top: 18px; gap: 5px; }
     .ba-action { padding: 8px 5px; font-size: 12px; }
     .ba-action--search { font-size: 0; gap: 0; padding: 10px; }
-    .ba-canvas { top: 15%; height: 74%; }
     .ba.has-panel .ba-tools { display: none; }
     .ba-vignette { bottom: 21%; }
     .ba-drawer { inset: auto 0 0; width: 100%; height: 53%; border-radius: 22px 22px 0 0; transform: translateY(15px); }
-    .ba.has-panel .ba-canvas { width: 100%; top: 0; height: 47%; }
+    .ba.has-panel .ba-canvas { width: 100%; height: 47%; }
     .ba.has-panel .ba-head { display: none; }
     .ba-drawer-head { padding-top: 14px; margin-bottom: 8px; }
     .ba-control { padding-block: 10px; }
@@ -938,10 +949,9 @@ const {
     .ba-head .ba-sub, .ba-hint { display: none; }
   }
   @media (max-height: 500px) and (orientation: landscape) {
-    .ba { min-height: 340px; --panel: min(340px, 46vw); }
+    .ba { --panel: min(340px, 46vw); }
     .ba-head, .ba-actions { top: 10px; }
     .ba-head h1 { font-size: 22px; }
-    .ba-canvas { top: 3%; height: 83%; }
     .ba-drawer { inset: 8px auto 8px 8px; width: var(--panel); height: auto; border-radius: 16px; }
     .ba.has-panel .ba-canvas { width: calc(100% - var(--panel) - 16px); height: 100%; }
   }
@@ -955,7 +965,7 @@ const {
     transition: transform .27s ease, opacity .2s;
   }
   .ba .ba-sheet.is-open { transform: translateY(0); }
-  .ba.has-panel.has-topics .ba-canvas { width: 100%; height: calc(100% - min(46dvh, 430px)); top: 0; }
+  .ba.has-panel.has-topics .ba-canvas { width: 100%; height: calc(100% - min(46dvh, 430px)); }
   .ba-sheet .ba-drawer-inner { padding-inline: clamp(20px,4vw,52px); }
   .ba-sheet .ba-drawer-head { padding: 22px 0 10px; margin-bottom: 6px; }
   .ba-sheet .ba-drawer-title { font-size: 20px; }

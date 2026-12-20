@@ -7,7 +7,7 @@ export const profile = {
   name: 'مهدیه گنجی‌منش',
   latin: 'Mahdieh Ganjimanesh',
   email: 'ganimanesh_mahdieh@yahoo.com',
-  domain: 'mahdiehgangi.ir',
+  domain: 'mahdiehganji.ir',
   location: 'تهران',
   lead: 'روان‌شناس شناختی',
 } as const;

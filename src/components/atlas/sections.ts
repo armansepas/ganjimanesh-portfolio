@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { Tissue } from './tissue';
 import { insideVolume, loadVolume, sectionMaterial } from './volume';
 
 // Count entrances and exits along each viewing ray. A nonzero count at
@@ -29,6 +30,7 @@ export class Sections {
   }
 
   private scene = new THREE.Scene();
+  private empty = new THREE.BufferGeometry();
   private planeGeometry = new THREE.PlaneGeometry(6, 6);
   private groups = new Map<THREE.Mesh, THREE.Group>();
   private front: THREE.MeshBasicMaterial;
@@ -86,9 +88,11 @@ export class Sections {
       }
 
       hits.length = 0;
+      (back as THREE.Mesh).geometry = (front as THREE.Mesh).geometry = mesh.geometry;
       back.raycast(raycaster, hits);
       const exits = hits.length;
       front.raycast(raycaster, hits);
+      (back as THREE.Mesh).geometry = (front as THREE.Mesh).geometry = this.empty;
       let count = 0;
       for (const [i, hit] of hits.entries()) {
         if (this.plane.distanceToPoint(hit.point) >= 0) count += i < exits ? 1 : -1;
@@ -106,7 +110,7 @@ export class Sections {
     camera: THREE.Camera,
     meshes: THREE.Mesh[],
     spread: number,
-    lightLevel: number,
+    tissue: Tissue | null,
     fullSurface: boolean,
   ) {
     // With no separation every region samples the same volume coordinates.
@@ -134,6 +138,8 @@ export class Sections {
       group.renderOrder = order + (batch && highlight ? meshes.length : 0);
       const [back, front, face] = group.children;
       for (const surface of [back, front]) {
+        // Match the current level of detail for both stenciling and picking.
+        (surface as THREE.Mesh).geometry = mesh.geometry;
         surface.visible = !continuous;
         surface.matrixAutoUpdate = false;
         surface.matrix.copy(mesh.matrixWorld);
@@ -149,7 +155,11 @@ export class Sections {
       cap.material.stencilFunc = continuous ? THREE.AlwaysStencilFunc : THREE.NotEqualStencilFunc;
       const uniforms = cap.material.uniforms;
       uniforms.base.value.copy(material.color).multiplyScalar(0.84);
-      uniforms.lightLevel.value = lightLevel;
+      uniforms.lightLevel.value = tissue?.light.value ?? 1;
+      uniforms.tissueMode.value = !!tissue;
+      uniforms.field.value = tissue?.field ?? null;
+      uniforms.vesselMap.value = tissue?.vesselMap.value ?? null;
+      uniforms.vesselStrength.value = tissue?.vesselStrength.value ?? 0;
       uniforms.useVolume.value = !!this.volume;
       uniforms.volume.value = this.volume ?? null;
       uniforms.highlight.value = highlight;
@@ -157,5 +167,10 @@ export class Sections {
     }
     if (lastFace) lastFace.visible = true;
     renderer.render(this.scene, camera);
+    // A cut may be hidden when zoom-out releases refined geometry.
+    for (const group of this.groups.values()) {
+      const [back, front] = group.children;
+      (back as THREE.Mesh).geometry = (front as THREE.Mesh).geometry = this.empty;
+    }
   }
 }

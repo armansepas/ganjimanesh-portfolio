@@ -3,8 +3,7 @@
 :root {
   --font-body: "Vazirmatn Variable", ui-sans-serif, system-ui, sans-serif;
 
-  --color-kraft: #b7a184;
-  --color-paper: #efe6d2;
+  --color-paper: #f9f6ee;
   --color-paper-deep: #e3d6ba;
   --color-ink: #2a241c;
   --color-ink-soft: #6f6353;
@@ -18,17 +17,25 @@
   box-sizing: border-box;
 }
 
+* {
+  scrollbar-width: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+}
+
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  background: var(--color-kraft);
+  background: var(--color-paper);
 }
 
 body {
   margin: 0;
   font-family: var(--font-body);
   color: var(--color-ink);
-  background: var(--color-kraft);
+  background: var(--color-paper);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 }

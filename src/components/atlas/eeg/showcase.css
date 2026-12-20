@@ -62,9 +62,6 @@
   padding: 7px 10px;
   color: var(--green);
 }
-.lab button:hover {
-  color: var(--color-red-pen);
-}
 .lab button:disabled {
   opacity: 0.5;
   cursor: default;
@@ -98,9 +95,6 @@
   margin: 6px 0 14px 10px;
   padding: 10px 20px;
   font-weight: 600;
-}
-.lab .lab-next:enabled:hover {
-  background: #326961;
 }
 .lab-model {
   top: var(--bar);
@@ -147,8 +141,6 @@
   left: var(--edge);
   bottom: 4vh;
   overflow: auto;
-  scrollbar-width: thin;
-  scrollbar-gutter: stable;
   width: calc(var(--desk) - var(--edge));
   padding: 0 clamp(18px, 2.6vw, 42px) 22px;
   background: #f2eee4;
@@ -224,6 +216,21 @@
   background: #c0e7d7;
   color: #124339;
   opacity: 1;
+}
+@media (hover: hover) {
+  .lab :is(header button, [data-prev], [data-replay], [data-restart], [data-cases],
+    [data-play], [data-center], [data-inside], .lab-check summary):hover:not(:disabled) {
+    color: var(--color-red-pen);
+  }
+  .lab :is(.lab-options, .lab-quiz, .lab-contacts, .lab-groups, .lab-omit) button:enabled:hover:not([aria-pressed='true']),
+  .lab [data-portrait][aria-pressed='false']:enabled:hover {
+    background: #d7e3da;
+    color: var(--green);
+  }
+  .lab .lab-next:enabled:hover,
+  .lab button[aria-pressed='true']:not([data-inside]):enabled:hover {
+    background: #326961;
+  }
 }
 .lab-screen {
   background: #112e30;

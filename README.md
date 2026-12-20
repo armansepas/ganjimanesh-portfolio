@@ -1,6 +1,6 @@
 # مهدیه گنجی‌منش — Atlas
 
-A single-page, Persian-first (RTL) portfolio built around an interactive 3D
+A Persian-first (RTL) portfolio built around an interactive 3D
 brain atlas. Astro, Three.js and self-hosted Vazirmatn.
 
 ## Run
@@ -27,7 +27,29 @@ build uses Node 22 and serves only static files with unprivileged Nginx on port
 8080. Put your HTTPS reverse proxy in front of that port for a public deployment.
 Review [model permissions](public/brain-atlas/ATTRIBUTION.md) before redistribution.
 
+## Search and sharing
+
+The default public origin is `https://mahdiehganji.ir`. Set `SITE_URL` before
+`npm run build` or `docker compose up -d --build` to change it. Rebuild when
+the origin changes. The generated canonical links, sharing metadata, JSON-LD,
+`/robots.txt` and `/sitemap.xml` all use that origin.
+
+The static `/guide/` pages reuse the atlas, EEG examples and profile without
+loading the WebGL viewer. After deployment, check that the public sitemap
+and guide return HTTP 200 and submit the sitemap in Search Console.
+
 ## Explore
+
+- In tissue mode, zoom in to refine nearby brain structures. Hold Shift and
+  drag to pan, or move two fingers together while magnified. Reset with R.
+  The extra relief, fine vessels and fiber-like texture on surfaces and cuts
+  are illustrations. They do not increase the resolution of the MRI or show
+  measured fiber paths.
+
+- In «لایه‌های آناتومی», enable «وریدهای ظریف و مویرگ‌ها» for a branching
+  vessel pattern and wet highlights in tissue mode. The slider controls both.
+  These paths are illustrative. The separate large vein layer can be combined
+  with them. Switching away from tissue mode turns the fine pattern off.
 
 - Drag or use the arrow keys to rotate. Zoom with the wheel, pinch, or + and −.
   Double-click or press R to reset.

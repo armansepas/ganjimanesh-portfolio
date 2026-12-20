@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { histology } from './histology';
 
 // ICBM 152 nonlinear symmetric 2009a, see public/brain-atlas/MNI-LICENSE.txt.
 // Rows start at MNI (0, -110, -72). The other hemisphere is mirrored in GLSL.
@@ -63,6 +64,10 @@ export function sectionMaterial() {
     stencilZPass: THREE.ZeroStencilOp,
     uniforms: {
       lightLevel: { value: 1 },
+      field: { value: null },
+      vesselStrength: { value: 0 },
+      vesselMap: { value: null },
+      tissueMode: { value: false },
       scaleMM: { value: scale },
       origin: { value: origin },
       base: { value: new THREE.Color() },
@@ -81,6 +86,8 @@ export function sectionMaterial() {
       }
     `,
     fragmentShader: /* glsl */ `
+      ${histology}
+      uniform bool tissueMode;
       uniform highp sampler3D volume;
       uniform vec3 base, scaleMM, origin;
       uniform float lightLevel;
@@ -130,6 +137,12 @@ export function sectionMaterial() {
           vec4 slice = specimen(atlasPosition);
           if (slice.a < ${maskThreshold}) discard;
           color = slice.rgb;
+        }
+        if (tissueMode) {
+          float relief = 0.;
+          vec3 axis = normalize(cross(dFdx(atlasPosition), dFdy(atlasPosition)));
+          color *= tissueDetail(atlasPosition, axis, smoothstep(.28,.69,color.g), relief);
+          color *= 1. + 230.*relief;
         }
         if (highlight) color = mix(color, base, .19) * 1.13;
         gl_FragColor = vec4(color * lightLevel, 1.);
