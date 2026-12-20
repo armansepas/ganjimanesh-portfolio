@@ -58,6 +58,12 @@ const shading = /* glsl */ `
   vec3 tint = vec3(1.) + vec3(.18,.43,.37)*broad + .17*fine + .09*grain;
   vec3 outgoingLight = lightLevel * (diffuseColor.rgb * tint * occlusion * irradiance
     + (sheen + .072*rim) * exposure) * (1.-.23*crevice);
+  if(stimulus.w > 0.) {
+    float focus = 1. - smoothstep(.08,.52,distance(samplePoint,stimulus.xyz));
+    // Keep the indicated cortical patch legible in the translucent view.
+    diffuseColor.a = mix(diffuseColor.a, 1., focus);
+    outgoingLight += stimulus.w * focus * vec3(.97,.41,.038);
+  }
 `;
 
 // Subdivide the prominent outer folds once. Project each shared midpoint
@@ -124,6 +130,8 @@ function roundFolds(geometry: THREE.BufferGeometry, folds: Uint8Array) {
 }
 
 export class Tissue {
+  // The optional EEG lesson illustrates a task-related area in specimen space.
+  stimulus = { value: new THREE.Vector4(0, 0, 0, 0) };
   private field = textureField();
   private shadows = { value: 1 };
   light = { value: 1 };
@@ -144,6 +152,7 @@ export class Tissue {
     const material = mesh.material as THREE.MeshMatcapMaterial;
     material.onBeforeCompile = (shader) => {
       if (!material.userData.tissue) return;
+      shader.uniforms.stimulus = this.stimulus;
       shader.uniforms.field = { value: this.field };
       shader.uniforms.rest = { value: mesh.userData.restWorld };
       shader.uniforms.cerebellum = { value: /^2\.[13]\./.test(mesh.userData.code) };
@@ -160,7 +169,7 @@ export class Tissue {
         `,
         );
       shader.fragmentShader =
-        'uniform highp sampler3D field; uniform bool cerebellum; varying vec3 samplePoint; varying float fold; uniform float shadowStrength, lightLevel;\n' +
+        'uniform vec4 stimulus; uniform highp sampler3D field; uniform bool cerebellum; varying vec3 samplePoint; varying float fold; uniform float shadowStrength, lightLevel;\n' +
         shader.fragmentShader.replace(
           'vec3 outgoingLight = diffuseColor.rgb * matcapColor.rgb;',
           shading,

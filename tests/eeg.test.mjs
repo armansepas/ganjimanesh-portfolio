@@ -1,0 +1,39 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { cases, bandPower } from '../src/components/atlas/eeg/recordings.ts';
+
+test('band power rejects DC and recovers the mean square of a 10 Hz waveform', () => {
+  const signal = Float32Array.from(
+    { length: 640 },
+    (_, i) => 75 + 10 * Math.sin((2 * Math.PI * i) / 16),
+  );
+  assert.ok(Math.abs(bandPower(signal, 160, 8, 13) - 50) < 0.01);
+  assert.ok(bandPower(signal, 160, 4, 7) < 0.001);
+});
+
+// Independent NumPy rFFT results from the original EDF excerpts, in µV².
+const expected = {
+  rest: [231.75, 1631.37],
+  hand: [247.46, 124.41],
+  imagine: [145.05, 175.47],
+  math: [83.99, 30.04],
+};
+for (const lesson of cases) {
+  test('EEG sample counts and power for ' + lesson.id, async () => {
+    const bytes = await readFile(new URL('../public/eeg/' + lesson.id + '.bin', import.meta.url));
+    const data = new Float32Array(bytes.buffer, bytes.byteOffset, bytes.byteLength / 4);
+    assert.equal(data.length, 8 * lesson.rate * lesson.channels.length);
+    assert.ok(data.every(Number.isFinite));
+    for (const i of [0, 1]) {
+      const start = (i * data.length) / 2;
+      const power = bandPower(
+        data.subarray(start, start + lesson.rate * 4),
+        lesson.rate,
+        lesson.low,
+        lesson.high,
+      );
+      assert.ok(Math.abs(power - expected[lesson.id][i]) < 0.005);
+    }
+  });
+}

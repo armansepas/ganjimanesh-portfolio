@@ -232,7 +232,8 @@ function separation(region: Region, center: THREE.Vector3) {
     .addScaledVector(offset, region.surface ? 0.48 : 0.27);
 }
 
-class BrainAtlas {
+export class BrainAtlas {
+  lab?: { close(): void; recenter(): void };
   root: HTMLElement;
   canvas: HTMLCanvasElement;
   renderer: THREE.WebGLRenderer;
@@ -1580,6 +1581,20 @@ class BrainAtlas {
   // ——— pointer + keyboard ———————————————————————————————
   bindEvents() {
     const canvas = this.canvas;
+    const launch = this.root.querySelector<HTMLButtonElement>('[data-eeg]')!;
+    launch.onclick = async () => {
+      if (this.lab || !this.root.classList.contains('is-ready')) return;
+      launch.disabled = true;
+      try {
+        const { showcase } = await import('./eeg/showcase');
+        if (!this.root.classList.contains('has-panel')) this.lab = showcase(this, launch);
+      } catch (error) {
+        console.error(error);
+        launch.textContent = 'تلاش دوباره برای EEG';
+      } finally {
+        launch.disabled = false;
+      }
+    };
     this.root.querySelector('[data-topics]')?.addEventListener('click', () => this.openTopics());
     const specimen = this.root.querySelector<HTMLDialogElement>('[data-specimen]')!;
     specimen.onclose = () => {
@@ -1633,6 +1648,7 @@ class BrainAtlas {
         return;
       }
 
+      if (this.lab) return;
       this.hoverPoint = { x: event.clientX, y: event.clientY };
       if (!this.hoverRaf) {
         this.hoverRaf = requestAnimationFrame(() => {
@@ -1645,7 +1661,7 @@ class BrainAtlas {
     const end = (event: PointerEvent) => {
       this.pointers.delete(event.pointerId);
       if (this.pointers.size < 2) this.pinchDistance = 0;
-      if (this.drag && !this.drag.moved && event.pointerId === this.drag.id) {
+      if (!this.lab && this.drag && !this.drag.moved && event.pointerId === this.drag.id) {
         this.pickAt(event.clientX, event.clientY);
       }
       if (event.pointerId === this.drag?.id) this.drag = null;
@@ -1671,7 +1687,7 @@ class BrainAtlas {
       { passive: false },
     );
 
-    canvas.addEventListener('dblclick', () => this.resetAll());
+    canvas.addEventListener('dblclick', () => (this.lab ? this.lab.recenter() : this.resetAll()));
 
     this.root.querySelector('[data-ba-search-toggle]')?.addEventListener('click', () => {
       this.openSearch();
@@ -1696,6 +1712,7 @@ class BrainAtlas {
     window.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && this.english.hide()) return;
       if (specimen.open) return;
+      if (this.lab && event.key === 'Escape') return this.lab.close();
       const target = event.target as HTMLElement | null;
       if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) {
         if (event.key === 'Escape') this.closeDrawer();
@@ -1724,11 +1741,15 @@ class BrainAtlas {
       } else if (event.key === '-' || event.key === '_') {
         this.goal.radius = clamp(this.goal.radius * 1.1, 0.4, 14);
       } else if (event.key.toLowerCase() === 'r') {
-        this.resetAll();
+        if (this.lab) this.lab.recenter();
+        else this.resetAll();
       }
     });
 
-    window.addEventListener('hashchange', () => this.readHash());
+    window.addEventListener('hashchange', () => {
+      this.lab?.close();
+      this.readHash();
+    });
 
     const observer = new ResizeObserver(() => this.resize());
     observer.observe(this.canvas);
