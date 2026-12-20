@@ -924,7 +924,7 @@ export class BrainAtlas {
       <button class="ba-close" data-ba-close aria-label="بستن">×</button></div>
       <label class="ba-search">
         <span class="sr-only">جست‌وجوی موضوع یا ساختار</span>
-        <input type="search" data-topic-search placeholder="موضوع یا ساختار مغز، مثلاً ADHD، نقص توجه یا هیپوکامپ" autocomplete="off">
+        <input type="search" data-topic-search placeholder="موضوع یا ساختار، مثلاً ADHD یا هیپوکامپ" autocomplete="off">
       </label>
       ${[...groups]
         .map(
@@ -1857,6 +1857,24 @@ export class BrainAtlas {
       this.lab?.close();
       this.readHash();
     });
+
+    // Mobile browsers can pan the visual viewport without resizing the layout.
+    // Move only the search drawer, leaving the WebGL canvas at its current size.
+    const viewport = window.visualViewport;
+    if (viewport) {
+      const drawer = this.root.querySelector<HTMLElement>('[data-ba-drawer]')!;
+      const fitSearch = () => {
+        const raised = viewport.scale <= 1.01 && this.root.clientHeight - viewport.height > 80;
+        drawer.classList.toggle('is-raised', raised);
+        if (!raised) return;
+        const bottom = this.root.getBoundingClientRect().bottom - viewport.offsetTop - viewport.height;
+        drawer.style.setProperty('--keyboard-bottom', Math.max(0, bottom) + 'px');
+        drawer.style.setProperty('--visible-height', viewport.height + 'px');
+      };
+      viewport.addEventListener('resize', fitSearch);
+      viewport.addEventListener('scroll', fitSearch);
+      fitSearch();
+    }
 
     const observer = new ResizeObserver(() => this.resize());
     observer.observe(this.canvas);
