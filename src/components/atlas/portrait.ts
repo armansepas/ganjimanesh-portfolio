@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { grain } from './materials';
+const { lerp } = THREE.MathUtils;
 
 function surface(cols: number, rows: number, positions: Float32Array, wrap = true) {
   const geo = new THREE.BufferGeometry(),
@@ -14,8 +16,155 @@ function surface(cols: number, rows: number, positions: Float32Array, wrap = tru
   geo.computeVertexNormals();
   return geo;
 }
-const skin = '#db9874';
-function neck() {
+let sideImage: Promise<THREE.Texture> | undefined;
+function profile() {
+  return (sideImage ??= new THREE.TextureLoader()
+    .loadAsync('/brain-atlas/profile.webp')
+    .then((texture) => {
+      texture.colorSpace = THREE.SRGBColorSpace;
+      texture.anisotropy = 4;
+      return texture;
+    })
+    .catch((error) => {
+      sideImage = undefined;
+      throw error;
+    }));
+}
+
+function skinMaterial(side: THREE.Texture, front?: THREE.Texture) {
+  const material = new THREE.MeshStandardMaterial({
+    map: front ?? null,
+    roughness: 0.69,
+    side: THREE.DoubleSide,
+  });
+  material.userData.hairShadow = { value: 0 };
+  material.customProgramCacheKey = () => (front ? 'cheeks' : 'neck');
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.hairShadow = material.userData.hairShadow;
+    shader.uniforms.profileMap = { value: side };
+    shader.vertexShader =
+      'varying vec3 headPoint;\n' +
+      shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\nheadPoint=position;',
+      );
+    shader.fragmentShader =
+      'varying vec3 headPoint; uniform sampler2D profileMap; uniform float hairShadow;\n' +
+      grain +
+      shader.fragmentShader
+        .replace(
+          '#include <map_fragment>',
+          `
+ #include <map_fragment>
+ vec3 p=headPoint;
+ float ax=abs(p.x+.2);
+ #ifdef USE_MAP
+ // Blend along the cheek and temple. Avoid sampling a second ear or eye.
+ // Confine the side projection to a continuous, unobstructed skin patch.
+ vec2 lateral=vec2(298.-4.25*p.z+.64*p.y,182.-p.y*16.);
+ float cheek=(1.-smoothstep(5.5,7.5,ax+max(0.,-p.y-9.)*.45))*smoothstep(4.8,8.1,p.z)*smoothstep(-16.9,-15.5,p.y)*(1.-smoothstep(-.5,4.5,p.y));
+ vec3 profileShade=texture2D(profileMap,vec2(lateral.x,640.-lateral.y)/640.).rgb;
+ float scalp=smoothstep(1.,6.,p.y)+smoothstep(6.,11.,-p.z);
+ profileShade=mix(profileShade,vec3(.57,.273,.155),clamp(scalp,0.,.78));
+ float flush=exp(-pow(abs(p.y+7.5)*.44,2.)-pow(abs(ax-4.5)*.64,2.));
+ diffuseColor.rgb=mix(profileShade*vec3(1.035,1.08,1.105),diffuseColor.rgb*1.035,cheek);
+ vec2 eye=vec2((ax-3.365),p.y+4.75);
+ float highlight=length(eye-vec2(-.128*sign(p.x),.154));
+ diffuseColor.rgb+=vec3(.68,.68,.64)*(1.-smoothstep(.016,.067,highlight))*cheek;
+ diffuseColor.rgb*=vec3(1.+.045*flush,1.-.032*flush,1.-.01*flush);
+ #else
+ float u=377.-p.z*10.+p.x*3.;
+ vec3 tone=texture2D(profileMap,vec2(u,640.-(474.-(p.y+10.)*12.))/640.).rgb;
+ float shade=.65+.35*smoothstep(13.,20.,-p.y);
+ diffuseColor.rgb=mix(tone,vec3(.65,.298,.174),.44)*shade;
+ #endif
+ float pores=noise3(p*46.);
+ diffuseColor.rgb*=.94+.055*noise3(p*2.9)+.065*pores;
+ #ifdef USE_MAP
+ float scalpEdge=p.y-1.91+pow(ax*.137,3.)*5.3+max(0.,8.-p.z)*.84;
+ float roots=scalpEdge+.48*noise3(p*8.)+.52*noise3(p*3.);
+ float contact=smoothstep(-1.4,1.,roots);
+ diffuseColor.rgb*=1.-hairShadow*.32*contact;
+ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.033,.016,.014)*(.6+pores),hairShadow*smoothstep(.0,1.32,roots));
+ #endif
+ if(!gl_FrontFacing)diffuseColor.rgb=vec3(.39,.135,.087)*(.86+.22*noise3(p*7.));
+ `,
+        )
+        .replace(
+          '#include <roughnessmap_fragment>',
+          `
+ #include <roughnessmap_fragment>
+ roughnessFactor+=.14*(pores-.5);
+ #ifdef USE_MAP
+ roughnessFactor-=.27*cheek*(1.-smoothstep(.24,.8,abs(p.y+12.45)))*(1.-smoothstep(1.4,2.6,ax));
+ roughnessFactor-=.33*cheek*(1.-smoothstep(.16,.54,abs(p.y+4.73)))*(1.-smoothstep(.72,1.45,abs(ax-3.36)));
+ #endif
+ `,
+        );
+  };
+  return material;
+}
+
+// Fit the pinna to the lateral texture. Concentric contours form the helix,
+// scapha, inner ridge and concha. The lobule is rounded independently.
+function ear(side: number, texture: THREE.Texture) {
+  const cols = 112,
+    rows = 60;
+  const boundary = new THREE.CatmullRomCurve3(
+    [
+      [355, 326],
+      [362, 299],
+      [376, 271],
+      [391, 250],
+      [409, 244],
+      [432, 248],
+      [450, 263],
+      [456, 286],
+      [451, 310],
+      [441, 336],
+      [428, 355],
+      [412, 374],
+      [394, 391],
+      [375, 396],
+      [361, 390],
+      [357, 375],
+      [360, 355],
+    ].map(([x, y]) => new THREE.Vector3(x, y, 0)),
+    true,
+  );
+  const pos = new Float32Array(rows * cols * 3),
+    tex = new Float32Array(rows * cols * 2);
+  const bell = (n: number) => Math.exp(-n * n);
+  for (let i = 0; i < cols; i++) {
+    const edge = boundary.getPoint(i / cols);
+    for (let j = 0; j < rows; j++) {
+      const r = j / (rows - 1);
+      const u = lerp(384, edge.x, r),
+        v = lerp(320, edge.y, r);
+      const upper = 1 - THREE.MathUtils.smoothstep(v, 338, 385);
+      const rim = 0.36 * bell((r - 0.87) / 0.105) + 0.27 * bell((r - 0.55) / 0.12);
+      const tragus = 0.33 * bell((u - 368) / 10) * bell((v - 321) / 15);
+      const depth =
+        7.83 +
+        0.009 * (u - 360) +
+        upper * (rim - 0.23 * bell((r - 0.22) / 0.23)) +
+        tragus +
+        0.49 * (1 - upper) -
+        0.62 * r ** 16;
+      const index = j * cols + i;
+      pos.set([side * depth - 0.2, -6.34 - (v - 320) * 0.036, 0.26 - (u - 399) * 0.033], index * 3);
+      tex.set([u / 640, 1 - v / 640], index * 2);
+    }
+  }
+  const geo = surface(cols, rows, pos);
+  geo.setAttribute('uv', new THREE.BufferAttribute(tex, 2));
+  return new THREE.Mesh(
+    geo,
+    new THREE.MeshStandardMaterial({ map: texture, side: THREE.DoubleSide, roughness: 0.72 }),
+  );
+}
+
+async function neck() {
   const curve = new THREE.CatmullRomCurve3(
     [
       [-22, 8.6, 7.8],
@@ -31,7 +180,12 @@ function neck() {
     const { x, y, z } = curve.getPoint(j / 80);
     for (let i = 0; i < 128; i++) {
       const t = (i * Math.PI) / 64;
-      const bulge = 0.21 * Math.cos(5 * t + y * 0.24) * Math.exp(-((y + 16) ** 2) / 28);
+      const a = Math.abs(Math.atan2(Math.sin(t), Math.cos(t)));
+      const scm = 0.38 * Math.exp(-(((a - 1.53 - (y + 10) * 0.099) / 0.19) ** 2));
+      const throat = 0.21 * Math.exp(-((a / 0.34) ** 2) - ((y + 16.7) / 1.45) ** 2);
+      const hollow = 0.18 * Math.exp(-(((a - 0.47) / 0.25) ** 2) - ((y + 19) / 3) ** 2);
+      const bulge =
+        scm + throat - hollow + 0.016 * Math.cos(y * 7 + Math.sin(a * 4)) * Math.exp(-a * a);
       pos.set(
         [
           -0.2 + (x + bulge) * Math.sin(t),
@@ -42,11 +196,7 @@ function neck() {
       );
     }
   }
-  const material = new THREE.MeshStandardMaterial({
-    color: skin,
-    roughness: 0.84,
-    side: THREE.DoubleSide,
-  });
+  const material = skinMaterial(await profile());
   return new THREE.Mesh(surface(128, 81, pos), material);
 }
 let headPoints: Promise<Float32Array> | undefined;
@@ -65,45 +215,122 @@ function positions() {
     }));
 }
 
-async function eyebrows(group: THREE.Group) {
-  const xyz = await positions();
-  const vertices: number[] = [];
-  // Follow each arch on the same ring grid as the underlying face.
-  for (const side of [-1, 1])
-    for (let i = 0; i < 320; i++) {
-      const t = i / 320;
-      const h = (i * 0.618034) % 1;
-      for (const f of [0, 1]) {
-        const x = 1.04 + t * 4.87 + f * (0.06 + t * 0.17);
-        const y =
-          -3.42 +
-          0.63 * Math.sin(2.65 * t) -
-          0.23 * t +
-          (h - 0.5) * 0.72 * (1 - t * t) +
-          f * (0.29 - 0.49 * t);
-        const row = ((y + 16.9) * 208) / 25.65;
-        const depth = (r: number) => {
-          const start = r * 720 + 360;
-          let n = start;
-          while (xyz[n] + 0.2 < x) n += 3;
-          return THREE.MathUtils.lerp(
-            xyz[n - 1],
-            xyz[n + 2],
-            (x - 0.2 - xyz[n - 3]) / (xyz[n] - xyz[n - 3]),
+// Bilinear projection onto the fitted face, accounting for the different
+// depths on each side. Attachment coordinates are in the 460-unit photo.
+function onSkin(xyz: Float32Array, u: number, v: number) {
+  const x = (u - 232) / 18 - 0.2,
+    y = (202 - v) / 18 - 4.75;
+  const row = ((y + 16.9) * 208) / 25.65;
+  const depth = (r: number) => {
+    let n = r * 720 + 180;
+    while (n < r * 720 + 540 && xyz[n] < x) n += 3;
+    return lerp(xyz[n - 1], xyz[n + 2], (x - xyz[n - 3]) / (xyz[n] - xyz[n - 3]));
+  };
+  return new THREE.Vector3(x, y, lerp(depth(Math.floor(row)), depth(Math.ceil(row)), row % 1));
+}
+
+// Narrow tapered strands stay attached under rotation and close zoom.
+function facialHair(group: THREE.Group, xyz: Float32Array, brows: boolean) {
+  const vertices: number[] = [],
+    triangles: number[] = [],
+    tones: number[] = [];
+  for (const side of [-1, 1]) {
+    const eyelid =
+      side < 0
+        ? [
+            [202, 210],
+            [189, 200],
+            [178, 196],
+            [168, 195],
+            [158, 197],
+            [147, 204],
+          ]
+        : [
+            [264, 210],
+            [276, 201],
+            [287, 197],
+            [297, 196],
+            [307, 198],
+            [318, 205],
+          ];
+    const arch =
+      side < 0
+        ? [
+            [207, 179],
+            [175, 170],
+            [151, 167],
+            [134, 171],
+            [119, 178],
+          ]
+        : [
+            [258, 180],
+            [290, 171],
+            [314, 167],
+            [330, 171],
+            [345, 179],
+          ];
+    const path = new THREE.CatmullRomCurve3(
+      (brows ? arch : eyelid).map(([x, y]) => new THREE.Vector3(x, y, 0)),
+    );
+    const count = brows ? 360 : 112;
+    for (let i = 0; i < count; i++) {
+      const t = i / count;
+      const h = (i * 0.618034 + 0.14 * Math.sin(i * 1.497)) % 1,
+        w = (i * 0.754878) % 1;
+      const location = path.getPoint(t);
+      const length = (0.62 + 0.48 * w) * (0.38 + 0.62 * Math.sin(t * 2.55));
+      const u = location.x,
+        v = location.y + (h - 0.5) * (brows ? 11 * (1 - t * t) : 1.35);
+      const root = onSkin(xyz, u, v);
+      const color = new THREE.Color(brows ? '#342018' : '#201516').multiplyScalar(0.58 + w);
+      const tip = brows
+        ? onSkin(xyz, u + side * (2.1 + 5 * t), v - 5 + 8.5 * t)
+        : root
+            .clone()
+            .add(
+              new THREE.Vector3(
+                side * (t - 0.26) * 0.46,
+                0.19 + 0.19 * h,
+                0.54 - 0.19 * t,
+              ).multiplyScalar(length),
+            );
+      const control = root.clone().lerp(tip, 0.5);
+      control.z += brows ? 0.039 : 0.115;
+      control.y += brows ? 0.06 : -length * 0.22;
+      const curve = new THREE.QuadraticBezierCurve3(root, control, tip);
+      for (let j = 0; j <= 4; j++) {
+        const point = curve.getPoint(j / 4);
+        const r = (brows ? 0.013 + 0.007 * h : 0.018) * (1 - j * 0.237);
+        const index = vertices.length / 3;
+        for (const edge of [-1, 1]) {
+          vertices.push(
+            point.x + r * edge * (brows ? 1 - t : 1),
+            point.y + r * edge * (brows ? t : 0.2),
+            point.z + 0.021,
           );
-        };
-        const z = THREE.MathUtils.lerp(depth(Math.floor(row)), depth(Math.ceil(row)), row % 1);
-        vertices.push(x * side - 0.2, y, z + 0.047);
+          tones.push(...color.toArray());
+        }
+        if (j < 4) triangles.push(index, index + 1, index + 2, index + 1, index + 3, index + 2);
       }
     }
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
-  group.add(new THREE.LineSegments(geometry, new THREE.LineBasicMaterial({ color: '#3d2720' })));
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setIndex(triangles);
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(tones, 3));
+  group.add(
+    new THREE.Mesh(
+      geo,
+      new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, vertexColors: true }),
+    ),
+  );
 }
+
 async function face(group: THREE.Group) {
-  const [texture, xyz] = await Promise.all([
+  const [texture, xyz, side] = await Promise.all([
     new THREE.TextureLoader().loadAsync('/brain-atlas/portrait.webp'),
     positions(),
+    profile(),
   ]);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 4;
@@ -114,160 +341,15 @@ async function face(group: THREE.Group) {
     uv[i * 2 + 1] = 1 - (202 - (xyz[3 * i + 1] + 4.75) * 18) / 460;
   }
   geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-  const material = new THREE.MeshStandardMaterial({
-    map: texture,
-    roughness: 0.88,
-    side: THREE.DoubleSide,
-  });
-  material.onBeforeCompile = (shader) => {
-    shader.vertexShader =
-      'varying vec3 headPoint;\n' +
-      shader.vertexShader.replace(
-        '#include <begin_vertex>',
-        '#include <begin_vertex>\nheadPoint=position;',
-      );
-    shader.fragmentShader =
-      'varying vec3 headPoint;\n' +
-      shader.fragmentShader.replace(
-        '#include <map_fragment>',
-        `
- #include <map_fragment>
- float lateral=abs(headPoint.x+.2)+max(0.,-headPoint.y-9.)*.41;
- float weight=(1.-smoothstep(5.1,7.,lateral))*smoothstep(4.5,8.7,headPoint.z)*smoothstep(-16.9,-15.3,headPoint.y)*(1.-smoothstep(.0,4.4,headPoint.y))*(1.-smoothstep(6.,7.6,abs(headPoint.x+.2)));
- diffuseColor.rgb=gl_FrontFacing?mix(vec3(.708,.314,.175),diffuseColor.rgb*1.08,weight):vec3(.46,.165,.106);
- `,
-      );
-  };
-  group.add(new THREE.Mesh(geometry, material));
-  for (const side of [-1, 1]) {
-    const ear = new THREE.Group();
-    ear.position.set(-0.2 + side * 7.92, -6.3, 0);
-    ear.rotation.y = side * 1.14;
-    const shell = new THREE.Mesh(
-      new THREE.SphereGeometry(1, 32, 24),
-      new THREE.MeshStandardMaterial({ color: '#ce8464' }),
-    );
-    shell.scale.set(1.18, 2.55, 0.52);
-    ear.add(shell);
-    for (const inner of [false, true]) {
-      const path = Array.from({ length: 34 }, (_, i) => {
-        const t = (i / 33) * (inner ? 3.6 : 5.75) - 1.18;
-        return new THREE.Vector3(
-          side * (inner ? 0.54 : 1) * Math.cos(t) * (1 + 0.16 * Math.sin(t)),
-          (inner ? 1.48 : 2.27) * Math.sin(t),
-          inner ? 0.48 : 0.31,
-        );
-      });
-      ear.add(
-        new THREE.Mesh(
-          new THREE.TubeGeometry(new THREE.CatmullRomCurve3(path), 48, inner ? 0.14 : 0.215, 10),
-          new THREE.MeshStandardMaterial({ color: skin }),
-        ),
-      );
-    }
-    group.add(ear);
-  }
+  facialHair(group, xyz, false);
+  group.add(new THREE.Mesh(geometry, skinMaterial(side, texture)), ear(1, side), ear(-1, side));
 }
 
-// Flowing ribbons share a parting, with finer fibres over the main volume.
-function hair(group: THREE.Group) {
-  const { sin, cos, PI } = Math;
-  let seed = 132;
-  function random() {
-    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-    return seed / 4294967296;
-  }
-  for (const side of [-1, 1]) {
-    const cols = 456,
-      rows = 96,
-      positions = new Float32Array(cols * rows * 3),
-      colors = new Float32Array(positions.length);
-    const dark = new THREE.Color('#281e20'),
-      warm = new THREE.Color('#a36543');
-    for (let i = 0; i < cols; i++) {
-      const u = i / (cols - 1),
-        phase = 23 * u + side,
-        shade = 0.29 + random() * 1.12;
-      const a = 0.765 + side * 0.09 + u * (PI - 0.63 - side * 0.09);
-      const root = 1.39 - 2.94 * u;
-      const end = 19 + 2.3 * sin(phase) + 1.25 * cos(phase * 2.3) + random() * 0.55;
-      const strand = random();
-      for (let j = 0; j < rows; j++) {
-        const t = j / (rows - 1),
-          k = Math.min(1, t / 0.43),
-          d = Math.max(0, (t - 0.43) / 0.57);
-        const wave =
-          sin(phase + 7 * d) + 0.38 * sin(phase * 3 + 9 * d) + 0.53 * sin(9 * d + side * 2);
-        const r =
-          (0.36 * sin(phase * 3.2 + 5 * t) + 0.19 * sin(phase * 9 + 4 * t) + 0.16 * strand) *
-          Math.min(1, k * 5);
-        const angle = a + (0.125 * wave - 0.16) * d;
-        const f = sin((k * PI) / 2);
-        const g = cos((k * PI) / 2);
-        const dx = side * sin(angle) * f + 0.213 * g * g;
-        const dy = cos(root) * g + 0.18 * sin(k * PI) * (1 - u);
-        const dz = sin(root) * g + cos(angle) * f;
-        const inv = 1 / Math.hypot(dx, dy, dz);
-        const x = (10.05 + r + 1.28 * d * wave) * dx * inv - 0.2;
-        const y = (10.22 + r) * dy * inv - end * d + 0.8 * sin(phase) * d;
-        const z = (11.6 + r + 0.96 * f) * dz * inv + 1.46 * d * wave;
-        const index = (j * cols + i) * 3;
-        positions.set([x, y, z], index);
-        const color = dark
-          .clone()
-          .lerp(warm, 0.065 + 0.58 * d * d + 0.055 * sin(phase * 3))
-          .multiplyScalar(shade * (0.91 + 0.15 * sin(phase + 3 * t)));
-        colors.set(color.toArray(), index);
-      }
-    }
-    // Smooth the transition from the crown to the free-hanging lengths.
-    for (let pass = 0; pass < 24; pass++) {
-      const prev = positions.slice();
-      for (let j = 1; j < rows - 1; j++)
-        for (let i = j * cols * 3; i < (j + 1) * cols * 3; i++)
-          positions[i] = 0.25 * (prev[i - cols * 3] + prev[i + cols * 3]) + 0.5 * prev[i];
-    }
-    const geo = surface(cols, rows, positions, false);
-    geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-    group.add(
-      new THREE.Mesh(
-        geo,
-        new THREE.MeshStandardMaterial({
-          vertexColors: true,
-          side: THREE.DoubleSide,
-          roughness: 0.72,
-        }),
-      ),
-    );
-    const fibres: number[] = [],
-      tones: number[] = [];
-    for (let i = 1; i < cols - 1; i++) {
-      const lift = random() ** 7 * 0.91 + 0.04;
-      const tone = dark.clone().lerp(warm, random() * 0.4);
-      for (let j = 1; j < rows - 1; j++) {
-        for (const n of [j, j + 1]) {
-          const k = (n * cols + i) * 3;
-          const offset = lift * sin((PI * n) / rows) * (1 + 0.35 * sin(n * 0.18 + 3 * i));
-          fibres.push(
-            positions[k] * (1 + offset * 0.11),
-            positions[k + 1] + offset - 4 * lift * (n / rows) ** 8,
-            positions[k + 2] * (1 + offset * 0.1),
-          );
-          tones.push(...tone.toArray());
-        }
-      }
-    }
-    const strands = new THREE.BufferGeometry();
-    strands.setAttribute('position', new THREE.Float32BufferAttribute(fibres, 3));
-    strands.setAttribute('color', new THREE.Float32BufferAttribute(tones, 3));
-    group.add(new THREE.LineSegments(strands, new THREE.LineBasicMaterial({ vertexColors: true })));
-  }
-}
 export async function portrait(key: 'face' | 'hair' | 'neck' | 'brows') {
   const group = new THREE.Group();
   if (key === 'face') await face(group);
-  else if (key === 'brows') await eyebrows(group);
-  else if (key === 'neck') group.add(neck());
-  else hair(group);
+  else if (key === 'brows') facialHair(group, await positions(), true);
+  else if (key === 'neck') group.add(await neck());
+  else await (await import('./hair')).groom(group);
   return group;
 }

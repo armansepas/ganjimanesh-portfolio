@@ -81,6 +81,23 @@ def bake(pts):
     z = gaussian_filter(z, 0.72, mode=["nearest", "wrap"])
     lower = smooth((abs(x) - 2.7) / 2.7) * smooth((-y - 6) / 4)
     z += lower * (gaussian_filter(z, 3.6, mode=["nearest", "wrap"]) - z)
+    # The depth fit falls off abruptly at the mandible where landmarks end.
+    # Relax the jaw contour without flattening the central chin or lips.
+    angle = abs(t)
+    jaw = smooth((-y - 10.5) / 4) * smooth((angle - 0.26) / 0.53)
+    jaw *= smooth((y + 16.9) / 1.12)
+    z += jaw * (gaussian_filter(z, (6.5, 4), mode=["nearest", "wrap"]) - z)
+
+    # Fine relief along the upper eyelids, lip seam and nostril margins.
+    # These coordinates follow the generated portrait, not clinical measurements.
+    def bell(dist):
+        return np.exp(-np.square(dist))
+
+    lid = 195.8 + 0.013 * (abs(u - 232) - 61) ** 2
+    lashes = bell((v - lid) / 2.15) * bell((abs(x) - 3.38) / 1.32)
+    lips = bell(x / 2.28) * bell((v - 340 + 0.38 * x * x) / 1.94)
+    ala = bell((abs(x) - 0.98) / 0.32) * bell((v - 290) / 2.45)
+    z += mix * (0.066 * lashes - 0.085 * lips - 0.11 * ala)
     mesh = np.stack((x - 0.2, y, z), axis=-1)
     (mesh * 1000).round().astype("<i2").tofile(out / "portrait.bin")
 

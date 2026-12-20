@@ -69,15 +69,13 @@ export class Overlays {
     if (key === 'brows' || key === 'hair' || key === 'neck' || key === 'face')
       return (await import('./portrait')).portrait(key);
     const { scene } = await this.loader.loadAsync('/brain-atlas/' + key + '.glb');
-    const material =
-      key === 'veins'
-        ? new THREE.MeshStandardMaterial({ color: '#7d3a40', roughness: 0.58 })
-        : new THREE.MeshStandardMaterial({
-            vertexColors: true,
-            roughness: key === 'eyes' ? 0.32 : 0.84,
-          });
+    const { anatomyMaterial } = await import('./materials');
     scene.traverse((node) => {
-      if (node instanceof THREE.Mesh) node.material = material;
+      if (!(node instanceof THREE.Mesh)) return;
+      node.material =
+        key === 'veins'
+          ? new THREE.MeshStandardMaterial({ color: '#7d3a40', roughness: 0.58 })
+          : anatomyMaterial(key, node);
     });
     return scene;
   }
@@ -148,6 +146,13 @@ export class Overlays {
         mesh.position.z -= spread * center.z;
       }
       this.materials.get(key)?.forEach((material) => {
+        if (material.userData.hairShadow)
+          material.userData.hairShadow.value =
+            enabled.has('hair') && !spread ? (this.opacity.get('hair') ?? 1) : 0;
+        if (material instanceof THREE.LineBasicMaterial) {
+          material.opacity = opacity * 0.45;
+          return;
+        }
         material.opacity = opacity;
         if (material.transparent !== opacity < 1) {
           material.transparent = opacity < 1;

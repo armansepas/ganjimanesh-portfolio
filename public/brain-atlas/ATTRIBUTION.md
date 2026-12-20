@@ -107,11 +107,13 @@ Each of these adapted GLBs is distributed under
 The selected FMA identifiers are listed in scripts/head.py. Meshes were
 transformed, combined, shaded, simplified and compressed. Neck muscles
 were trimmed at the lower edge of the display. The visible teeth are a
-selection of permanent teeth. Iris and pupil coloring is illustrative.
+selection of permanent teeth. Iris, pupil and scleral detail is illustrative.
+Muscle fibre directions are inferred from mesh axes and radial distance
+around the eyes and mouth. They are intended for surface shading only.
 
-The portrait uses a synthetic texture based on two supplied photographs,
-with facial relief estimated from that texture using MediaPipe Face
-Landmarker. Profile depth, ears, scalp, hair and neck are approximations.
+The portrait uses synthetic front and profile textures based on two supplied photographs,
+with facial relief estimated from the front texture using MediaPipe Face
+Landmarker. The hair uses layered curves, a generated strand texture and procedural fibres. Profile depth, ears, scalp, hair and neck are approximations.
 The cervical cord, roots, carotid and jugular paths are schematic.
 Internal anatomy and EEG recordings do not describe the person portrayed.
 The face and neck are surface models. Only the brain uses MRI slice data.

@@ -109,6 +109,11 @@ for (const pack of [
       const { position, normal, color } = node.geometry.attributes;
       assert.equal(normal?.count, position.count);
       if (pack !== 'veins') assert.equal(color?.count, position.count);
+      if (['eyes', 'faceMuscles', 'neckMuscles'].includes(pack)) {
+        assert.equal(node.geometry.attributes.uv.count, position.count);
+        assert.ok(node.userData.detailScale.every((n) => n > 0));
+        assert.ok(node.userData.detailOffset.every(Number.isFinite));
+      }
       vertices += position.count;
     });
     assert.ok(vertices > 0);
@@ -151,4 +156,6 @@ test('portrait surface is a complete ring grid with face and vault in atlas boun
     if (row) assert.ok(surface[center + 1] > surface[center - 719]);
   }
   assert.ok((await asset('portrait.webp')).length > 10000);
+  assert.ok((await asset('profile.webp')).length > 10000);
+  assert.ok((await asset('strands.webp')).length > 10000);
 });
