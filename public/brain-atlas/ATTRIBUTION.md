@@ -16,15 +16,19 @@ or a FreeSurfer/MNI surface released under a compatible licence).
 
 ## Persian content
 
-The Persian names, short notes, reading layers, interface copy and code in this
-repository are original to this project. The English descriptions from the
-source dataset are **not** shipped in the page; `atlas.json` contains only the
-structure names, Latin synonyms and the original Persian summaries in
-`scripts/brain-atlas-fa.mjs`.
+The Persian overviews, expanded notes and examples in `atlas.json` are
+educational summaries. References for further reading include
+
+- [Purves et al., Neuroscience](https://www.ncbi.nlm.nih.gov/books/NBK10799/)
+- [Grupe and Nitschke, Uncertainty and Anticipation in Anxiety](https://pmc.ncbi.nlm.nih.gov/articles/PMC4276319/)
+- StatPearls on [cranial nerves](https://www.ncbi.nlm.nih.gov/books/NBK470353/),
+  [brain arteries](https://www.ncbi.nlm.nih.gov/books/NBK549894/),
+  [thalamus](https://www.ncbi.nlm.nih.gov/books/NBK542184/) and
+  [cerebellum](https://www.ncbi.nlm.nih.gov/books/NBK538167/)
 
 ## Software
 
 - three.js — MIT
 - gltfpack / meshoptimizer — MIT
 - Astro — MIT
-- Fonts: Gulzar, Vazirmatn, Caveat via Fontsource (SIL Open Font License)
+- Fonts: Vazirmatn via Fontsource (SIL Open Font License)

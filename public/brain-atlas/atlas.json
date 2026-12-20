@@ -1,1 +1,2982 @@
-{"meta":{"title":"اطلس مغز","source":"Neurotorium 3D Brain Atlas","sourceUrl":"https://neurotorium.org/tool/brain-atlas/","note":"مدل‌های سه‌بعدی و داده‌های پایه از Neurotorium برداشت شده‌اند و برای نمونهٔ پژوهشی به کار می‌روند."},"layers":[{"id":"attention","label":"توجه","note":"شبکه توجه از قشر پیش‌پیشانی و کمربندی قدامی تا کولیکولوس فوقانی و لوکوس سرولئوس کشیده می‌شود. در ارزیابی، پرسش این است که فرد چگونه محرک مهم را از زمینه جدا می‌کند.","codes":["1.1.1.3.0","1.1.1.1.3","1.1.1.4.0","1.1.2.0.0","4.2.6.0.0","4.3.1.0.0","3.4.0.0.0"]},{"id":"regulation","label":"خودتنظیمی","note":"تنظیم هیجان و تکانه، گفت‌وگویی میان قشر پیش‌پیشانی، کمربندی قدامی، اینسولا و محور هیپوتالاموس–هیپوفیز است. این محور همان جایی است که حالت بدن و تصمیم به هم گره می‌خورند.","codes":["1.1.1.3.0","1.1.1.1.3","1.1.4.4.0","3.2.0.0.0","3.2.2.0.0","4.1.0.0.0","4.3.1.0.0"]},{"id":"memory","label":"حافظه","note":"حافظه تازه از هیپوکامپ و قشر انتورینال آغاز می‌شود و از راه فورنیکس و اجسام پستانی به تالاموس می‌رسد. مدار پاپز ستون فقرات این لایه است.","codes":["1.1.4.3.3","1.1.4.3.2","1.1.4.3.1","1.1.4.2.0","1.1.5.2.0","3.2.1.0.0","3.4.0.0.0"]},{"id":"emotion","label":"هیجان","note":"بادامه، اینسولا و کمربندی قدامی به هم می‌گویند چه چیزی اهمیت دارد؛ هیپوتالاموس و ساقه مغز آن را به بدن ترجمه می‌کنند. هیجان نه یک نقطه، بلکه یک مدار است.","codes":["1.1.6.5.0","1.1.4.4.0","1.1.1.1.3","1.1.1.3.0","3.2.0.0.0","4.2.3.0.0"]},{"id":"reward","label":"پاداش","note":"مسیر دوپامینی از ناحیه تگمنتوم شکمی و جسم سیاه به هسته آکومبنس و جسم مخطط می‌رود. این مدار انگیزه، یادگیری پاداش و عادت را می‌سازد.","codes":["4.2.3.0.0","4.2.4.0.0","1.1.10.0.0","1.1.6.4.1","1.1.6.4.2.1","1.1.1.3.0"]},{"id":"language","label":"زبان","note":"زبان در دو قطب کار می‌کند: بروکا برای تولید و ساختار، ورنیکه برای درک. شکنج پیش‌مرکزی و قشر شنوایی نیز در گفتار و شنیدن درگیرند.","codes":["1.1.1.3.1","1.1.4.7.0","1.1.1.5.1","1.1.4.6.0","1.1.5.1.0"]},{"id":"rhythm","label":"خواب و ریتم","note":"ساعت شبانه‌روزی در هسته فوق کیاسمایی است و ملاتونین از غده صنوبری می‌آید. ساقه مغز و هسته‌های رافه، بیداری و خواب را تنظیم می‌کنند.","codes":["3.2.4.0.0","3.1.1.0.0","3.2.0.0.0","4.5.0.0.0","4.3.1.0.0","3.4.0.0.0"]}],"regions":[{"id":163,"code":"7.0.0.0.0","name":"Main arteries","fa":"عروق اصلی","latin":"","kind":"category","model":false,"surface":false,"external":true,"invisible":true,"description":"","path":[],"children":[{"id":169,"code":"7.2.1.0.0","name":"Main arteries: Basilar artery","fa":"شریان بازیلار","latin":"arteria basilaris","kind":"3d structure ","model":true,"surface":false,"external":true,"invisible":true,"description":"","path":["عروق اصلی"],"children":[]},{"id":170,"code":"7.2.1.3.0","name":"Main arteries: Posterior cerebral artery","fa":"شریان مغزی خلفی","latin":"arteria cerebri posterior","kind":"3d structure ","model":true,"surface":false,"external":true,"invisible":true,"description":"","path":["عروق اصلی"],"children":[]},{"id":171,"code":"7.2.1.1.0","name":"Main arteries: Superior cerebellar artery","fa":"شریان مخچه‌ای برتر","latin":"arteria cerebelli superior","kind":"3d structure ","model":true,"surface":false,"external":true,"invisible":true,"description":"","path":["عروق اصلی"],"children":[]},{"id":172,"code":"7.2.1.2.0","name":"Main arteries: Anterior inferior cerebellar artery","fa":"شریان مخچه‌ای تحتانی-قدامی","latin":"arteria cerebelli inferior anterior","kind":"3d structure ","model":true,"surface":false,"external":true,"invisible":true,"description":"","path":["عروق اصلی"],"children":[]},{"id":173,"code":"7.2.2.0.0","name":"Main arteries: Posterior inferior cerebellar artery","fa":"شریان مخچه‌ای تحتانی-خلفی","latin":"arteria cerebelli inferior posterior","kind":"3d structure ","model":true,"surface":false,"external":true,"invisible":true,"description":"","path":["عروق اصلی"],"children":[]},{"id":165,"code":"7.1.1.0.0","name":"Main arteries: Anterior cerebral artery","fa":"شریان مغزی قدامی","latin":"arteria cerebri anterior","kind":"3d structure ","model":true,"surface":false,"external":true,"invisible":true,"description":"","path":["عروق اصلی"],"children":[]},{"id":166,"code":"7.1.2.0.0","name":"Main arteries: Middle cerebral artery","fa":"شریان مغزی میانی","latin":"arteria cerebri media","kind":"3d structure ","model":true,"surface":false,"external":true,"invisible":true,"description":"","path":["عروق اصلی"],"children":[]},{"id":167,"code":"7.3.0.0.0","name":"Main arteries: Circle of Willis","fa":"دایره ویلیس","latin":"circulus arteriosus cerebri","kind":"3d structure ","model":true,"surface":false,"external":true,"invisible":true,"description":"","path":["عروق اصلی"],"children":[]},{"id":168,"code":"7.2.0.0.0","name":"Main arteries: Vertebral artery","fa":"شریان مهره‌ای","latin":"arteria vertebralis","kind":"3d structure ","model":true,"surface":false,"external":true,"invisible":true,"description":"","path":["عروق اصلی"],"children":[]},{"id":164,"code":"7.1.0.0.0","name":"Main arteries: Internal carotid artery","fa":"شریان کاروتید داخلی","latin":"arteria carotis interna","kind":"3d structure ","model":true,"surface":false,"external":true,"invisible":true,"description":"","path":["عروق اصلی"],"children":[]}]},{"id":150,"code":"6.0.0.0.0","name":"Cranial nerves","fa":"اعصاب مغزی","latin":"","kind":"category","model":false,"surface":false,"external":false,"invisible":false,"description":"","path":[],"children":[{"id":160,"code":"6.11.0.0.0","name":"Cranial nerves: Vagus nerve","fa":"عصب واگ","latin":"nervus vagus","kind":"3d structure ","model":true,"surface":false,"external":true,"invisible":true,"description":"","path":["اعصاب مغزی"],"children":[]},{"id":161,"code":"6.1.0.0.0","name":"Cranial nerves: Accessory nerve","fa":"عصب فرعی (اکسسوری)","latin":"nervus accessorius","kind":"3d structure ","model":true,"surface":false,"external":true,"invisible":true,"description":"","path":["اعصاب مغزی"],"children":[]},{"id":162,"code":"6.5.0.0.0","name":"Cranial nerves: Hypoglossal nerve","fa":"عصب زیرزبانی","latin":"nervus hypoglossus","kind":"3d structure ","model":true,"surface":false,"external":true,"invisible":true,"description":"","path":["اعصاب مغزی"],"children":[]},{"id":155,"code":"6.9.0.0.0","name":"Cranial nerves: Trigeminal nerve","fa":"عصب سه‌قلو","latin":"nervus trigeminus","kind":"3d structure ","model":true,"surface":false,"external":true,"invisible":true,"description":"","path":["اعصاب مغزی"],"children":[]},{"id":156,"code":"6.2.0.0.0","name":"Cranial nerves: Abducens nerve","fa":"عصب ابدوسنس","latin":"nervus abducens","kind":"3d structure ","model":true,"surface":false,"external":true,"invisible":true,"description":"","path":["اعصاب مغزی"],"children":[]},{"id":157,"code":"6.3.0.0.0","name":"Cranial nerves: Facial nerve","fa":"عصب صورت","latin":"nervus facialis","kind":"3d structure ","model":true,"surface":false,"external":true,"invisible":true,"description":"","path":["اعصاب مغزی"],"children":[]},{"id":158,"code":"6.12.0.0.0","name":"Cranial nerves: Vestibulocochlear nerve","fa":"عصب دهلیزی-حلزونی","latin":"nervus vestibulocochlearis","kind":"3d structure ","model":true,"surface":false,"external":true,"invisible":true,"description":"","path":["اعصاب مغزی"],"children":[]},{"id":159,"code":"6.4.0.0.0","name":"Cranial nerves: Glossopharyngeal nerve","fa":"عصب زبان‌حلقی","latin":"nervus glossopharyngeus","kind":"3d structure ","model":true,"surface":false,"external":true,"invisible":true,"description":"","path":["اعصاب مغزی"],"children":[]},{"id":151,"code":"6.7.0.0.0","name":"Cranial nerves: Olfactory nerve","fa":"عصب بویایی","latin":"nervus olfactorius","kind":"3d structure ","model":true,"surface":false,"external":true,"invisible":true,"description":"","path":["اعصاب مغزی"],"children":[]},{"id":152,"code":"6.8.0.0.0","name":"Cranial nerves: Optic nerve","fa":"عصب بینایی","latin":"nervus opticus","kind":"3d structure ","model":true,"surface":false,"external":true,"invisible":true,"description":"","path":["اعصاب مغزی"],"children":[]},{"id":153,"code":"6.6.0.0.0","name":"Cranial nerves: Oculomotor nerve","fa":"عصب اوکولوموتور","latin":"nervus oculomotorius","kind":"3d structure ","model":true,"surface":false,"external":true,"invisible":true,"description":"","path":["اعصاب مغزی"],"children":[]},{"id":154,"code":"6.10.0.0.0","name":"Cranial nerves: Trochlear nerve","fa":"عصب تروکلئار","latin":"nervus trochlearis","kind":"3d structure ","model":true,"surface":false,"external":true,"invisible":true,"description":"","path":["اعصاب مغزی"],"children":[]}]},{"id":121,"code":null,"name":"Ventricles","fa":"بطن‌ها","latin":"","kind":"category","model":false,"surface":false,"external":false,"invisible":false,"description":"","path":[],"children":[{"id":128,"code":"5.3.0.0.0","name":"Ventricles: Third ventricle","fa":"بطن سوم","latin":"ventriculus tertius","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":false,"description":"","path":["بطن‌ها"],"children":[]},{"id":129,"code":"5.1.0.0.0","name":"Ventricles: Fourth ventricle","fa":"بطن چهارم","latin":"ventriculus quartus","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":false,"description":"","path":["بطن‌ها"],"children":[]},{"id":130,"code":"5.4.0.0.0","name":"Ventricles: Cerebral aqueduct","fa":"مجرای مغزی (اکوداکت)","latin":"aqueductus mesencephali","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":false,"description":"","path":["بطن‌ها"],"children":[]},{"id":131,"code":"5.5.0.0.0","name":"Ventricles: Interventricular foramen","fa":"سوراخ بین‌بطنی (مونرو)","latin":"foramen interventriculare","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":false,"description":"","path":["بطن‌ها"],"children":[]},{"id":122,"code":"5.2.0.0.0","name":"Lateral ventricles","fa":"بطن‌های جانبی","latin":"ventriculus lateralis","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":false,"description":"بطن‌های جانبی حفره‌های پر از مایع مغزی-نخاعی در نیمکره‌ها هستند که مغز را محافظت و تغذیه می‌کنند.","path":["بطن‌ها"],"children":[{"id":127,"code":"5.5.6.0.0","name":"Lateral ventricles: Septum pellucidum","fa":"تیغه شفاف","latin":"septum pellucidum","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":false,"description":"","path":["بطن‌ها","بطن‌های جانبی"],"children":[]},{"id":123,"code":"5.2.1.0.0","name":"Lateral ventricles: Anterior horn","fa":"شاخ قدامی","latin":"cornu frontale","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":false,"description":"","path":["بطن‌ها","بطن‌های جانبی"],"children":[]},{"id":124,"code":"5.2.2.0.0","name":"Lateral ventricles: Body","fa":"تنه بطن جانبی","latin":"pars centralis","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":false,"description":"","path":["بطن‌ها","بطن‌های جانبی"],"children":[]},{"id":125,"code":"5.2.3.0.0","name":"Lateral ventricles: Posterior horn","fa":"شاخ خلفی","latin":"cornu occipitale","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":false,"description":"","path":["بطن‌ها","بطن‌های جانبی"],"children":[]},{"id":126,"code":"5.2.4.0.0","name":"Lateral ventricles: Inferior horn","fa":"شاخ تحتانی","latin":"cornu temporale","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":false,"description":"","path":["بطن‌ها","بطن‌های جانبی"],"children":[]}]}]},{"id":108,"code":"2.0.0.0.0","name":"Cerebellum","fa":"مخچه","latin":"cerebellum","kind":"3d structure ","model":false,"surface":true,"external":false,"invisible":true,"description":"","path":[],"children":[{"id":112,"code":"9.0.0.0.0","name":"Cerebellum: Cerebellar peduncles","fa":"پایک‌های مخچه","latin":"pendunculi cerebellares","kind":"3d structure ","model":false,"surface":false,"external":false,"invisible":false,"description":"","path":["مخچه"],"children":[{"id":113,"code":"9.1.0.0.0","name":"Cerebellar peduncles: Superior cerebellar peduncles","fa":"پایک مخچه‌ای فوقانی","latin":"pedunculus cerebellaris superior","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":false,"description":"","path":["مخچه","پایک‌های مخچه"],"children":[]},{"id":114,"code":"9.2.0.0.0","name":"Cerebellar peduncles: Middle cerebellar peduncles","fa":"پایک مخچه‌ای میانی","latin":"pedunculus cerebellaris medius","kind":"3d structure ","model":true,"surface":true,"external":false,"invisible":false,"description":"","path":["مخچه","پایک‌های مخچه"],"children":[]},{"id":115,"code":"9.3.0.0.0","name":"Cerebellar peduncles: Inferior cerebellar peduncles","fa":"پایک مخچه‌ای تحتانی","latin":"pedunculus cerebellaris inferior","kind":"3d structure ","model":true,"surface":true,"external":false,"invisible":false,"description":"","path":["مخچه","پایک‌های مخچه"],"children":[]}]},{"id":116,"code":"2.4.1.0.0","name":"Cerebellum: Deep cerebellar nuclei","fa":"هسته‌های عمقی مخچه","latin":"nuclei cerebelli","kind":"3d structure ","model":false,"surface":false,"external":false,"invisible":false,"description":"","path":["مخچه"],"children":[{"id":117,"code":"2.4.1.4.0","name":"Deep cerebellar nuclei: Dentate nucleus","fa":"هسته دندانه‌دار","latin":"nucleus dentatus","kind":"nucleus","model":true,"surface":false,"external":false,"invisible":false,"description":"","path":["مخچه","هسته‌های عمقی مخچه"],"children":[]},{"id":118,"code":"2.4.1.3.0","name":"Deep cerebellar nuclei: Emboliform nucleus","fa":"هسته آمبولیفرم","latin":"nucleus emboliformis","kind":"nucleus","model":true,"surface":false,"external":false,"invisible":false,"description":"","path":["مخچه","هسته‌های عمقی مخچه"],"children":[]},{"id":119,"code":"2.4.1.2.0","name":"Deep cerebellar nuclei: Globose nucleus","fa":"هسته گلوبوز","latin":"nucleus globosus","kind":"nucleus","model":true,"surface":false,"external":false,"invisible":false,"description":"","path":["مخچه","هسته‌های عمقی مخچه"],"children":[]},{"id":120,"code":"2.4.1.1.0","name":"Deep cerebellar nuclei: Fastigial nucleus","fa":"هسته فستیجیال","latin":"nucleus fastigii","kind":"nucleus","model":true,"surface":false,"external":false,"invisible":false,"description":"","path":["مخچه","هسته‌های عمقی مخچه"],"children":[]}]},{"id":109,"code":"2.3.0.0.0","name":"Cerebellum: Vermis","fa":"کرمینه (ورمیس)","latin":"vermis cerebelli","kind":"3d structure ","model":true,"surface":true,"external":false,"invisible":false,"description":"کرمینه بخش میانی مخچه است و در تعادل، راه رفتن و هماهنگی حرکت‌های دو طرف بدن نقش دارد.","path":["مخچه"],"children":[]},{"id":110,"code":"2.1.0.0.0","name":"Cerebellum: Cerebellar hemisphere","fa":"نیمکره مخچه","latin":"hemisphaerium cerebelli","kind":"3d structure ","model":true,"surface":true,"external":false,"invisible":false,"description":"نیمکره مخچه در هماهنگی حرکت، تعادل و همچنین در زمان‌بندی و برخی کارکردهای شناختی نقش دارد.","path":["مخچه"],"children":[]},{"id":111,"code":"2.1.1.0.0","name":"Cerebellum: Flocculonodular lobe","fa":"لوب فلاکولونودولار","latin":"lobus flocculonodularis","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":true,"description":"","path":["مخچه"],"children":[]}]},{"id":85,"code":"4.0.0.0.0","name":"Brain stem","fa":"ساقه مغز","latin":"truncus encephali","kind":"3d structure ","model":true,"surface":true,"external":false,"invisible":false,"description":"","path":[],"children":[{"id":104,"code":"4.8.0.0.0","name":"Brain stem: Cranial nerve nuclei","fa":"هسته‌های اعصاب مغزی","latin":"nuclei nervi craniales","kind":"3d structure ","model":false,"surface":false,"external":false,"invisible":true,"description":"","path":["ساقه مغز"],"children":[{"id":107,"code":"4.8.3.0.0","name":"Cranial nerve nuclei: Autonomic cranial nerve nuclei","fa":"هسته‌های خودکار اعصاب مغزی","latin":"","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":true,"description":"","path":["ساقه مغز","هسته‌های اعصاب مغزی"],"children":[]},{"id":105,"code":"4.8.2.0.0","name":"Cranial nerve nuclei:Motor cranial nerve nuclei","fa":"هسته‌های حرکتی اعصاب مغزی","latin":"","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":true,"description":"","path":["ساقه مغز","هسته‌های اعصاب مغزی"],"children":[]},{"id":106,"code":"4.8.1.0.0","name":"Cranial nerve nuclei: Sensory cranial nerve nuclei","fa":"هسته‌های حسی اعصاب مغزی","latin":"","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":true,"description":"","path":["ساقه مغز","هسته‌های اعصاب مغزی"],"children":[]}]},{"id":99,"code":"4.1.0.0.0","name":"Brain stem: Medulla oblongata","fa":"بصل‌النخاع","latin":"medulla oblongata","kind":"3d structure ","model":true,"surface":true,"external":false,"invisible":false,"description":"بصل‌النخاع مرکز رفلکس‌های حیاتی مانند تنفس، ضربان قلب و فشار خون است.","path":["ساقه مغز"],"children":[{"id":101,"code":"4.1.2.0.0","name":"Medulla oblongata: Olive with inferior olivary nucleus","fa":"زیتون و هسته زیتونی تحتانی","latin":"oliva, nucleus olivaris inferior","kind":"3d structure ","model":true,"surface":true,"external":false,"invisible":false,"description":"","path":["ساقه مغز","بصل‌النخاع"],"children":[]},{"id":102,"code":"4.6.0.0.0","name":"Medulla oblongata: Gracile nucleus","fa":"هسته گراسیلیس","latin":"nuclei gracilis","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":false,"description":"","path":["ساقه مغز","بصل‌النخاع"],"children":[]},{"id":103,"code":"4.7.0.0.0","name":"Medulla oblongata: Cuneate nucleus","fa":"هسته کونئاتوس","latin":"nuclei cuneatus","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":false,"description":"","path":["ساقه مغز","بصل‌النخاع"],"children":[]},{"id":100,"code":"4.1.1.0.0","name":"Medulla oblongata: Pyramid","fa":"هرم بصل‌النخاع","latin":"pyramis","kind":"3d structure ","model":true,"surface":true,"external":false,"invisible":false,"description":"","path":["ساقه مغز","بصل‌النخاع"],"children":[]}]},{"id":94,"code":"4.3.0.0.0","name":"Brain stem: Pons","fa":"پل مغزی (پونز)","latin":"pons","kind":"3d structure ","model":true,"surface":true,"external":false,"invisible":false,"description":"پل مغزی مسیرهای میان قشر و مخچه و بصل‌النخاع را حمل می‌کند و در تنظیم خواب و تنفس نقش دارد.","path":["ساقه مغز"],"children":[{"id":95,"code":"4.3.1.0.0","name":"Pons: Locus coeruleus","fa":"لوکوس سرولئوس","latin":"locus coeruleus","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":false,"description":"لوکوس سرولئوس نوراپی‌نفرین را در سراسر مغز پخش می‌کند و در بیداری، توجه و پاسخ به استرس نقش دارد.","path":["ساقه مغز","پل مغزی (پونز)"],"children":[]},{"id":96,"code":"4.3.2.0.0","name":"Pons: Transverse pontine fibres","fa":"رشته‌های عرضی پل","latin":"fibrae transversae pontis","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":true,"description":"","path":["ساقه مغز","پل مغزی (پونز)"],"children":[]},{"id":97,"code":"5.1.1.0.0","name":"Pons: Rhomboid fossa","fa":"حفره لوزی","latin":"fossa rhomboidea","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":false,"description":"","path":["ساقه مغز","پل مغزی (پونز)"],"children":[]},{"id":98,"code":"4.5.0.0.0","name":"Pons: Raphe nuclei","fa":"هسته‌های رافه","latin":"nuclei raphe","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":false,"description":"هسته‌های رافه سروتونین را فراهم می‌کنند و در خلق، خواب و تنظیم درد دخیل‌اند.","path":["ساقه مغز","پل مغزی (پونز)"],"children":[]}]},{"id":86,"code":"4.2.0.0.0","name":"Brain stem: Mesencephalon","fa":"مغز میانی","latin":"mesencephalon","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":false,"description":"مغز میانی مسیرهای بین مغز پیشین و نخاع را حمل می‌کند و در بینایی، شنوایی و حرکت چشم نقش دارد.","path":["ساقه مغز"],"children":[{"id":89,"code":"4.2.1.0.0","name":"Mesencephalon: Cerebral peduncles","fa":"پایک‌های مغزی","latin":"pedunculus cerebri","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":false,"description":"","path":["ساقه مغز","مغز میانی"],"children":[]},{"id":90,"code":"4.2.6.0.0","name":"Mesencephalon: Superior colliculus","fa":"کولیکولوس فوقانی","latin":"colliculus superior","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":false,"description":"","path":["ساقه مغز","مغز میانی"],"children":[]},{"id":91,"code":"4.2.7.0.0","name":"Mesencephalon: Inferior colliculus","fa":"کولیکولوس تحتانی","latin":"colliculus inferior","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":false,"description":"","path":["ساقه مغز","مغز میانی"],"children":[]},{"id":92,"code":"4.2.3.0.0","name":"Mesencephalon: Ventral tegmental area","fa":"ناحیه تگمنتوم شکمی (VTA)","latin":"area tegmentalis ventralis","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":false,"description":"ناحیه تگمنتوم شکمی منبع اصلی دوپامین برای مسیر پاداش و انگیزه است.","path":["ساقه مغز","مغز میانی"],"children":[]},{"id":93,"code":"4.2.2.0.0","name":"Mesencephalon: Pretectal area","fa":"ناحیه پره‌تکتال","latin":"area praetectalis","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":false,"description":"","path":["ساقه مغز","مغز میانی"],"children":[]},{"id":87,"code":"4.2.4.0.0","name":"Mesencephalon: Substantia nigra","fa":"جسم سیاه","latin":"substantia nigra","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":false,"description":"جسم سیاه با دوپامین خود در کنترل حرکت و یادگیری مبتنی بر پاداش نقش دارد.","path":["ساقه مغز","مغز میانی"],"children":[]},{"id":88,"code":"4.2.5.0.0","name":"Mesencephalon: Red nucleus","fa":"هسته قرمز","latin":"nucleus ruber","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":false,"description":"","path":["ساقه مغز","مغز میانی"],"children":[]}]}]},{"id":50,"code":"1.1.5.0.0","name":"ماده سفید زیرقشری","fa":"ماده سفید زیرقشری","latin":"","kind":"matter","model":true,"surface":true,"external":false,"invisible":false,"description":"دستهای از رشتههای عصبی زیر قشر که نواحی مختلف مغز را به هم و به ساقه مغز وصل میکنند.","path":[],"children":[]},{"id":61,"code":"3.0.0.0.0","name":"Diencephalon","fa":"دی‌انسفالون","latin":"diencephalon","kind":"surface","model":false,"surface":false,"external":false,"invisible":false,"description":"","path":[],"children":[{"id":82,"code":"3.1.0.0.0","name":"Diencephalon: Epithalamus","fa":"اپی‌تالاموس","latin":"epithalamus","kind":"3d structure ","model":false,"surface":false,"external":false,"invisible":false,"description":"","path":["دی‌انسفالون"],"children":[{"id":83,"code":"3.1.1.0.0","name":"Epithalamus: Pineal gland","fa":"غده صنوبری (اپی‌فیز)","latin":"corpus pineale, glandula pinealis","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":false,"description":"غده صنوبری ملاتونین ترشح می‌کند و در تنظیم چرخه خواب و بیداری نقش دارد.","path":["دی‌انسفالون","اپی‌تالاموس"],"children":[]},{"id":84,"code":"3.1.2.0.0","name":"Epithalamus: Habenula","fa":"هابنولا","latin":"habenula","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":false,"description":"","path":["دی‌انسفالون","اپی‌تالاموس"],"children":[]}]},{"id":71,"code":"3.3.0.0.0","name":"Diencephalon: Subthalamic nucleus","fa":"هسته زیرتالاموسی","latin":"nucleus subthalamicus","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":false,"description":"هسته زیرتالاموسی بخشی از مدارهای حرکتی است و در توقف و تنظیم حرکت نقش دارد.","path":["دی‌انسفالون"],"children":[]},{"id":72,"code":"6.8.2.0.0","name":"Diencephalon: Optic chiasm","fa":"کیاسمای بینایی","latin":"chiasma opticum","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":false,"description":"کیاسمای بینایی محل تلاقی و تقسیم رشته‌های بینایی از دو چشم است.","path":["دی‌انسفالون"],"children":[]},{"id":73,"code":"6.8.1.0.0","name":"Diencephalon: Optic tract","fa":"راه بینایی","latin":"tractus opticus","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":false,"description":"","path":["دی‌انسفالون"],"children":[]},{"id":74,"code":"3.2.0.0.0","name":"Diencephalon: Hypothalamus","fa":"هیپوتالاموس","latin":"hypothalamus","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":false,"description":"هیپوتالاموس تنظیم دما، گرسنگی، خواب، پاسخ به استرس و ترشح هورمونی را هماهنگ می‌کند.","path":["دی‌انسفالون"],"children":[{"id":77,"code":"3.2.5.0.0","name":"Hypothalamus: Arcuate nucleus","fa":"هسته کمانی","latin":"nucleus arcuatus","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":false,"description":"","path":["دی‌انسفالون","هیپوتالاموس"],"children":[]},{"id":78,"code":"3.2.6.0.0","name":"Hypothalamus: Paraventricular nucleus","fa":"هسته مجاور بطنی","latin":"nucleus paraventricularis","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":false,"description":"","path":["دی‌انسفالون","هیپوتالاموس"],"children":[]},{"id":79,"code":"3.2.7.0.0","name":"Hypothalamus: Supraoptic nucleus","fa":"هسته فوق بصری","latin":"nucleus supraopticus","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":false,"description":"","path":["دی‌انسفالون","هیپوتالاموس"],"children":[]},{"id":80,"code":"3.2.3.0.0","name":"Hypothalamus: Pituitary stalk","fa":"ساقه هیپوفیز","latin":"infundibulum","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":false,"description":"","path":["دی‌انسفالون","هیپوتالاموس"],"children":[]},{"id":81,"code":"3.2.2.0.0","name":"Hypothalamus: Pituitary gland","fa":"غده هیپوفیز","latin":"hypophysis, glandula pituitaria","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":false,"description":"غده هیپوفیز زیر کنترل هیپوتالاموس، هورمون‌های رشد، استرس، تولیدمثل و تیروئید را ترشح می‌کند.","path":["دی‌انسفالون","هیپوتالاموس"],"children":[]},{"id":75,"code":"3.2.1.0.0","name":"Hypothalamus: Mammilary body","fa":"جسم پستانی (مامیلاری)","latin":"corpus mammillare","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":false,"description":"اجسام پستانی بخشی از مدار پاپز برای حافظه‌اند و اطلاعات هیپوکامپ را به تالاموس می‌رسانند.","path":["دی‌انسفالون","هیپوتالاموس"],"children":[]},{"id":76,"code":"3.2.4.0.0","name":"Diencephalon: Suprachiasmatic nucleus","fa":"هسته فوق کیاسمایی","latin":"nucleus suprachiasmaticus","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":true,"description":"هسته فوق کیاسمایی ساعت اصلی بدن است و ریتم شبانه‌روزی را با نور و هورمون‌ها هماهنگ می‌کند.","path":["دی‌انسفالون","هیپوتالاموس"],"children":[]}]},{"id":62,"code":"3.4.0.0.0","name":"Diencephalon: Thalamus","fa":"تالاموس","latin":"thalamus","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":false,"description":"تالاموس ایستگاه تقویت و توزیع بیشتر ورودی‌های حسی به قشر است و در توجه، بیداری و هماهنگی حرکتی نقش دارد.","path":["دی‌انسفالون"],"children":[{"id":70,"code":"3.4.8.0.0","name":"Thalamus: Medial geniculate nucleus","fa":"هسته ژنیکولات میانی","latin":"corpus geniculatum mediale","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":false,"description":"","path":["دی‌انسفالون","تالاموس"],"children":[]},{"id":63,"code":"3.4.1.0.0","name":"Thalamus: Anterior nucleus","fa":"هسته قدامی تالاموس","latin":"nucleus anterior","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":false,"description":"","path":["دی‌انسفالون","تالاموس"],"children":[]},{"id":64,"code":"3.4.2.0.0","name":"Thalamus: Dorsomedial nucleus","fa":"هسته پشتی-میانی","latin":"nucleus mediodorsalis","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":false,"description":"هسته پشتی-میانی تالاموس با قشر پیش‌پیشانی ارتباط نزدیک دارد و در حافظه کاری و برنامه‌ریزی دخیل است.","path":["دی‌انسفالون","تالاموس"],"children":[]},{"id":65,"code":"3.4.3.0.0","name":"Thalamus: Ventral anterior nucleus","fa":"هسته شکمی-قدامی","latin":"nucleus ventralis anterior","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":false,"description":"","path":["دی‌انسفالون","تالاموس"],"children":[]},{"id":66,"code":"3.4.4.0.0","name":"Thalamus: Ventral lateral nucleus","fa":"هسته شکمی-جانبی","latin":"nucleus ventralis lateralis","kind":"3d structure ","model":true,"surface":true,"external":false,"invisible":false,"description":"","path":["دی‌انسفالون","تالاموس"],"children":[]},{"id":67,"code":"3.4.5.0.0","name":"Thalamus: Ventral posterolateral nucleus","fa":"هسته شکمی-پشتی-جانبی","latin":"nucleus ventralis posterolateralis","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":false,"description":"","path":["دی‌انسفالون","تالاموس"],"children":[]},{"id":68,"code":"3.4.6.0.0","name":"Thalamus: Ventral posteromedial nucleus","fa":"هسته شکمی-پشتی-میانی","latin":"nucleus ventralis posteromedialis","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":false,"description":"","path":["دی‌انسفالون","تالاموس"],"children":[]},{"id":69,"code":"3.4.7.0.0","name":"Thalamus: Lateral geniculate nucleus","fa":"هسته ژنیکولات جانبی","latin":"corpus geniculatum laterale","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":false,"description":"","path":["دی‌انسفالون","تالاموس"],"children":[]}]}]},{"id":1,"code":"0.0.0.0.0","name":"پوسته مغز","fa":"پوسته مغز","latin":"","kind":"3d structure","model":true,"surface":true,"external":false,"invisible":false,"description":"پوسته چین‌خورده مغز؛ سطح بیرونی نیمکره‌ها که بیشتر پردازش شناختی در آن رخ می‌دهد.","path":[],"children":[]},{"id":2,"code":"1.0.0.0.0","name":"Telencephalon","fa":"تلانسفالون","latin":"telencephalon","kind":"surface","model":false,"surface":true,"external":false,"invisible":false,"description":"","path":[],"children":[{"id":49,"code":null,"name":"Subcortical white matter structures","fa":"ماده سفید زیرقشری","latin":"","kind":"category","model":false,"surface":false,"external":false,"invisible":false,"description":"","path":["تلانسفالون"],"children":[{"id":56,"code":"1.1.5.5.0","name":"Subcortical white matter structures: Corona radiata","fa":"تاج شعاعی","latin":"corona radiata","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":true,"description":"تاج شعاعی مجموعه‌ای از رشته‌های عصبی است که از کپسول داخلی به سمت قشر بالا می‌روند.","path":["تلانسفالون","ماده سفید زیرقشری"],"children":[]},{"id":57,"code":"1.1.3.1.1","name":"Subcortical white matter structures: Optic radiation","fa":"تشعشع بینایی","latin":"radiatio optica","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":true,"description":"","path":["تلانسفالون","ماده سفید زیرقشری"],"children":[]},{"id":58,"code":"1.1.4.6.1","name":"Subcortical white matter structures: Acoustic radiation","fa":"تشعشع شنوایی","latin":"radiatio acustica","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":true,"description":"","path":["تلانسفالون","ماده سفید زیرقشری"],"children":[]},{"id":59,"code":"1.1.5.4.0","name":"Subcortical white matter structures: External capsule","fa":"کپسول خارجی","latin":"capsula externa","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":true,"description":"","path":["تلانسفالون","ماده سفید زیرقشری"],"children":[]},{"id":60,"code":"1.1.5.2.0","name":"Subcortical white matter structures: Fornix","fa":"فورنیکس (قوس)","latin":"fornix","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":false,"description":"فورنیکس مسیر اصلی خروج هیپوکامپ است و به اجسام پستانی و ساختارهای دی‌انسفالون می‌رسد.","path":["تلانسفالون","ماده سفید زیرقشری"],"children":[]},{"id":51,"code":"1.1.5.1.0","name":"Subcortical white matter structures: Corpus callosum","fa":"جسم پینه‌ای","latin":"corpus callosum","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":false,"description":"جسم پینه‌ای نیمکره‌های چپ و راست را به هم وصل می‌کند و بیشتر ارتباط بین‌نیمکره‌ای از آن می‌گذرد.","path":["تلانسفالون","ماده سفید زیرقشری"],"children":[]},{"id":52,"code":"1.1.5.3.0","name":"Subcortical white matter structures: Internal capsule","fa":"کپسول داخلی","latin":"capsula interna","kind":"3d structure ","model":false,"surface":false,"external":false,"invisible":false,"description":"","path":["تلانسفالون","ماده سفید زیرقشری"],"children":[{"id":55,"code":"1.1.5.3.3","name":"Internal capsule: Posterior limb","fa":"اندام خلفی کپسول داخلی","latin":"crus posterius","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":false,"description":"","path":["تلانسفالون","ماده سفید زیرقشری","کپسول داخلی"],"children":[]},{"id":53,"code":"1.1.5.3.1","name":"Internal capsule: Anterior limb","fa":"اندام قدامی کپسول داخلی","latin":"crus anterius","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":false,"description":"کپسول داخلی بسته‌های رشته‌های عصبی بین قشر، تالاموس و ساقه مغز را حمل می‌کند؛ اندام قدامی آن ارتباطات پیشانی را در بر می‌گیرد.","path":["تلانسفالون","ماده سفید زیرقشری","کپسول داخلی"],"children":[]},{"id":54,"code":"1.1.5.3.2","name":"Internal capsule: Genu","fa":"زانوی کپسول داخلی","latin":"genu","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":false,"description":"","path":["تلانسفالون","ماده سفید زیرقشری","کپسول داخلی"],"children":[]}]}]},{"id":36,"code":"1.1.4.5.1","name":"Telencephalon: Olfactory bulb","fa":"پیاز بویایی","latin":"bulbus olfactorius","kind":"3d structure ","model":true,"surface":true,"external":false,"invisible":false,"description":"","path":["تلانسفالون"],"children":[]},{"id":37,"code":null,"name":"Subcortical grey matter structures","fa":"ماده خاکستری زیرقشری","latin":"","kind":"category","model":false,"surface":false,"external":false,"invisible":false,"description":"","path":["تلانسفالون"],"children":[{"id":46,"code":"1.1.9.0.0","name":"Basal ganglia: Basal nucleus","fa":"هسته قاعد‌ه‌ای (میینرت)","latin":"nucleus basalis telencephali","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":false,"description":"هسته قاعدهای میینرت منبع اصلی استیلکولین برای قشر است و در توجه، بیداری و حافظه نقش دارد.","path":["تلانسفالون","ماده خاکستری زیرقشری"],"children":[]},{"id":47,"code":"1.1.6.5.0","name":"Basal ganglia: Amygdala","fa":"بادامه (آمیگدال)","latin":"corpus amygdaloideum","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":false,"description":"بادامه در پردازش هیجان، به‌ویژه ترس و تهدید، و در شکل‌گیری حافظه هیجانی نقش دارد.","path":["تلانسفالون","ماده خاکستری زیرقشری"],"children":[]},{"id":48,"code":"1.1.6.6.0","name":"Basal ganglia: Claustrum","fa":"کلاستروم","latin":"claustrum","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":false,"description":"کلاستروم صفحه‌ای نازک میان اینسولا و پوتامن است؛ نقش دقیق آن در هماهنگی شبکه‌های قشری هنوز موضوع پژوهش است.","path":["تلانسفالون","ماده خاکستری زیرقشری"],"children":[]},{"id":40,"code":"1.1.6.4.1","name":"Basal ganglia: Caudate nucleus","fa":"هسته دمی (کودیت)","latin":"nucleus caudatus","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":false,"description":"هسته دمی بخشی از عقده‌های قاعدهای است و در یادگیری عادت، انتخاب عمل و کنترل شناختی نقش دارد.","path":["تلانسفالون","ماده خاکستری زیرقشری"],"children":[]},{"id":42,"code":"1.1.6.4.2.1","name":"Basal ganglia: Putamen","fa":"پوتامن","latin":"putamen","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":false,"description":"پوتامن با هسته دمی، جسم مخطط را می‌سازد و در آغاز حرکت، یادگیری مهارت و عادت‌سازی دخیل است.","path":["تلانسفالون","ماده خاکستری زیرقشری"],"children":[]},{"id":43,"code":"1.1.6.4.2.2","name":"Basal ganglia: Globus pallidus internal segment","fa":"بخش داخلی گلوبوس پالیدوس","latin":"globus pallidus medialis","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":false,"description":"بخش داخلی گلوبوس پالیدوس خروجی اصلی عقده‌های قاعدهای است و حرکت را از طریق تالاموس تنظیم می‌کند.","path":["تلانسفالون","ماده خاکستری زیرقشری"],"children":[]},{"id":44,"code":"1.1.6.4.2.3","name":"Basal ganglia: Globus pallidus external segment","fa":"بخش خارجی گلوبوس پالیدوس","latin":"globus pallidus lateralis","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":false,"description":"","path":["تلانسفالون","ماده خاکستری زیرقشری"],"children":[]},{"id":45,"code":"1.1.10.0.0","name":"Basal ganglia: Nucleus accumbens","fa":"هسته آکومبنس","latin":"nucleus accumbens","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":false,"description":"هسته آکومبنس بخشی از مسیر پاداش دوپامینی است و در انگیزه، لذت و یادگیری پاداش نقش دارد.","path":["تلانسفالون","ماده خاکستری زیرقشری"],"children":[]}]},{"id":35,"code":"1.1.4.5.0","name":"Telencephalon: Olfactory tract","fa":"راه بویایی","latin":"","kind":"3d structure ","model":true,"surface":true,"external":false,"invisible":false,"description":"","path":["تلانسفالون"],"children":[]},{"id":4,"code":"1.1.2.0.0","name":"Telencephalon: Parietal lobe","fa":"لوب آهیانه","latin":"lobus patietalis","kind":"surface","model":true,"surface":true,"external":false,"invisible":false,"description":"","path":["تلانسفالون"],"children":[]},{"id":5,"code":"1.1.3.0.0","name":"Telencephalon: Occipital lobe","fa":"لوب پس‌سری","latin":"lobus occipitalis","kind":"surface","model":true,"surface":true,"external":false,"invisible":false,"description":"","path":["تلانسفالون"],"children":[]},{"id":6,"code":"1.1.4.0.0","name":"Telencephalon: Temporal lobe","fa":"لوب گیجگاهی","latin":"lobus temporalis","kind":"surface","model":true,"surface":true,"external":false,"invisible":false,"description":"","path":["تلانسفالون"],"children":[]},{"id":7,"code":"1.1.0.0.0","name":"Telencephalon: Cerebral cortex","fa":"قشر مغز","latin":"cortex cerebri","kind":"surface","model":false,"surface":true,"external":false,"invisible":false,"description":"","path":["تلانسفالون"],"children":[{"id":24,"code":null,"name":"Functional areas","fa":"نواحی کارکردی","latin":"","kind":"category","model":false,"surface":false,"external":false,"invisible":false,"description":"","path":["تلانسفالون","قشر مغز"],"children":[{"id":25,"code":"1.1.1.3.0","name":"Cerebral cortex: Prefrontal cortex","fa":"قشر پیش‌پیشانی","latin":"","kind":"surface","model":true,"surface":true,"external":false,"invisible":false,"description":"قشر پیش‌پیشانی در بخش قدامی لوب پیشانی قرار دارد و در برنامه‌ریزی، حافظه کاری، کنترل تکانه و تصمیم‌گیری نقش دارد. در ارزیابی سازمانی معمولاً نقطه شروع بررسی کارکرد اجرایی است.","path":["تلانسفالون","قشر مغز","نواحی کارکردی"],"children":[]},{"id":26,"code":"1.1.1.4.0","name":"Cerebral cortex: Premotor cortex","fa":"قشر پیش‌حرکتی","latin":"","kind":"surface","model":true,"surface":true,"external":false,"invisible":false,"description":"قشر پیش‌حرکتی حرکت را برنامه‌ریزی و آماده می‌کند؛ پیش از اجرا، توالی حرکت را با ورودی حسی و حافظه هماهنگ می‌سازد.","path":["تلانسفالون","قشر مغز","نواحی کارکردی"],"children":[]},{"id":29,"code":"1.1.4.6.0","name":"Cerebral cortex: Primary auditory cortex","fa":"قشر شنوایی اولیه","latin":"","kind":"surface","model":true,"surface":true,"external":false,"invisible":false,"description":"قشر شنوایی اولیه صدا را در لوب گیجگاهی پردازش می‌کند و پایه درک گفتار و موسیقی است.","path":["تلانسفالون","قشر مغز","نواحی کارکردی"],"children":[]},{"id":30,"code":"1.1.3.1.0","name":"Cerebral cortex: Primary visual cortex","fa":"قشر بینایی اولیه","latin":"","kind":"surface","model":true,"surface":true,"external":false,"invisible":false,"description":"قشر بینایی اولیه در لوب پس‌سری، نخستین ایستگاه پردازش بینایی قشر است.","path":["تلانسفالون","قشر مغز","نواحی کارکردی"],"children":[]},{"id":31,"code":"1.1.1.1.3","name":"Cerebral cortex: Anterior cingulate cortex","fa":"قشر کمربندی قدامی (ACC)","latin":"","kind":"surface","model":true,"surface":true,"external":false,"invisible":false,"description":"کمربندی قدامی در پایش خطا، تشخیص تعارض و تنظیم هیجان نقش دارد و با شبکه‌های توجه و کنترل شناختی همکاری می‌کند.","path":["تلانسفالون","قشر مغز","نواحی کارکردی"],"children":[]},{"id":32,"code":"1.1.1.3.1","name":"Cerebral cortex: Broca’s area","fa":"ناحیه بروکا","latin":"","kind":"surface","model":true,"surface":true,"external":false,"invisible":false,"description":"ناحیه بروکا در نیمکره غالب، به‌ویژه در تولید گفتار و ساختار دستوری زبان نقش دارد.","path":["تلانسفالون","قشر مغز","نواحی کارکردی"],"children":[]},{"id":33,"code":"1.1.4.7.0","name":"Cerebral cortex: Wernicke’s area","fa":"ناحیه ورنیکه","latin":"","kind":"surface","model":true,"surface":true,"external":false,"invisible":false,"description":"ناحیه ورنیکه در درک زبان و پیوند معنا با صدا نقش دارد. آسیب آن معمولاً درک گفتار را دشوار می‌کند.","path":["تلانسفالون","قشر مغز","نواحی کارکردی"],"children":[]},{"id":34,"code":"1.1.4.2.0","name":"Cerebral cortex: Entorhinal cortex","fa":"قشر انتورینال","latin":"","kind":"3d structure ","model":true,"surface":true,"external":false,"invisible":false,"description":"قشر انتورینال دروازه ورود اطلاعات حسی به هیپوکامپ است و در حافظه، جهت‌یابی و رمزگذاری تجربه نقش دارد.","path":["تلانسفالون","قشر مغز","نواحی کارکردی"],"children":[]}]},{"id":8,"code":null,"name":"Structures","fa":"ساختارها","latin":"","kind":"category","model":false,"surface":false,"external":false,"invisible":false,"description":"","path":["تلانسفالون","قشر مغز"],"children":[{"id":13,"code":"1.1.1.5.1","name":"Cerebral cortex: Precentral gyrus","fa":"شکنج پیش‌مرکزی","latin":"gyrus precentralis","kind":"3d structure ","model":true,"surface":true,"external":false,"invisible":false,"description":"شکنج پیش‌مرکزی فرمان‌های حرکتی را تولید می‌کند و نقشه حرکتی بدن در آن قرار دارد.","path":["تلانسفالون","قشر مغز","ساختارها"],"children":[]},{"id":14,"code":"1.1.2.1.1","name":"Cerebral cortex: Postcentral gyrus","fa":"شکنج پست‌مرکزی","latin":"gyrus postcentralis","kind":"3d structure ","model":true,"surface":true,"external":false,"invisible":false,"description":"شکنج پست‌مرکزی ورودی حسی بدن را دریافت می‌کند و نقشه حسی بدن در آن بازنمایی می‌شود.","path":["تلانسفالون","قشر مغز","ساختارها"],"children":[]},{"id":15,"code":"1.1.1.1.1","name":"Cerebral cortex: Cingulate gyrus","fa":"شکنج کمربندی","latin":"gyrus cinguli","kind":"3d structure ","model":true,"surface":true,"external":false,"invisible":false,"description":"شکنج کمربندی بخشی از سیستم لیمبیک است و مسیرهایی میان قشر، هیپوکامپ و هیپوتالاموس را حمل می‌کند.","path":["تلانسفالون","قشر مغز","ساختارها"],"children":[]},{"id":16,"code":"1.1.1.1.2","name":"Cerebral cortex: Parahippocampal gyrus","fa":"شکنج پاراهیپوکامپ","latin":"gyrus parahippocampalis","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":false,"description":"شکنج پاراهیپوکامپ در بخش میانی لوب گیجگاهی قرار دارد و دروازه‌ی ورود اطلاعات به هیپوکامپ است؛ در حافظه و مسیریابی نقش دارد.","path":["تلانسفالون","قشر مغز","ساختارها"],"children":[]},{"id":17,"code":"1.1.4.3.0","name":"Cerebral cortex: Hippocampus","fa":"هیپوکامپ","latin":"hippocampus","kind":"3d structure ","model":false,"surface":false,"external":false,"invisible":false,"description":"","path":["تلانسفالون","قشر مغز","ساختارها"],"children":[{"id":18,"code":"1.1.4.3.1","name":"Hippocampus: Subiculum","fa":"سوبیکولوم","latin":"subiculum","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":false,"description":"سوبیکولوم خروجی هیپوکامپ را سازمان می‌دهد و اطلاعات حافظه را به قشر انتورینال و ساختارهای زیرقشری می‌فرستد.","path":["تلانسفالون","قشر مغز","ساختارها","هیپوکامپ"],"children":[]},{"id":19,"code":"1.1.4.3.2","name":"Hippocampus: Dentate gyrus","fa":"شکنج دندانه‌دار","latin":"gyrus dentatus","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":false,"description":"شکنج دندانه‌دار بخشی از مدار هیپوکامپ است و در تولید نورون‌های تازه و تفکیک تجربه‌های مشابه نقش دارد.","path":["تلانسفالون","قشر مغز","ساختارها","هیپوکامپ"],"children":[]},{"id":20,"code":"1.1.4.3.3","name":"Hippocampus: Hippocampus proper","fa":"هیپوکامپ (بخش اصلی)","latin":"cornu ammonis, gyrus hippocampi","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":false,"description":"هیپوکامپ برای شکل‌گیری حافظه تازه و جهت‌یابی فضایی ضروری است. در ارزیابی، به‌ویژه در بررسی حافظه کاری و یادگیری دیده می‌شود.","path":["تلانسفالون","قشر مغز","ساختارها","هیپوکامپ"],"children":[]}]},{"id":21,"code":"1.1.4.4.0","name":"Cerebral cortex: Insula","fa":"اینسولا (جزیره)","latin":"insula","kind":"3d structure ","model":true,"surface":false,"external":false,"invisible":true,"description":"اینسولا در حس بدنی، درد، طعم و آگاهی از حالت‌های درونی بدن نقش دارد و با تنظیم هیجان پیوند نزدیک دارد.","path":["تلانسفالون","قشر مغز","ساختارها"],"children":[]},{"id":22,"code":"1.1.8.0.0","name":"Cerebral cortex: Longitudinal fissure","fa":"شیار طولی مغز","latin":"fissura longitudinalis cerebri","kind":"3d structure ","model":true,"surface":false,"external":true,"invisible":true,"description":"","path":["تلانسفالون","قشر مغز","ساختارها"],"children":[]},{"id":23,"code":"1.1.7.0.0","name":"Cerebral cortex: Transverse fissure","fa":"شیار عرضی مغز","latin":"fissura transversa cerebri","kind":"3d structure ","model":true,"surface":false,"external":true,"invisible":true,"description":"","path":["تلانسفالون","قشر مغز","ساختارها"],"children":[]},{"id":9,"code":"1.1.1.7.0","name":"Cerebral cortex: Central sulcus","fa":"شیار مرکزی","latin":"sulcus centralisi","kind":"3d structure ","model":true,"surface":false,"external":true,"invisible":true,"description":"","path":["تلانسفالون","قشر مغز","ساختارها"],"children":[]},{"id":10,"code":"1.1.1.8.0","name":"Cerebral cortex: Lateral sulcus","fa":"شیار جانبی (سیلویوس)","latin":"sulcus lateralis","kind":"3d structure ","model":true,"surface":false,"external":true,"invisible":true,"description":"","path":["تلانسفالون","قشر مغز","ساختارها"],"children":[]},{"id":11,"code":"1.1.3.2.0","name":"Cerebral cortex: Calcarine sulcus","fa":"شیار کلکارین","latin":"sulcus calcarinus","kind":"3d structure ","model":true,"surface":false,"external":true,"invisible":true,"description":"","path":["تلانسفالون","قشر مغز","ساختارها"],"children":[]},{"id":12,"code":"1.1.3.3.0","name":"Cerebral cortex: Parietooccipital sulcus","fa":"شیار آهیانه‌ای-پس‌سری","latin":"sulcus parietooccipitalis","kind":"3d structure ","model":true,"surface":false,"external":true,"invisible":true,"description":"","path":["تلانسفالون","قشر مغز","ساختارها"],"children":[]}]}]}]}]}
+{
+  "meta": {
+    "title": "اطلس مغز",
+    "source": "Neurotorium 3D Brain Atlas",
+    "sourceUrl": "https://neurotorium.org/tool/brain-atlas/",
+    "note": "مدل‌های سه‌بعدی و داده‌های پایه از Neurotorium برداشت شده‌اند و برای نمونهٔ پژوهشی به کار می‌روند."
+  },
+  "layers": [
+    {
+      "id": "anxiety",
+      "label": "اضطراب",
+      "example": "وقتی منتظر نتیجهٔ یک مصاحبه‌اید، چرا هر اعلان گوشی توجهتان را جلب می‌کند؟",
+      "note": "نامعلوم بودن نتیجه می‌تواند توجه را به نشانه‌های خطر احتمالی بکشاند. بادامه در یادگیری اهمیت نشانه‌ها، اینسولا در حس تغییرات بدن و هیپوکامپ در یادآوری موقعیت‌های مشابه نقش دارند. قشر پیش‌پیشانی به بازبینی پیش‌بینی‌ها کمک می‌کند.",
+      "codes": [
+        "1.1.6.5.0",
+        "1.1.4.4.0",
+        "1.1.4.3.3",
+        "1.1.1.3.0",
+        "1.1.1.1.3"
+      ]
+    },
+    {
+      "id": "attention",
+      "label": "توجه",
+      "note": "شبکه توجه از قشر پیش‌پیشانی و کمربندی قدامی تا کولیکولوس فوقانی و لوکوس سرولئوس کشیده می‌شود. در ارزیابی، پرسش این است که فرد چگونه محرک مهم را از زمینه جدا می‌کند.",
+      "codes": [
+        "1.1.1.3.0",
+        "1.1.1.1.3",
+        "1.1.1.4.0",
+        "1.1.2.0.0",
+        "4.2.6.0.0",
+        "4.3.1.0.0",
+        "3.4.0.0.0"
+      ],
+      "example": "در مهمانی چطور صدای یک نفر را میان چند گفت‌وگو دنبال می‌کنید؟"
+    },
+    {
+      "id": "regulation",
+      "label": "خودتنظیمی",
+      "note": "تنظیم هیجان و تکانه، گفت‌وگویی میان قشر پیش‌پیشانی، کمربندی قدامی، اینسولا و محور هیپوتالاموس–هیپوفیز است. این محور همان جایی است که حالت بدن و تصمیم به هم گره می‌خورند.",
+      "codes": [
+        "1.1.1.3.0",
+        "1.1.1.1.3",
+        "1.1.4.4.0",
+        "3.2.0.0.0",
+        "3.2.2.0.0",
+        "4.1.0.0.0",
+        "4.3.1.0.0"
+      ],
+      "example": "چه چیزی کمک می‌کند پیش از فرستادن یک پاسخ تند مکث کنید؟"
+    },
+    {
+      "id": "memory",
+      "label": "حافظه",
+      "note": "حافظه تازه از هیپوکامپ و قشر انتورینال آغاز می‌شود و از راه فورنیکس و اجسام پستانی به تالاموس می‌رسد. مدار پاپز ستون فقرات این لایه است.",
+      "codes": [
+        "1.1.4.3.3",
+        "1.1.4.3.2",
+        "1.1.4.3.1",
+        "1.1.4.2.0",
+        "1.1.5.2.0",
+        "3.2.1.0.0",
+        "3.4.0.0.0"
+      ],
+      "example": "چطور به خاطر می‌آورید دیروز کلید را کجا گذاشتید؟"
+    },
+    {
+      "id": "emotion",
+      "label": "هیجان",
+      "note": "بادامه، اینسولا و کمربندی قدامی به هم می‌گویند چه چیزی اهمیت دارد؛ هیپوتالاموس و ساقه مغز آن را به بدن ترجمه می‌کنند. هیجان نه یک نقطه، بلکه یک مدار است.",
+      "codes": [
+        "1.1.6.5.0",
+        "1.1.4.4.0",
+        "1.1.1.1.3",
+        "1.1.1.3.0",
+        "3.2.0.0.0",
+        "4.2.3.0.0"
+      ],
+      "example": "چرا یک قطعه موسیقی می‌تواند حالتان را عوض کند؟"
+    },
+    {
+      "id": "reward",
+      "label": "پاداش",
+      "note": "مسیر دوپامینی از ناحیه تگمنتوم شکمی و جسم سیاه به هسته آکومبنس و جسم مخطط می‌رود. این مدار انگیزه، یادگیری پاداش و عادت را می‌سازد.",
+      "codes": [
+        "4.2.3.0.0",
+        "4.2.4.0.0",
+        "1.1.10.0.0",
+        "1.1.6.4.1",
+        "1.1.6.4.2.1",
+        "1.1.1.3.0"
+      ],
+      "example": "چرا بعد از شنیدن صدای پیام، سراغ گوشی می‌روید؟"
+    },
+    {
+      "id": "language",
+      "label": "زبان",
+      "note": "قشر شنوایی ویژگی‌های صدا را پردازش می‌کند. شبکه‌هایی در لوب گیجگاهی و پیشانی به شناسایی واژه‌ها، ترکیب معنا و آماده کردن پاسخ گفتاری کمک می‌کنند.",
+      "codes": [
+        "1.1.1.3.1",
+        "1.1.4.7.0",
+        "1.1.1.5.1",
+        "1.1.4.6.0",
+        "1.1.5.1.0"
+      ],
+      "example": "چطور از میان چند صدای پیوسته، واژه‌ها را تشخیص می‌دهید؟"
+    },
+    {
+      "id": "rhythm",
+      "label": "خواب و ریتم",
+      "note": "ساعت شبانه‌روزی در هسته فوق کیاسمایی است و ملاتونین از غده صنوبری می‌آید. ساقه مغز و هسته‌های رافه، بیداری و خواب را تنظیم می‌کنند.",
+      "codes": [
+        "3.2.4.0.0",
+        "3.1.1.0.0",
+        "3.2.0.0.0",
+        "4.5.0.0.0",
+        "4.3.1.0.0",
+        "3.4.0.0.0"
+      ],
+      "example": "چرا بعد از سفر به منطقهٔ زمانی دیگر، هنوز به وقت خانه خواب‌آلود می‌شوید؟"
+    },
+    {
+      "id": "stress",
+      "label": "استرس",
+      "example": "بدن پیش از یک سخنرانی چگونه آماده می‌شود؟",
+      "note": "در پاسخ سریع، دستگاه عصبی خودکار می‌تواند ضربان قلب را بالا ببرد. در مقیاس زمانی طولانی‌تر، پیام‌های هیپوتالاموس و هیپوفیز به آزاد شدن کورتیزول از غدد فوق کلیه کمک می‌کنند.",
+      "codes": [
+        "3.2.0.0.0",
+        "3.2.6.0.0",
+        "3.2.2.0.0",
+        "4.3.1.0.0",
+        "1.1.6.5.0"
+      ]
+    },
+    {
+      "id": "decision",
+      "label": "تصمیم‌گیری",
+      "example": "پاداش کوچک امروز یا پاداش بزرگ‌تر هفتهٔ بعد؟",
+      "note": "ارزش گزینه‌ها به زمان، انتظار و تجربه بستگی دارد. قشر پیش‌پیشانی هدف را در نظر نگه می‌دارد و مدارهای جسم مخطط در یادگیری ارزش گزینه‌ها و انتخاب عمل مشارکت می‌کنند.",
+      "codes": [
+        "1.1.1.3.0",
+        "1.1.1.1.3",
+        "1.1.10.0.0",
+        "1.1.6.4.1",
+        "4.2.3.0.0"
+      ]
+    },
+    {
+      "id": "movement",
+      "label": "حرکت",
+      "example": "چطور بدون نگاه کردن به کلیدها تایپ می‌کنید؟",
+      "note": "قشر پیش‌حرکتی به آماده‌سازی توالی کمک می‌کند. پیام‌های حرکتی از قشر به سمت نخاع می‌روند و بازخورد حسی به همراه فعالیت مخچه، زمان و دقت فشار انگشت‌ها را تنظیم می‌کند.",
+      "codes": [
+        "1.1.1.4.0",
+        "1.1.1.5.1",
+        "1.1.5.3.3",
+        "1.1.2.1.1",
+        "2.1.0.0.0",
+        "1.1.6.4.2.1"
+      ]
+    },
+    {
+      "id": "vision",
+      "label": "بینایی",
+      "example": "وقتی به کلمه‌ای نگاه می‌کنید، پیام چشم از کجا می‌گذرد؟",
+      "note": "بخشی از رشته‌های عصب بینایی در کیاسما تقاطع می‌کنند. پیام از راه بینایی به تالاموس می‌رسد و سپس از مسیر تشعشع بینایی به قشر پس‌سری می‌رود.",
+      "codes": [
+        "6.8.0.0.0",
+        "6.8.2.0.0",
+        "6.8.1.0.0",
+        "3.4.7.0.0",
+        "1.1.3.1.1",
+        "1.1.3.1.0"
+      ]
+    },
+    {
+      "id": "hearing",
+      "label": "شنوایی",
+      "example": "چطور صدای زنگ را از صدای باران تشخیص می‌دهید؟",
+      "note": "حلزون گوش ارتعاش را به پیام عصبی تبدیل می‌کند. پس از پردازش در ساقهٔ مغز، اطلاعات از مغز میانی و تالاموس به قشر شنوایی می‌رسد. شبکه‌های گیجگاهی در بازشناسی الگوی صدا سهم دارند.",
+      "codes": [
+        "6.12.0.0.0",
+        "4.2.7.0.0",
+        "3.4.8.0.0",
+        "1.1.4.6.1",
+        "1.1.4.6.0"
+      ]
+    }
+  ],
+  "regions": [
+    {
+      "id": 163,
+      "code": "7.0.0.0.0",
+      "name": "Main arteries",
+      "fa": "عروق اصلی",
+      "latin": "",
+      "kind": "category",
+      "model": false,
+      "surface": false,
+      "external": true,
+      "invisible": true,
+      "description": "",
+      "path": [],
+      "children": [
+        {
+          "id": 169,
+          "code": "7.2.1.0.0",
+          "name": "Main arteries: Basilar artery",
+          "fa": "شریان بازیلار",
+          "latin": "arteria basilaris",
+          "kind": "3d structure ",
+          "model": true,
+          "surface": false,
+          "external": true,
+          "invisible": true,
+          "description": "شریان بازیلار در جلوی پل مغزی امتداد دارد.",
+          "path": [
+            "عروق اصلی"
+          ],
+          "children": [],
+          "detail": "از پیوند دو شریان مهره‌ای شکل می‌گیرد و در انتهای بالایی به دو شریان مغزی خلفی تقسیم می‌شود."
+        },
+        {
+          "id": 170,
+          "code": "7.2.1.3.0",
+          "name": "Main arteries: Posterior cerebral artery",
+          "fa": "شریان مغزی خلفی",
+          "latin": "arteria cerebri posterior",
+          "kind": "3d structure ",
+          "model": true,
+          "surface": false,
+          "external": true,
+          "invisible": true,
+          "description": "شریان مغزی خلفی بخش بزرگی از لوب پس‌سری را تغذیه می‌کند.",
+          "path": [
+            "عروق اصلی"
+          ],
+          "children": [],
+          "detail": "شاخه‌های عمقی به بخش‌هایی از تالاموس و مغز میانی و شاخه‌های قشری به اطراف شیار کلکارین می‌روند."
+        },
+        {
+          "id": 171,
+          "code": "7.2.1.1.0",
+          "name": "Main arteries: Superior cerebellar artery",
+          "fa": "شریان مخچه‌ای برتر",
+          "latin": "arteria cerebelli superior",
+          "kind": "3d structure ",
+          "model": true,
+          "surface": false,
+          "external": true,
+          "invisible": true,
+          "description": "شریان مخچه‌ای فوقانی به سطح بالایی مخچه خون می‌رساند.",
+          "path": [
+            "عروق اصلی"
+          ],
+          "children": [],
+          "detail": "معمولاً نزدیک انتهای شریان بازیلار منشعب می‌شود و دور ساقهٔ مغز به سمت مخچه می‌رود."
+        },
+        {
+          "id": 172,
+          "code": "7.2.1.2.0",
+          "name": "Main arteries: Anterior inferior cerebellar artery",
+          "fa": "شریان مخچه‌ای تحتانی-قدامی",
+          "latin": "arteria cerebelli inferior anterior",
+          "kind": "3d structure ",
+          "model": true,
+          "surface": false,
+          "external": true,
+          "invisible": true,
+          "description": "این شریان بخش جلویی سطح زیرین مخچه را تغذیه می‌کند.",
+          "path": [
+            "عروق اصلی"
+          ],
+          "children": [],
+          "detail": "معمولاً از بازیلار جدا می‌شود و به بخش‌هایی از پل نیز خون می‌رساند. شریان گوش داخلی اغلب از آن منشعب می‌شود."
+        },
+        {
+          "id": 173,
+          "code": "7.2.2.0.0",
+          "name": "Main arteries: Posterior inferior cerebellar artery",
+          "fa": "شریان مخچه‌ای تحتانی-خلفی",
+          "latin": "arteria cerebelli inferior posterior",
+          "kind": "3d structure ",
+          "model": true,
+          "surface": false,
+          "external": true,
+          "invisible": true,
+          "description": "این شریان به بخش پشتی سطح زیرین مخچه خون می‌رساند.",
+          "path": [
+            "عروق اصلی"
+          ],
+          "children": [],
+          "detail": "معمولاً از شریان مهره‌ای جدا می‌شود و در مسیر خود شاخه‌هایی به کنارهٔ بصل‌النخاع می‌دهد."
+        },
+        {
+          "id": 165,
+          "code": "7.1.1.0.0",
+          "name": "Main arteries: Anterior cerebral artery",
+          "fa": "شریان مغزی قدامی",
+          "latin": "arteria cerebri anterior",
+          "kind": "3d structure ",
+          "model": true,
+          "surface": false,
+          "external": true,
+          "invisible": true,
+          "description": "شریان مغزی قدامی بیشتر سطح داخلی لوب‌های پیشانی و آهیانه را تغذیه می‌کند.",
+          "path": [
+            "عروق اصلی"
+          ],
+          "children": [],
+          "detail": "در شکاف میان نیمکره‌ها در امتداد جسم پینه‌ای پیش می‌رود و به نواحی حسی و حرکتی پا خون می‌رساند."
+        },
+        {
+          "id": 166,
+          "code": "7.1.2.0.0",
+          "name": "Main arteries: Middle cerebral artery",
+          "fa": "شریان مغزی میانی",
+          "latin": "arteria cerebri media",
+          "kind": "3d structure ",
+          "model": true,
+          "surface": false,
+          "external": true,
+          "invisible": true,
+          "description": "شریان مغزی میانی بخش بزرگی از سطح جانبی نیمکره را تغذیه می‌کند.",
+          "path": [
+            "عروق اصلی"
+          ],
+          "children": [],
+          "detail": "در شیار جانبی پیش می‌رود. شاخه‌های عمقی آن به بخش‌هایی از عقده‌های قاعده‌ای و کپسول داخلی می‌رسند."
+        },
+        {
+          "id": 167,
+          "code": "7.3.0.0.0",
+          "name": "Main arteries: Circle of Willis",
+          "fa": "دایره ویلیس",
+          "latin": "circulus arteriosus cerebri",
+          "kind": "3d structure ",
+          "model": true,
+          "surface": false,
+          "external": true,
+          "invisible": true,
+          "description": "حلقهٔ ویلیس مسیرهای خون‌رسانی جلویی و پشتی مغز را به هم وصل می‌کند.",
+          "path": [
+            "عروق اصلی"
+          ],
+          "children": [],
+          "detail": "شریان‌های ارتباطی می‌توانند مسیر جایگزین برای جریان خون فراهم کنند. شکل و قطر این رگ‌ها در افراد متفاوت است."
+        },
+        {
+          "id": 168,
+          "code": "7.2.0.0.0",
+          "name": "Main arteries: Vertebral artery",
+          "fa": "شریان مهره‌ای",
+          "latin": "arteria vertebralis",
+          "kind": "3d structure ",
+          "model": true,
+          "surface": false,
+          "external": true,
+          "invisible": true,
+          "description": "شریان مهره‌ای از گردن به سوی ساقهٔ مغز بالا می‌رود.",
+          "path": [
+            "عروق اصلی"
+          ],
+          "children": [],
+          "detail": "دو شریان مهره‌ای در نزدیکی مرز پل و بصل‌النخاع به هم می‌پیوندند و شریان بازیلار را تشکیل می‌دهند."
+        },
+        {
+          "id": 164,
+          "code": "7.1.0.0.0",
+          "name": "Main arteries: Internal carotid artery",
+          "fa": "شریان کاروتید داخلی",
+          "latin": "arteria carotis interna",
+          "kind": "3d structure ",
+          "model": true,
+          "surface": false,
+          "external": true,
+          "invisible": true,
+          "description": "شریان کاروتید داخلی از مسیرهای اصلی ورود خون به مغز است.",
+          "path": [
+            "عروق اصلی"
+          ],
+          "children": [],
+          "detail": "درون جمجمه به شاخه‌هایی از جمله شریان‌های مغزی قدامی و میانی تقسیم می‌شود."
+        }
+      ]
+    },
+    {
+      "id": 150,
+      "code": "6.0.0.0.0",
+      "name": "Cranial nerves",
+      "fa": "اعصاب مغزی",
+      "latin": "",
+      "kind": "category",
+      "model": false,
+      "surface": false,
+      "external": false,
+      "invisible": false,
+      "description": "",
+      "path": [],
+      "children": [
+        {
+          "id": 160,
+          "code": "6.11.0.0.0",
+          "name": "Cranial nerves: Vagus nerve",
+          "fa": "عصب واگ",
+          "latin": "nervus vagus",
+          "kind": "3d structure ",
+          "model": true,
+          "surface": false,
+          "external": true,
+          "invisible": true,
+          "description": "عصب واگ میان ساقهٔ مغز و بسیاری از اندام‌های داخلی ارتباط برقرار می‌کند.",
+          "path": [
+            "اعصاب مغزی"
+          ],
+          "children": [],
+          "detail": "بخشی از رشته‌ها اطلاعات احشایی را به مغز می‌آورند. رشته‌های دیگر به تنظیم ضربان قلب، گوارش و حرکت حنجره کمک می‌کنند."
+        },
+        {
+          "id": 161,
+          "code": "6.1.0.0.0",
+          "name": "Cranial nerves: Accessory nerve",
+          "fa": "عصب فرعی (اکسسوری)",
+          "latin": "nervus accessorius",
+          "kind": "3d structure ",
+          "model": true,
+          "surface": false,
+          "external": true,
+          "invisible": true,
+          "description": "عصب فرعی در چرخاندن سر و بالا بردن شانه نقش دارد.",
+          "path": [
+            "اعصاب مغزی"
+          ],
+          "children": [],
+          "detail": "رشته‌های نخاعی آن به عضلهٔ ذوزنقه‌ای و عضلهٔ جناغی‌چنبری‌پستانی می‌روند."
+        },
+        {
+          "id": 162,
+          "code": "6.5.0.0.0",
+          "name": "Cranial nerves: Hypoglossal nerve",
+          "fa": "عصب زیرزبانی",
+          "latin": "nervus hypoglossus",
+          "kind": "3d structure ",
+          "model": true,
+          "surface": false,
+          "external": true,
+          "invisible": true,
+          "description": "عصب زیرزبانی حرکت بیشتر عضلات زبان را کنترل می‌کند.",
+          "path": [
+            "اعصاب مغزی"
+          ],
+          "children": [],
+          "detail": "هستهٔ آن در بصل‌النخاع است. تغییر شکل و جای زبان هنگام گفتار و بلع به پیام‌های آن وابسته است."
+        },
+        {
+          "id": 155,
+          "code": "6.9.0.0.0",
+          "name": "Cranial nerves: Trigeminal nerve",
+          "fa": "عصب سه‌قلو",
+          "latin": "nervus trigeminus",
+          "kind": "3d structure ",
+          "model": true,
+          "surface": false,
+          "external": true,
+          "invisible": true,
+          "description": "عصب سه‌قلو حس صورت و حرکت عضلات جویدن را بر عهده دارد.",
+          "path": [
+            "اعصاب مغزی"
+          ],
+          "children": [],
+          "detail": "سه شاخه به پیشانی، بخش میانی صورت و فک پایین می‌روند. رشته‌های حرکتی با شاخهٔ فکی پایین همراه‌اند."
+        },
+        {
+          "id": 156,
+          "code": "6.2.0.0.0",
+          "name": "Cranial nerves: Abducens nerve",
+          "fa": "عصب ابدوسنس",
+          "latin": "nervus abducens",
+          "kind": "3d structure ",
+          "model": true,
+          "surface": false,
+          "external": true,
+          "invisible": true,
+          "description": "عصب ششم چشم را به سمت بیرون می‌چرخاند.",
+          "path": [
+            "اعصاب مغزی"
+          ],
+          "children": [],
+          "detail": "با فعال کردن عضلهٔ راست خارجی، چشم را از بینی دور می‌کند. هستهٔ آن در پل مغزی است."
+        },
+        {
+          "id": 157,
+          "code": "6.3.0.0.0",
+          "name": "Cranial nerves: Facial nerve",
+          "fa": "عصب صورت",
+          "latin": "nervus facialis",
+          "kind": "3d structure ",
+          "model": true,
+          "surface": false,
+          "external": true,
+          "invisible": true,
+          "description": "عصب هفتم عضلات حالت‌دهندهٔ صورت را کنترل می‌کند.",
+          "path": [
+            "اعصاب مغزی"
+          ],
+          "children": [],
+          "detail": "شاخه‌ای از آن پیام چشایی دو سوم جلویی زبان را حمل می‌کند و شاخه‌های دیگر به تنظیم اشک و بزاق کمک می‌کنند."
+        },
+        {
+          "id": 158,
+          "code": "6.12.0.0.0",
+          "name": "Cranial nerves: Vestibulocochlear nerve",
+          "fa": "عصب دهلیزی-حلزونی",
+          "latin": "nervus vestibulocochlearis",
+          "kind": "3d structure ",
+          "model": true,
+          "surface": false,
+          "external": true,
+          "invisible": true,
+          "description": "عصب هشتم اطلاعات شنوایی و تعادل را از گوش داخلی می‌آورد.",
+          "path": [
+            "اعصاب مغزی"
+          ],
+          "children": [],
+          "detail": "شاخهٔ حلزونی پیام صدا و شاخهٔ دهلیزی اطلاعات حرکت و وضعیت سر را به ساقهٔ مغز می‌رساند."
+        },
+        {
+          "id": 159,
+          "code": "6.4.0.0.0",
+          "name": "Cranial nerves: Glossopharyngeal nerve",
+          "fa": "عصب زبان‌حلقی",
+          "latin": "nervus glossopharyngeus",
+          "kind": "3d structure ",
+          "model": true,
+          "surface": false,
+          "external": true,
+          "invisible": true,
+          "description": "عصب نهم در حس حلق، چشایی و بلع نقش دارد.",
+          "path": [
+            "اعصاب مغزی"
+          ],
+          "children": [],
+          "detail": "علاوه بر پیام‌های یک سوم پشتی زبان، اطلاعات گیرنده‌های فشار در سینوس کاروتید را به بصل‌النخاع می‌رساند."
+        },
+        {
+          "id": 151,
+          "code": "6.7.0.0.0",
+          "name": "Cranial nerves: Olfactory nerve",
+          "fa": "عصب بویایی",
+          "latin": "nervus olfactorius",
+          "kind": "3d structure ",
+          "model": true,
+          "surface": false,
+          "external": true,
+          "invisible": true,
+          "description": "عصب بویایی پیام گیرنده‌های بینی را به پیاز بویایی می‌رساند.",
+          "path": [
+            "اعصاب مغزی"
+          ],
+          "children": [],
+          "detail": "رشته‌های باریک آن برای رسیدن به پیاز از سوراخ‌های صفحهٔ غربالی استخوان جمجمه عبور می‌کنند."
+        },
+        {
+          "id": 152,
+          "code": "6.8.0.0.0",
+          "name": "Cranial nerves: Optic nerve",
+          "fa": "عصب بینایی",
+          "latin": "nervus opticus",
+          "kind": "3d structure ",
+          "model": true,
+          "surface": false,
+          "external": true,
+          "invisible": true,
+          "description": "عصب بینایی پیام‌های شبکیه را از چشم به مغز می‌برد.",
+          "path": [
+            "اعصاب مغزی"
+          ],
+          "children": [],
+          "detail": "آکسون سلول‌های گانگلیونی شبکیه این عصب را می‌سازد. دو عصب در کیاسمای بینایی به هم می‌رسند."
+        },
+        {
+          "id": 153,
+          "code": "6.6.0.0.0",
+          "name": "Cranial nerves: Oculomotor nerve",
+          "fa": "عصب اوکولوموتور",
+          "latin": "nervus oculomotorius",
+          "kind": "3d structure ",
+          "model": true,
+          "surface": false,
+          "external": true,
+          "invisible": true,
+          "description": "عصب سوم بیشتر حرکت‌های چشم و بالا رفتن پلک را کنترل می‌کند.",
+          "path": [
+            "اعصاب مغزی"
+          ],
+          "children": [],
+          "detail": "رشته‌های پاراسمپاتیک آن به تنگ شدن مردمک و تنظیم عدسی برای دید نزدیک کمک می‌کنند."
+        },
+        {
+          "id": 154,
+          "code": "6.10.0.0.0",
+          "name": "Cranial nerves: Trochlear nerve",
+          "fa": "عصب تروکلئار",
+          "latin": "nervus trochlearis",
+          "kind": "3d structure ",
+          "model": true,
+          "surface": false,
+          "external": true,
+          "invisible": true,
+          "description": "عصب چهارم عضلهٔ مایل بالایی چشم را فعال می‌کند.",
+          "path": [
+            "اعصاب مغزی"
+          ],
+          "children": [],
+          "detail": "در نگاه به سمت بینی، این عضله چشم را پایین می‌برد. عصب از پشت مغز میانی خارج می‌شود."
+        }
+      ]
+    },
+    {
+      "id": 121,
+      "code": null,
+      "name": "Ventricles",
+      "fa": "بطن‌ها",
+      "latin": "",
+      "kind": "category",
+      "model": false,
+      "surface": false,
+      "external": false,
+      "invisible": false,
+      "description": "",
+      "path": [],
+      "children": [
+        {
+          "id": 128,
+          "code": "5.3.0.0.0",
+          "name": "Ventricles: Third ventricle",
+          "fa": "بطن سوم",
+          "latin": "ventriculus tertius",
+          "kind": "3d structure ",
+          "model": true,
+          "surface": false,
+          "external": false,
+          "invisible": false,
+          "description": "بطن سوم فضایی باریک میان دو نیمهٔ دیانسفالون است.",
+          "path": [
+            "بطن‌ها"
+          ],
+          "children": [],
+          "detail": "از سوراخ‌های مونرو مایع می‌گیرد و از راه مجرای مغزی آن را به بطن چهارم می‌رساند."
+        },
+        {
+          "id": 129,
+          "code": "5.1.0.0.0",
+          "name": "Ventricles: Fourth ventricle",
+          "fa": "بطن چهارم",
+          "latin": "ventriculus quartus",
+          "kind": "3d structure ",
+          "model": true,
+          "surface": false,
+          "external": false,
+          "invisible": false,
+          "description": "بطن چهارم بین مخچه و ساقهٔ مغز قرار دارد.",
+          "path": [
+            "بطن‌ها"
+          ],
+          "children": [],
+          "detail": "مایع از یک منفذ میانی و دو منفذ جانبی به فضای پیرامون مغز و نخاع راه می‌یابد."
+        },
+        {
+          "id": 130,
+          "code": "5.4.0.0.0",
+          "name": "Ventricles: Cerebral aqueduct",
+          "fa": "مجرای مغزی (اکوداکت)",
+          "latin": "aqueductus mesencephali",
+          "kind": "3d structure ",
+          "model": true,
+          "surface": false,
+          "external": false,
+          "invisible": false,
+          "description": "مجرای مغزی بطن سوم را به بطن چهارم وصل می‌کند.",
+          "path": [
+            "بطن‌ها"
+          ],
+          "children": [],
+          "detail": "این گذرگاه باریک از مغز میانی می‌گذرد. در نمای سهمی مسیر آن را در جلوی کولیکولوس‌ها دنبال کنید."
+        },
+        {
+          "id": 131,
+          "code": "5.5.0.0.0",
+          "name": "Ventricles: Interventricular foramen",
+          "fa": "سوراخ بین‌بطنی (مونرو)",
+          "latin": "foramen interventriculare",
+          "kind": "3d structure ",
+          "model": true,
+          "surface": false,
+          "external": false,
+          "invisible": false,
+          "description": "سوراخ مونرو راه ارتباط هر بطن جانبی با بطن سوم است.",
+          "path": [
+            "بطن‌ها"
+          ],
+          "children": [],
+          "detail": "کنار ستون فورنیکس و بخش جلویی تالاموس قرار دارد. در هر طرف یک سوراخ وجود دارد."
+        },
+        {
+          "id": 122,
+          "code": "5.2.0.0.0",
+          "name": "Lateral ventricles",
+          "fa": "بطن‌های جانبی",
+          "latin": "ventriculus lateralis",
+          "kind": "3d structure ",
+          "model": true,
+          "surface": false,
+          "external": false,
+          "invisible": false,
+          "description": "بطن‌های جانبی دو فضای پر از مایع مغزی‌نخاعی در نیمکره‌ها هستند.",
+          "path": [
+            "بطن‌ها"
+          ],
+          "children": [
+            {
+              "id": 127,
+              "code": "5.5.6.0.0",
+              "name": "Lateral ventricles: Septum pellucidum",
+              "fa": "تیغه شفاف",
+              "latin": "septum pellucidum",
+              "kind": "3d structure ",
+              "model": true,
+              "surface": false,
+              "external": false,
+              "invisible": false,
+              "description": "تیغهٔ شفاف پرده‌ای نازک میان بخش‌های جلویی بطن‌های جانبی است.",
+              "path": [
+                "بطن‌ها",
+                "بطن‌های جانبی"
+              ],
+              "children": [],
+              "detail": "لبهٔ بالایی آن به جسم پینه‌ای و لبهٔ پایینی به فورنیکس متصل است."
+            },
+            {
+              "id": 123,
+              "code": "5.2.1.0.0",
+              "name": "Lateral ventricles: Anterior horn",
+              "fa": "شاخ قدامی",
+              "latin": "cornu frontale",
+              "kind": "3d structure ",
+              "model": true,
+              "surface": false,
+              "external": false,
+              "invisible": false,
+              "description": "شاخ قدامی بخش پیشانی بطن جانبی است.",
+              "path": [
+                "بطن‌ها",
+                "بطن‌های جانبی"
+              ],
+              "children": [],
+              "detail": "سر هستهٔ دمی کنار آن قرار دارد و تیغهٔ شفاف آن را از شاخ سمت مقابل جدا می‌کند."
+            },
+            {
+              "id": 124,
+              "code": "5.2.2.0.0",
+              "name": "Lateral ventricles: Body",
+              "fa": "تنه بطن جانبی",
+              "latin": "pars centralis",
+              "kind": "3d structure ",
+              "model": true,
+              "surface": false,
+              "external": false,
+              "invisible": false,
+              "description": "تنهٔ بطن جانبی بخش مرکزی این فضای پر از مایع است.",
+              "path": [
+                "بطن‌ها",
+                "بطن‌های جانبی"
+              ],
+              "children": [],
+              "detail": "جسم پینه‌ای بالای تنه قوس می‌زند و بخشی از تالاموس در کف آن قرار دارد."
+            },
+            {
+              "id": 125,
+              "code": "5.2.3.0.0",
+              "name": "Lateral ventricles: Posterior horn",
+              "fa": "شاخ خلفی",
+              "latin": "cornu occipitale",
+              "kind": "3d structure ",
+              "model": true,
+              "surface": false,
+              "external": false,
+              "invisible": false,
+              "description": "شاخ خلفی بطن جانبی به لوب پس‌سری امتداد می‌یابد.",
+              "path": [
+                "بطن‌ها",
+                "بطن‌های جانبی"
+              ],
+              "children": [],
+              "detail": "فرورفتگی شیار کلکارین روی دیوارهٔ داخلی این شاخ برجستگی ایجاد می‌کند."
+            },
+            {
+              "id": 126,
+              "code": "5.2.4.0.0",
+              "name": "Lateral ventricles: Inferior horn",
+              "fa": "شاخ تحتانی",
+              "latin": "cornu temporale",
+              "kind": "3d structure ",
+              "model": true,
+              "surface": false,
+              "external": false,
+              "invisible": false,
+              "description": "شاخ تحتانی بطن جانبی به لوب گیجگاهی می‌رسد.",
+              "path": [
+                "بطن‌ها",
+                "بطن‌های جانبی"
+              ],
+              "children": [],
+              "detail": "هیپوکامپ در کف این شاخ برجسته می‌شود و بادامه نزدیک انتهای جلویی آن قرار دارد."
+            }
+          ],
+          "detail": "در هر سمت، شاخ‌های بطن به لوب‌های پیشانی، پس‌سری و گیجگاهی می‌رسند. مایع از سوراخ مونرو به بطن سوم می‌رود."
+        }
+      ]
+    },
+    {
+      "id": 108,
+      "code": "2.0.0.0.0",
+      "name": "Cerebellum",
+      "fa": "مخچه",
+      "latin": "cerebellum",
+      "kind": "3d structure ",
+      "model": false,
+      "surface": true,
+      "external": false,
+      "invisible": true,
+      "description": "",
+      "path": [],
+      "children": [
+        {
+          "id": 112,
+          "code": "9.0.0.0.0",
+          "name": "Cerebellum: Cerebellar peduncles",
+          "fa": "پایک‌های مخچه",
+          "latin": "pendunculi cerebellares",
+          "kind": "3d structure ",
+          "model": false,
+          "surface": false,
+          "external": false,
+          "invisible": false,
+          "description": "",
+          "path": [
+            "مخچه"
+          ],
+          "children": [
+            {
+              "id": 113,
+              "code": "9.1.0.0.0",
+              "name": "Cerebellar peduncles: Superior cerebellar peduncles",
+              "fa": "پایک مخچه‌ای فوقانی",
+              "latin": "pedunculus cerebellaris superior",
+              "kind": "3d structure ",
+              "model": true,
+              "surface": false,
+              "external": false,
+              "invisible": false,
+              "description": "پایک فوقانی مسیر اصلی خروج پیام‌های مخچه است.",
+              "path": [
+                "مخچه",
+                "پایک‌های مخچه"
+              ],
+              "children": [],
+              "detail": "بسیاری از رشته‌های آن در مغز میانی تقاطع می‌کنند و از راه تالاموس به مدارهای حرکتی قشر می‌رسند."
+            },
+            {
+              "id": 114,
+              "code": "9.2.0.0.0",
+              "name": "Cerebellar peduncles: Middle cerebellar peduncles",
+              "fa": "پایک مخچه‌ای میانی",
+              "latin": "pedunculus cerebellaris medius",
+              "kind": "3d structure ",
+              "model": true,
+              "surface": true,
+              "external": false,
+              "invisible": false,
+              "description": "پایک میانی اطلاعات پل مغزی را به مخچه می‌آورد.",
+              "path": [
+                "مخچه",
+                "پایک‌های مخچه"
+              ],
+              "children": [],
+              "detail": "بزرگ‌ترین پایک مخچه است و از رشته‌هایی تشکیل شده که بیشتر از سمت مقابل پل می‌آیند."
+            },
+            {
+              "id": 115,
+              "code": "9.3.0.0.0",
+              "name": "Cerebellar peduncles: Inferior cerebellar peduncles",
+              "fa": "پایک مخچه‌ای تحتانی",
+              "latin": "pedunculus cerebellaris inferior",
+              "kind": "3d structure ",
+              "model": true,
+              "surface": true,
+              "external": false,
+              "invisible": false,
+              "description": "پایک تحتانی مخچه را به بصل‌النخاع و مسیرهای نخاعی پیوند می‌دهد.",
+              "path": [
+                "مخچه",
+                "پایک‌های مخچه"
+              ],
+              "children": [],
+              "detail": "از جمله ورودی‌های آن می‌توان به پیام وضعیت اندام‌ها و رشته‌های زیتون تحتانی اشاره کرد."
+            }
+          ]
+        },
+        {
+          "id": 116,
+          "code": "2.4.1.0.0",
+          "name": "Cerebellum: Deep cerebellar nuclei",
+          "fa": "هسته‌های عمقی مخچه",
+          "latin": "nuclei cerebelli",
+          "kind": "3d structure ",
+          "model": false,
+          "surface": false,
+          "external": false,
+          "invisible": false,
+          "description": "",
+          "path": [
+            "مخچه"
+          ],
+          "children": [
+            {
+              "id": 117,
+              "code": "2.4.1.4.0",
+              "name": "Deep cerebellar nuclei: Dentate nucleus",
+              "fa": "هسته دندانه‌دار",
+              "latin": "nucleus dentatus",
+              "kind": "nucleus",
+              "model": true,
+              "surface": false,
+              "external": false,
+              "invisible": false,
+              "description": "هستهٔ دندانه‌دار بزرگ‌ترین هستهٔ عمقی مخچه است.",
+              "path": [
+                "مخچه",
+                "هسته‌های عمقی مخچه"
+              ],
+              "children": [],
+              "detail": "خروجی آن از پایک فوقانی به تالاموس می‌رسد و با شبکه‌های برنامه‌ریزی حرکت ارتباط دارد."
+            },
+            {
+              "id": 118,
+              "code": "2.4.1.3.0",
+              "name": "Deep cerebellar nuclei: Emboliform nucleus",
+              "fa": "هسته آمبولیفرم",
+              "latin": "nucleus emboliformis",
+              "kind": "nucleus",
+              "model": true,
+              "surface": false,
+              "external": false,
+              "invisible": false,
+              "description": "هستهٔ آمبولیفرم به اصلاح حرکت اندام‌ها کمک می‌کند.",
+              "path": [
+                "مخچه",
+                "هسته‌های عمقی مخچه"
+              ],
+              "children": [],
+              "detail": "در سمت داخلی هستهٔ دندانه‌دار قرار دارد و همراه هستهٔ گلوبوز گروه هسته‌های میانی مخچه را می‌سازد."
+            },
+            {
+              "id": 119,
+              "code": "2.4.1.2.0",
+              "name": "Deep cerebellar nuclei: Globose nucleus",
+              "fa": "هسته گلوبوز",
+              "latin": "nucleus globosus",
+              "kind": "nucleus",
+              "model": true,
+              "surface": false,
+              "external": false,
+              "invisible": false,
+              "description": "هستهٔ گلوبوز از هسته‌های عمقی مرتبط با هماهنگی حرکت اندام‌هاست.",
+              "path": [
+                "مخچه",
+                "هسته‌های عمقی مخچه"
+              ],
+              "children": [],
+              "detail": "از بخش میانی هر نیمکرهٔ مخچه ورودی می‌گیرد و همراه آمبولیفرم با هستهٔ قرمز ارتباط دارد."
+            },
+            {
+              "id": 120,
+              "code": "2.4.1.1.0",
+              "name": "Deep cerebellar nuclei: Fastigial nucleus",
+              "fa": "هسته فستیجیال",
+              "latin": "nucleus fastigii",
+              "kind": "nucleus",
+              "model": true,
+              "surface": false,
+              "external": false,
+              "invisible": false,
+              "description": "هستهٔ فستیجیال به کنترل وضعیت بدن و تعادل کمک می‌کند.",
+              "path": [
+                "مخچه",
+                "هسته‌های عمقی مخچه"
+              ],
+              "children": [],
+              "detail": "نزدیک خط میانی قرار دارد و پیام‌های کرمینه را به هسته‌های دهلیزی و تشکیلات مشبک می‌رساند."
+            }
+          ]
+        },
+        {
+          "id": 109,
+          "code": "2.3.0.0.0",
+          "name": "Cerebellum: Vermis",
+          "fa": "کرمینه (ورمیس)",
+          "latin": "vermis cerebelli",
+          "kind": "3d structure ",
+          "model": true,
+          "surface": true,
+          "external": false,
+          "invisible": false,
+          "description": "کرمینه بخش میانی مخچه است و در تعادل، راه رفتن و هماهنگی حرکت‌های دو طرف بدن نقش دارد.",
+          "path": [
+            "مخچه"
+          ],
+          "children": [],
+          "detail": "این نوار میانی از طریق هستهٔ فستیجیال با مسیرهای تنظیم وضعیت تنه در ساقهٔ مغز ارتباط دارد."
+        },
+        {
+          "id": 110,
+          "code": "2.1.0.0.0",
+          "name": "Cerebellum: Cerebellar hemisphere",
+          "fa": "نیمکره مخچه",
+          "latin": "hemisphaerium cerebelli",
+          "kind": "3d structure ",
+          "model": true,
+          "surface": true,
+          "external": false,
+          "invisible": false,
+          "description": "نیمکره مخچه در هماهنگی حرکت، تعادل و همچنین در زمان‌بندی و برخی کارکردهای شناختی نقش دارد.",
+          "path": [
+            "مخچه"
+          ],
+          "children": [],
+          "detail": "برای گرفتن یک توپ، پیش‌بینی محل رسیدن دست و اصلاح خطا باید سریع انجام شود. مدارهای مخچه به تنظیم این زمان‌بندی کمک می‌کنند."
+        },
+        {
+          "id": 111,
+          "code": "2.1.1.0.0",
+          "name": "Cerebellum: Flocculonodular lobe",
+          "fa": "لوب فلاکولونودولار",
+          "latin": "lobus flocculonodularis",
+          "kind": "3d structure ",
+          "model": true,
+          "surface": false,
+          "external": false,
+          "invisible": true,
+          "description": "لوب فلاکولونودولار مخچه در تعادل و تثبیت نگاه نقش دارد.",
+          "path": [
+            "مخچه"
+          ],
+          "children": [],
+          "detail": "در ارتباط با هسته‌های دهلیزی، به تنظیم حرکت جبرانی چشم هنگام چرخاندن سر کمک می‌کند."
+        }
+      ]
+    },
+    {
+      "id": 85,
+      "code": "4.0.0.0.0",
+      "name": "Brain stem",
+      "fa": "ساقه مغز",
+      "latin": "truncus encephali",
+      "kind": "3d structure ",
+      "model": true,
+      "surface": true,
+      "external": false,
+      "invisible": false,
+      "description": "ساقهٔ مغز میان مغز و نخاع قرار دارد و در تنفس و بیداری نقش دارد.",
+      "path": [],
+      "children": [
+        {
+          "id": 104,
+          "code": "4.8.0.0.0",
+          "name": "Brain stem: Cranial nerve nuclei",
+          "fa": "هسته‌های اعصاب مغزی",
+          "latin": "nuclei nervi craniales",
+          "kind": "3d structure ",
+          "model": false,
+          "surface": false,
+          "external": false,
+          "invisible": true,
+          "description": "",
+          "path": [
+            "ساقه مغز"
+          ],
+          "children": [
+            {
+              "id": 107,
+              "code": "4.8.3.0.0",
+              "name": "Cranial nerve nuclei: Autonomic cranial nerve nuclei",
+              "fa": "هسته‌های خودکار اعصاب مغزی",
+              "latin": "",
+              "kind": "3d structure ",
+              "model": true,
+              "surface": false,
+              "external": false,
+              "invisible": true,
+              "description": "این هسته‌ها به تنظیم غیرارادی اندام‌ها و غدد کمک می‌کنند.",
+              "path": [
+                "ساقه مغز",
+                "هسته‌های اعصاب مغزی"
+              ],
+              "children": [],
+              "detail": "رشته‌های پاراسمپاتیک از این نواحی همراه اعصاب مغزی حرکت می‌کنند و در تنظیم مردمک، بزاق و ضربان قلب نقش دارند."
+            },
+            {
+              "id": 105,
+              "code": "4.8.2.0.0",
+              "name": "Cranial nerve nuclei:Motor cranial nerve nuclei",
+              "fa": "هسته‌های حرکتی اعصاب مغزی",
+              "latin": "",
+              "kind": "3d structure ",
+              "model": true,
+              "surface": false,
+              "external": false,
+              "invisible": true,
+              "description": "این هسته‌ها به عضلات چشم، صورت، زبان و حلق فرمان می‌دهند.",
+              "path": [
+                "ساقه مغز",
+                "هسته‌های اعصاب مغزی"
+              ],
+              "children": [],
+              "detail": "برای نمونه هستهٔ عصب صورت پیام‌هایی برای بستن پلک و تغییر حالت چهره می‌فرستد."
+            },
+            {
+              "id": 106,
+              "code": "4.8.1.0.0",
+              "name": "Cranial nerve nuclei: Sensory cranial nerve nuclei",
+              "fa": "هسته‌های حسی اعصاب مغزی",
+              "latin": "",
+              "kind": "3d structure ",
+              "model": true,
+              "surface": false,
+              "external": false,
+              "invisible": true,
+              "description": "هسته‌های حسی اعصاب مغزی پیام‌های سر و اندام‌های داخلی را دریافت می‌کنند.",
+              "path": [
+                "ساقه مغز",
+                "هسته‌های اعصاب مغزی"
+              ],
+              "children": [],
+              "detail": "پیام‌ها بر اساس نوع حس توزیع می‌شوند. لمس صورت و چشایی از ایستگاه‌های متفاوتی عبور می‌کنند."
+            }
+          ]
+        },
+        {
+          "id": 99,
+          "code": "4.1.0.0.0",
+          "name": "Brain stem: Medulla oblongata",
+          "fa": "بصل‌النخاع",
+          "latin": "medulla oblongata",
+          "kind": "3d structure ",
+          "model": true,
+          "surface": true,
+          "external": false,
+          "invisible": false,
+          "description": "بصل‌النخاع مرکز رفلکس‌های حیاتی مانند تنفس، ضربان قلب و فشار خون است.",
+          "path": [
+            "ساقه مغز"
+          ],
+          "children": [
+            {
+              "id": 101,
+              "code": "4.1.2.0.0",
+              "name": "Medulla oblongata: Olive with inferior olivary nucleus",
+              "fa": "زیتون و هسته زیتونی تحتانی",
+              "latin": "oliva, nucleus olivaris inferior",
+              "kind": "3d structure ",
+              "model": true,
+              "surface": true,
+              "external": false,
+              "invisible": false,
+              "description": "زیتون تحتانی در یادگیری حرکتی با مخچه همکاری دارد.",
+              "path": [
+                "ساقه مغز",
+                "بصل‌النخاع"
+              ],
+              "children": [],
+              "detail": "رشته‌های بالاروندهٔ آن به سلول‌های پورکینژ می‌رسند و در اصلاح حرکت بر پایهٔ خطا نقش دارند."
+            },
+            {
+              "id": 102,
+              "code": "4.6.0.0.0",
+              "name": "Medulla oblongata: Gracile nucleus",
+              "fa": "هسته گراسیلیس",
+              "latin": "nuclei gracilis",
+              "kind": "3d structure ",
+              "model": true,
+              "surface": false,
+              "external": false,
+              "invisible": false,
+              "description": "هستهٔ گراسیلیس لمس دقیق و حس وضعیت پایین بدن را دریافت می‌کند.",
+              "path": [
+                "ساقه مغز",
+                "بصل‌النخاع"
+              ],
+              "children": [],
+              "detail": "پس از این ایستگاه، رشته‌ها از خط میانی می‌گذرند و در مسیر نوار داخلی به تالاموس می‌روند."
+            },
+            {
+              "id": 103,
+              "code": "4.7.0.0.0",
+              "name": "Medulla oblongata: Cuneate nucleus",
+              "fa": "هسته کونئاتوس",
+              "latin": "nuclei cuneatus",
+              "kind": "3d structure ",
+              "model": true,
+              "surface": false,
+              "external": false,
+              "invisible": false,
+              "description": "هستهٔ کونئاتوس حس وضعیت و لمس دقیق بالاتنه و دست را دریافت می‌کند.",
+              "path": [
+                "ساقه مغز",
+                "بصل‌النخاع"
+              ],
+              "children": [],
+              "detail": "در کنار هستهٔ گراسیلیس قرار دارد. این دو هسته اطلاعات بخش‌های متفاوت بدن را به مسیر مشترک تالاموسی می‌فرستند."
+            },
+            {
+              "id": 100,
+              "code": "4.1.1.0.0",
+              "name": "Medulla oblongata: Pyramid",
+              "fa": "هرم بصل‌النخاع",
+              "latin": "pyramis",
+              "kind": "3d structure ",
+              "model": true,
+              "surface": true,
+              "external": false,
+              "invisible": false,
+              "description": "هرم‌های بصل‌النخاع حامل رشته‌های حرکتی قشر به نخاع هستند.",
+              "path": [
+                "ساقه مغز",
+                "بصل‌النخاع"
+              ],
+              "children": [],
+              "detail": "به صورت دو برجستگی در جلوی بصل‌النخاع دیده می‌شوند. بیشتر رشته‌ها در انتهای پایینی آن‌ها تقاطع می‌کنند."
+            }
+          ],
+          "detail": "نزدیک اتصال به نخاع، بیشتر رشته‌های حرکتی هرم‌ها به سوی مقابل می‌روند. این تقاطع یکی از دلایل کنترل متقاطع اندام‌هاست."
+        },
+        {
+          "id": 94,
+          "code": "4.3.0.0.0",
+          "name": "Brain stem: Pons",
+          "fa": "پل مغزی (پونز)",
+          "latin": "pons",
+          "kind": "3d structure ",
+          "model": true,
+          "surface": true,
+          "external": false,
+          "invisible": false,
+          "description": "پل مغزی مسیرهای میان قشر و مخچه و بصل‌النخاع را حمل می‌کند و در تنظیم خواب و تنفس نقش دارد.",
+          "path": [
+            "ساقه مغز"
+          ],
+          "children": [
+            {
+              "id": 95,
+              "code": "4.3.1.0.0",
+              "name": "Pons: Locus coeruleus",
+              "fa": "لوکوس سرولئوس",
+              "latin": "locus coeruleus",
+              "kind": "3d structure ",
+              "model": true,
+              "surface": false,
+              "external": false,
+              "invisible": false,
+              "description": "لوکوس سرولئوس نوراپی‌نفرین را در سراسر مغز پخش می‌کند و در بیداری، توجه و پاسخ به استرس نقش دارد.",
+              "path": [
+                "ساقه مغز",
+                "پل مغزی (پونز)"
+              ],
+              "children": [],
+              "detail": "در مواجهه با نشانه‌ای غیرمنتظره، تغییر فعالیت این هسته می‌تواند به جابه‌جایی توجه و آمادگی برای پاسخ کمک کند."
+            },
+            {
+              "id": 96,
+              "code": "4.3.2.0.0",
+              "name": "Pons: Transverse pontine fibres",
+              "fa": "رشته‌های عرضی پل",
+              "latin": "fibrae transversae pontis",
+              "kind": "3d structure ",
+              "model": true,
+              "surface": false,
+              "external": false,
+              "invisible": true,
+              "description": "رشته‌های عرضی پل اطلاعات را به مخچه می‌رسانند.",
+              "path": [
+                "ساقه مغز",
+                "پل مغزی (پونز)"
+              ],
+              "children": [],
+              "detail": "از هسته‌های پل آغاز می‌شوند، از خط میانی عبور می‌کنند و پایک مخچه‌ای میانی را می‌سازند."
+            },
+            {
+              "id": 97,
+              "code": "5.1.1.0.0",
+              "name": "Pons: Rhomboid fossa",
+              "fa": "حفره لوزی",
+              "latin": "fossa rhomboidea",
+              "kind": "3d structure ",
+              "model": true,
+              "surface": false,
+              "external": false,
+              "invisible": false,
+              "description": "حفرهٔ لوزی کف بطن چهارم را تشکیل می‌دهد.",
+              "path": [
+                "ساقه مغز",
+                "پل مغزی (پونز)"
+              ],
+              "children": [],
+              "detail": "این سطح روی پشت پل و بصل‌النخاع گسترده است و برجستگی‌های آن با ساختارهای زیرین ارتباط دارند."
+            },
+            {
+              "id": 98,
+              "code": "4.5.0.0.0",
+              "name": "Pons: Raphe nuclei",
+              "fa": "هسته‌های رافه",
+              "latin": "nuclei raphe",
+              "kind": "3d structure ",
+              "model": true,
+              "surface": false,
+              "external": false,
+              "invisible": false,
+              "description": "هسته‌های رافه سروتونین را فراهم می‌کنند و در خلق، خواب و تنظیم درد دخیل‌اند.",
+              "path": [
+                "ساقه مغز",
+                "پل مغزی (پونز)"
+              ],
+              "children": [],
+              "detail": "هسته‌های بالاتر به بخش‌های گسترده‌ای از مغز پیام می‌فرستند. برخی گروه‌های پایین‌تر در تعدیل پیام درد در نخاع نقش دارند."
+            }
+          ],
+          "detail": "رشته‌هایی از هسته‌های پل از خط میانی می‌گذرند و از راه پایک میانی وارد نیمکرهٔ مقابل مخچه می‌شوند."
+        },
+        {
+          "id": 86,
+          "code": "4.2.0.0.0",
+          "name": "Brain stem: Mesencephalon",
+          "fa": "مغز میانی",
+          "latin": "mesencephalon",
+          "kind": "3d structure ",
+          "model": true,
+          "surface": false,
+          "external": false,
+          "invisible": false,
+          "description": "مغز میانی مسیرهای بین مغز پیشین و نخاع را حمل می‌کند و در بینایی، شنوایی و حرکت چشم نقش دارد.",
+          "path": [
+            "ساقه مغز"
+          ],
+          "children": [
+            {
+              "id": 89,
+              "code": "4.2.1.0.0",
+              "name": "Mesencephalon: Cerebral peduncles",
+              "fa": "پایک‌های مغزی",
+              "latin": "pedunculus cerebri",
+              "kind": "3d structure ",
+              "model": true,
+              "surface": false,
+              "external": false,
+              "invisible": false,
+              "description": "پایک‌های مغزی مسیر گذر پیام‌های نزولی قشر هستند.",
+              "path": [
+                "ساقه مغز",
+                "مغز میانی"
+              ],
+              "children": [],
+              "detail": "در بخش جلویی آن‌ها رشته‌هایی به سوی پل، هسته‌های حرکتی اعصاب مغزی و نخاع عبور می‌کنند."
+            },
+            {
+              "id": 90,
+              "code": "4.2.6.0.0",
+              "name": "Mesencephalon: Superior colliculus",
+              "fa": "کولیکولوس فوقانی",
+              "latin": "colliculus superior",
+              "kind": "3d structure ",
+              "model": true,
+              "surface": false,
+              "external": false,
+              "invisible": false,
+              "description": "کولیکولوس فوقانی به جهت‌گیری سریع چشم و سر کمک می‌کند.",
+              "path": [
+                "ساقه مغز",
+                "مغز میانی"
+              ],
+              "children": [],
+              "detail": "وقتی در گوشهٔ میدان دید حرکتی می‌بینید، نقشه‌های حسی و حرکتی این بخش به هدایت نگاه به سوی آن کمک می‌کنند."
+            },
+            {
+              "id": 91,
+              "code": "4.2.7.0.0",
+              "name": "Mesencephalon: Inferior colliculus",
+              "fa": "کولیکولوس تحتانی",
+              "latin": "colliculus inferior",
+              "kind": "3d structure ",
+              "model": true,
+              "surface": false,
+              "external": false,
+              "invisible": false,
+              "description": "کولیکولوس تحتانی از ایستگاه‌های اصلی شنوایی در مغز میانی است.",
+              "path": [
+                "ساقه مغز",
+                "مغز میانی"
+              ],
+              "children": [],
+              "detail": "اطلاعات چند مسیر ساقهٔ مغز را ترکیب می‌کند و به هستهٔ ژنیکولات میانی می‌فرستد."
+            },
+            {
+              "id": 92,
+              "code": "4.2.3.0.0",
+              "name": "Mesencephalon: Ventral tegmental area",
+              "fa": "ناحیه تگمنتوم شکمی (VTA)",
+              "latin": "area tegmentalis ventralis",
+              "kind": "3d structure ",
+              "model": true,
+              "surface": false,
+              "external": false,
+              "invisible": false,
+              "description": "ناحیه تگمنتوم شکمی منبع اصلی دوپامین برای مسیر پاداش و انگیزه است.",
+              "path": [
+                "ساقه مغز",
+                "مغز میانی"
+              ],
+              "children": [],
+              "detail": "بعضی نورون‌های این ناحیه به تفاوت میان پاداش پیش‌بینی‌شده و پاداش واقعی پاسخ می‌دهند. این اختلاف به اصلاح انتظار بعدی کمک می‌کند."
+            },
+            {
+              "id": 93,
+              "code": "4.2.2.0.0",
+              "name": "Mesencephalon: Pretectal area",
+              "fa": "ناحیه پره‌تکتال",
+              "latin": "area praetectalis",
+              "kind": "3d structure ",
+              "model": true,
+              "surface": false,
+              "external": false,
+              "invisible": false,
+              "description": "ناحیهٔ پره‌تکتال در واکنش مردمک به نور نقش دارد.",
+              "path": [
+                "ساقه مغز",
+                "مغز میانی"
+              ],
+              "children": [],
+              "detail": "پیام نور یک چشم به هسته‌های کنترل مردمک در هر دو سمت می‌رسد. برای همین هر دو مردمک می‌توانند هم‌زمان تنگ شوند."
+            },
+            {
+              "id": 87,
+              "code": "4.2.4.0.0",
+              "name": "Mesencephalon: Substantia nigra",
+              "fa": "جسم سیاه",
+              "latin": "substantia nigra",
+              "kind": "3d structure ",
+              "model": true,
+              "surface": false,
+              "external": false,
+              "invisible": false,
+              "description": "جسم سیاه با دوپامین خود در کنترل حرکت و یادگیری مبتنی بر پاداش نقش دارد.",
+              "path": [
+                "ساقه مغز",
+                "مغز میانی"
+              ],
+              "children": [],
+              "detail": "بخش متراکم آن به جسم مخطط دوپامین می‌فرستد. بخش مشبک بیشتر نقش خروجی مهاری را دارد."
+            },
+            {
+              "id": 88,
+              "code": "4.2.5.0.0",
+              "name": "Mesencephalon: Red nucleus",
+              "fa": "هسته قرمز",
+              "latin": "nucleus ruber",
+              "kind": "3d structure ",
+              "model": true,
+              "surface": false,
+              "external": false,
+              "invisible": false,
+              "description": "هستهٔ قرمز در هماهنگی حرکت با مخچه همکاری می‌کند.",
+              "path": [
+                "ساقه مغز",
+                "مغز میانی"
+              ],
+              "children": [],
+              "detail": "در مغز میانی قرار دارد و از طریق ارتباط با زیتون تحتانی در یکی از حلقه‌های بازخورد مخچه شرکت می‌کند."
+            }
+          ],
+          "detail": "در پشت مغز میانی دو جفت برجستگی قرار دارد. جفت بالایی به جهت‌گیری نگاه و جفت پایینی به پردازش صدا کمک می‌کند."
+        }
+      ],
+      "detail": "از بالا به پایین مغز میانی، پل و بصل‌النخاع را دنبال کنید. بیشتر اعصاب مغزی با هسته‌های یکی از این سه بخش ارتباط دارند."
+    },
+    {
+      "id": 50,
+      "code": "1.1.5.0.0",
+      "name": "ماده سفید زیرقشری",
+      "fa": "ماده سفید زیرقشری",
+      "latin": "",
+      "kind": "matter",
+      "model": true,
+      "surface": true,
+      "external": false,
+      "invisible": false,
+      "description": "رشته‌های زیر قشر، نواحی مغز را به یکدیگر و به ساقهٔ مغز وصل می‌کنند.",
+      "path": [],
+      "children": [],
+      "detail": "میلینِ دور بسیاری از آکسون‌ها به این بافت رنگ روشن می‌دهد و انتقال پیام را سریع‌تر می‌کند. جسم پینه‌ای نمونه‌ای از این دسته‌رشته‌هاست."
+    },
+    {
+      "id": 61,
+      "code": "3.0.0.0.0",
+      "name": "Diencephalon",
+      "fa": "دی‌انسفالون",
+      "latin": "diencephalon",
+      "kind": "surface",
+      "model": false,
+      "surface": false,
+      "external": false,
+      "invisible": false,
+      "description": "",
+      "path": [],
+      "children": [
+        {
+          "id": 82,
+          "code": "3.1.0.0.0",
+          "name": "Diencephalon: Epithalamus",
+          "fa": "اپی‌تالاموس",
+          "latin": "epithalamus",
+          "kind": "3d structure ",
+          "model": false,
+          "surface": false,
+          "external": false,
+          "invisible": false,
+          "description": "",
+          "path": [
+            "دی‌انسفالون"
+          ],
+          "children": [
+            {
+              "id": 83,
+              "code": "3.1.1.0.0",
+              "name": "Epithalamus: Pineal gland",
+              "fa": "غده صنوبری (اپی‌فیز)",
+              "latin": "corpus pineale, glandula pinealis",
+              "kind": "3d structure ",
+              "model": true,
+              "surface": false,
+              "external": false,
+              "invisible": false,
+              "description": "غده صنوبری ملاتونین ترشح می‌کند و در تنظیم چرخه خواب و بیداری نقش دارد.",
+              "path": [
+                "دی‌انسفالون",
+                "اپی‌تالاموس"
+              ],
+              "children": [],
+              "detail": "در تاریکی ترشح ملاتونین معمولاً افزایش می‌یابد. زمان این تغییر از طریق مسیری چندمرحله‌ای با ساعت هیپوتالاموس هماهنگ می‌شود."
+            },
+            {
+              "id": 84,
+              "code": "3.1.2.0.0",
+              "name": "Epithalamus: Habenula",
+              "fa": "هابنولا",
+              "latin": "habenula",
+              "kind": "3d structure ",
+              "model": true,
+              "surface": false,
+              "external": false,
+              "invisible": false,
+              "description": "هابنولا در یادگیری از پیامدهای ناخوشایند نقش دارد.",
+              "path": [
+                "دی‌انسفالون",
+                "اپی‌تالاموس"
+              ],
+              "children": [],
+              "detail": "بخش جانبی آن به رخ ندادن پاداش مورد انتظار حساس است و می‌تواند به‌طور غیرمستقیم فعالیت نورون‌های دوپامینی را تغییر دهد."
+            }
+          ]
+        },
+        {
+          "id": 71,
+          "code": "3.3.0.0.0",
+          "name": "Diencephalon: Subthalamic nucleus",
+          "fa": "هسته زیرتالاموسی",
+          "latin": "nucleus subthalamicus",
+          "kind": "3d structure ",
+          "model": true,
+          "surface": false,
+          "external": false,
+          "invisible": false,
+          "description": "هسته زیرتالاموسی بخشی از مدارهای حرکتی است و در توقف و تنظیم حرکت نقش دارد.",
+          "path": [
+            "دی‌انسفالون"
+          ],
+          "children": [],
+          "detail": "در مسیر فوق‌مستقیم، قشر به این هسته پیام می‌دهد و هسته فعالیت خروجی مهاری عقده‌های قاعده‌ای را افزایش می‌دهد."
+        },
+        {
+          "id": 72,
+          "code": "6.8.2.0.0",
+          "name": "Diencephalon: Optic chiasm",
+          "fa": "کیاسمای بینایی",
+          "latin": "chiasma opticum",
+          "kind": "3d structure ",
+          "model": true,
+          "surface": false,
+          "external": false,
+          "invisible": false,
+          "description": "کیاسمای بینایی محل تلاقی و تقسیم رشته‌های بینایی از دو چشم است.",
+          "path": [
+            "دی‌انسفالون"
+          ],
+          "children": [],
+          "detail": "رشته‌های نیمهٔ بینی هر شبکیه به سمت مقابل می‌روند. به این ترتیب هر راه بینایی اطلاعات یک نیمهٔ میدان دید را از هر دو چشم حمل می‌کند."
+        },
+        {
+          "id": 73,
+          "code": "6.8.1.0.0",
+          "name": "Diencephalon: Optic tract",
+          "fa": "راه بینایی",
+          "latin": "tractus opticus",
+          "kind": "3d structure ",
+          "model": true,
+          "surface": false,
+          "external": false,
+          "invisible": false,
+          "description": "راه بینایی پیام‌های شبکیه را از کیاسما به عمق مغز می‌رساند.",
+          "path": [
+            "دی‌انسفالون"
+          ],
+          "children": [],
+          "detail": "بیشتر رشته‌ها به هستهٔ ژنیکولات جانبی می‌روند و شاخه‌هایی به تنظیم مردمک و جهت‌گیری نگاه کمک می‌کنند."
+        },
+        {
+          "id": 74,
+          "code": "3.2.0.0.0",
+          "name": "Diencephalon: Hypothalamus",
+          "fa": "هیپوتالاموس",
+          "latin": "hypothalamus",
+          "kind": "3d structure ",
+          "model": true,
+          "surface": false,
+          "external": false,
+          "invisible": false,
+          "description": "هیپوتالاموس تنظیم دما، گرسنگی، خواب، پاسخ به استرس و ترشح هورمونی را هماهنگ می‌کند.",
+          "path": [
+            "دی‌انسفالون"
+          ],
+          "children": [
+            {
+              "id": 77,
+              "code": "3.2.5.0.0",
+              "name": "Hypothalamus: Arcuate nucleus",
+              "fa": "هسته کمانی",
+              "latin": "nucleus arcuatus",
+              "kind": "3d structure ",
+              "model": true,
+              "surface": false,
+              "external": false,
+              "invisible": false,
+              "description": "هستهٔ کمانی هیپوتالاموس در تنظیم اشتها و تعادل انرژی نقش دارد.",
+              "path": [
+                "دی‌انسفالون",
+                "هیپوتالاموس"
+              ],
+              "children": [],
+              "detail": "گروه‌های مختلف نورون‌های آن به پیام‌هایی مانند لپتین و گرلین پاسخ می‌دهند و اثرهای متفاوتی بر خوردن دارند."
+            },
+            {
+              "id": 78,
+              "code": "3.2.6.0.0",
+              "name": "Hypothalamus: Paraventricular nucleus",
+              "fa": "هسته مجاور بطنی",
+              "latin": "nucleus paraventricularis",
+              "kind": "3d structure ",
+              "model": true,
+              "surface": false,
+              "external": false,
+              "invisible": false,
+              "description": "هستهٔ مجاور بطنی پاسخ هورمونی بدن به فشار روانی را تنظیم می‌کند.",
+              "path": [
+                "دی‌انسفالون",
+                "هیپوتالاموس"
+              ],
+              "children": [],
+              "detail": "برخی نورون‌های آن هورمون آزادکنندهٔ کورتیکوتروپین می‌سازند که بر بخش قدامی هیپوفیز اثر می‌گذارد."
+            },
+            {
+              "id": 79,
+              "code": "3.2.7.0.0",
+              "name": "Hypothalamus: Supraoptic nucleus",
+              "fa": "هسته فوق بصری",
+              "latin": "nucleus supraopticus",
+              "kind": "3d structure ",
+              "model": true,
+              "surface": false,
+              "external": false,
+              "invisible": false,
+              "description": "هستهٔ فوق بصری در کنترل آب بدن نقش دارد.",
+              "path": [
+                "دی‌انسفالون",
+                "هیپوتالاموس"
+              ],
+              "children": [],
+              "detail": "وازوپرسین ساخته‌شده در این هسته در امتداد آکسون‌ها به بخش پسین هیپوفیز منتقل و از آنجا وارد خون می‌شود."
+            },
+            {
+              "id": 80,
+              "code": "3.2.3.0.0",
+              "name": "Hypothalamus: Pituitary stalk",
+              "fa": "ساقه هیپوفیز",
+              "latin": "infundibulum",
+              "kind": "3d structure ",
+              "model": true,
+              "surface": false,
+              "external": false,
+              "invisible": false,
+              "description": "ساقهٔ هیپوفیز غده را به هیپوتالاموس متصل می‌کند.",
+              "path": [
+                "دی‌انسفالون",
+                "هیپوتالاموس"
+              ],
+              "children": [],
+              "detail": "هم رشته‌های عصبی بخش پسین و هم رگ‌های حامل پیام‌های تنظیمی بخش پیشین از این اتصال عبور می‌کنند."
+            },
+            {
+              "id": 81,
+              "code": "3.2.2.0.0",
+              "name": "Hypothalamus: Pituitary gland",
+              "fa": "غده هیپوفیز",
+              "latin": "hypophysis, glandula pituitaria",
+              "kind": "3d structure ",
+              "model": true,
+              "surface": false,
+              "external": false,
+              "invisible": false,
+              "description": "غده هیپوفیز زیر کنترل هیپوتالاموس، هورمون‌های رشد، استرس، تولیدمثل و تیروئید را ترشح می‌کند.",
+              "path": [
+                "دی‌انسفالون",
+                "هیپوتالاموس"
+              ],
+              "children": [],
+              "detail": "بخش پیشین هورمون‌هایی مانند هورمون رشد می‌سازد. بخش پسین موادی مانند اکسی‌توسین را که در هیپوتالاموس ساخته شده‌اند آزاد می‌کند."
+            },
+            {
+              "id": 75,
+              "code": "3.2.1.0.0",
+              "name": "Hypothalamus: Mammilary body",
+              "fa": "جسم پستانی (مامیلاری)",
+              "latin": "corpus mammillare",
+              "kind": "3d structure ",
+              "model": true,
+              "surface": false,
+              "external": false,
+              "invisible": false,
+              "description": "اجسام پستانی بخشی از مدار پاپز برای حافظه‌اند و اطلاعات هیپوکامپ را به تالاموس می‌رسانند.",
+              "path": [
+                "دی‌انسفالون",
+                "هیپوتالاموس"
+              ],
+              "children": [],
+              "detail": "رشته‌هایی از هیپوکامپ از طریق فورنیکس به این ناحیه می‌رسند. پیام از اینجا به هستهٔ قدامی تالاموس ادامه می‌یابد."
+            },
+            {
+              "id": 76,
+              "code": "3.2.4.0.0",
+              "name": "Diencephalon: Suprachiasmatic nucleus",
+              "fa": "هسته فوق کیاسمایی",
+              "latin": "nucleus suprachiasmaticus",
+              "kind": "3d structure ",
+              "model": true,
+              "surface": false,
+              "external": false,
+              "invisible": true,
+              "description": "هسته فوق کیاسمایی ساعت اصلی بدن است و ریتم شبانه‌روزی را با نور و هورمون‌ها هماهنگ می‌کند.",
+              "path": [
+                "دی‌انسفالون",
+                "هیپوتالاموس"
+              ],
+              "children": [],
+              "detail": "ورودی مستقیم از شبکیه، ساعت درونی را با چرخهٔ روشنایی و تاریکی هماهنگ می‌کند."
+            }
+          ],
+          "detail": "هنگام کم‌آبی، شبکه‌های حساس به غلظت خون در هیپوتالاموس به ایجاد تشنگی و آزاد شدن وازوپرسین کمک می‌کنند."
+        },
+        {
+          "id": 62,
+          "code": "3.4.0.0.0",
+          "name": "Diencephalon: Thalamus",
+          "fa": "تالاموس",
+          "latin": "thalamus",
+          "kind": "3d structure ",
+          "model": true,
+          "surface": false,
+          "external": false,
+          "invisible": false,
+          "description": "تالاموس ایستگاه تقویت و توزیع بیشتر ورودی‌های حسی به قشر است و در توجه، بیداری و هماهنگی حرکتی نقش دارد.",
+          "path": [
+            "دی‌انسفالون"
+          ],
+          "children": [
+            {
+              "id": 70,
+              "code": "3.4.8.0.0",
+              "name": "Thalamus: Medial geniculate nucleus",
+              "fa": "هسته ژنیکولات میانی",
+              "latin": "corpus geniculatum mediale",
+              "kind": "3d structure ",
+              "model": true,
+              "surface": false,
+              "external": false,
+              "invisible": false,
+              "description": "هستهٔ ژنیکولات میانی ایستگاه تالاموسی شنوایی است.",
+              "path": [
+                "دی‌انسفالون",
+                "تالاموس"
+              ],
+              "children": [],
+              "detail": "پیام‌ها از کولیکولوس تحتانی به این هسته و سپس از راه تشعشع شنوایی به قشر گیجگاهی می‌روند."
+            },
+            {
+              "id": 63,
+              "code": "3.4.1.0.0",
+              "name": "Thalamus: Anterior nucleus",
+              "fa": "هسته قدامی تالاموس",
+              "latin": "nucleus anterior",
+              "kind": "3d structure ",
+              "model": true,
+              "surface": false,
+              "external": false,
+              "invisible": false,
+              "description": "هستهٔ قدامی تالاموس از اجزای مدار حافظه است.",
+              "path": [
+                "دی‌انسفالون",
+                "تالاموس"
+              ],
+              "children": [],
+              "detail": "پیام‌هایی از اجسام پستانی دریافت می‌کند و با قشر کمربندی ارتباط دارد. این پیوند بخشی از مدار پاپز است."
+            },
+            {
+              "id": 64,
+              "code": "3.4.2.0.0",
+              "name": "Thalamus: Dorsomedial nucleus",
+              "fa": "هسته پشتی-میانی",
+              "latin": "nucleus mediodorsalis",
+              "kind": "3d structure ",
+              "model": true,
+              "surface": false,
+              "external": false,
+              "invisible": false,
+              "description": "هسته پشتی-میانی تالاموس با قشر پیش‌پیشانی ارتباط نزدیک دارد و در حافظه کاری و برنامه‌ریزی دخیل است.",
+              "path": [
+                "دی‌انسفالون",
+                "تالاموس"
+              ],
+              "children": [],
+              "detail": "ارتباط دوطرفه با قشر پیش‌پیشانی به حفظ اطلاعات مرتبط با هدف و تغییر راهبرد کمک می‌کند."
+            },
+            {
+              "id": 65,
+              "code": "3.4.3.0.0",
+              "name": "Thalamus: Ventral anterior nucleus",
+              "fa": "هسته شکمی-قدامی",
+              "latin": "nucleus ventralis anterior",
+              "kind": "3d structure ",
+              "model": true,
+              "surface": false,
+              "external": false,
+              "invisible": false,
+              "description": "هستهٔ شکمی‌قدامی تالاموس در آماده‌سازی حرکت مشارکت دارد.",
+              "path": [
+                "دی‌انسفالون",
+                "تالاموس"
+              ],
+              "children": [],
+              "detail": "بخشی از خروجی عقده‌های قاعده‌ای از این مسیر به نواحی پیش‌حرکتی قشر می‌رسد."
+            },
+            {
+              "id": 66,
+              "code": "3.4.4.0.0",
+              "name": "Thalamus: Ventral lateral nucleus",
+              "fa": "هسته شکمی-جانبی",
+              "latin": "nucleus ventralis lateralis",
+              "kind": "3d structure ",
+              "model": true,
+              "surface": true,
+              "external": false,
+              "invisible": false,
+              "description": "هستهٔ شکمی‌جانبی پیام‌های حرکتی را به قشر می‌رساند.",
+              "path": [
+                "دی‌انسفالون",
+                "تالاموس"
+              ],
+              "children": [],
+              "detail": "ورودی از هسته‌های عمقی مخچه به این بخش می‌رسد و در اصلاح زمان‌بندی حرکت سهم دارد."
+            },
+            {
+              "id": 67,
+              "code": "3.4.5.0.0",
+              "name": "Thalamus: Ventral posterolateral nucleus",
+              "fa": "هسته شکمی-پشتی-جانبی",
+              "latin": "nucleus ventralis posterolateralis",
+              "kind": "3d structure ",
+              "model": true,
+              "surface": false,
+              "external": false,
+              "invisible": false,
+              "description": "این هسته حس تنه و اندام‌ها را به قشر منتقل می‌کند.",
+              "path": [
+                "دی‌انسفالون",
+                "تالاموس"
+              ],
+              "children": [],
+              "detail": "مسیرهای لمس دقیق و حس وضعیت بدن، و نیز درد و دما، در این بخش از تالاموس ایستگاه دارند."
+            },
+            {
+              "id": 68,
+              "code": "3.4.6.0.0",
+              "name": "Thalamus: Ventral posteromedial nucleus",
+              "fa": "هسته شکمی-پشتی-میانی",
+              "latin": "nucleus ventralis posteromedialis",
+              "kind": "3d structure ",
+              "model": true,
+              "surface": false,
+              "external": false,
+              "invisible": false,
+              "description": "این هسته بیشتر پیام‌های حسی صورت را به قشر می‌رساند.",
+              "path": [
+                "دی‌انسفالون",
+                "تالاموس"
+              ],
+              "children": [],
+              "detail": "رشته‌های مسیر سه‌قلو به آن وارد می‌شوند. بخشی کوچک‌تر نیز در انتقال حس چشایی نقش دارد."
+            },
+            {
+              "id": 69,
+              "code": "3.4.7.0.0",
+              "name": "Thalamus: Lateral geniculate nucleus",
+              "fa": "هسته ژنیکولات جانبی",
+              "latin": "corpus geniculatum laterale",
+              "kind": "3d structure ",
+              "model": true,
+              "surface": false,
+              "external": false,
+              "invisible": false,
+              "description": "هستهٔ ژنیکولات جانبی ایستگاه تالاموسی مسیر بینایی است.",
+              "path": [
+                "دی‌انسفالون",
+                "تالاموس"
+              ],
+              "children": [],
+              "detail": "ورودی دو چشم در لایه‌های جداگانه سازمان می‌یابد و از راه تشعشع بینایی به لوب پس‌سری می‌رود."
+            }
+          ],
+          "detail": "در تالاموس مسیرها از هم تفکیک می‌شوند. برای مثال پیام‌های دیداری به هستهٔ ژنیکولات جانبی و پیام‌های شنیداری به هستهٔ ژنیکولات میانی می‌رسند."
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "code": "0.0.0.0.0",
+      "name": "پوسته مغز",
+      "fa": "پوسته مغز",
+      "latin": "",
+      "kind": "3d structure",
+      "model": true,
+      "surface": true,
+      "external": false,
+      "invisible": false,
+      "description": "قشر مغز لایه‌ای چین‌خورده از مادهٔ خاکستری روی نیمکره‌هاست.",
+      "path": [],
+      "children": [],
+      "detail": "چین‌ها سطح بیشتری را در جمجمه جا می‌دهند. رشته‌های مادهٔ سفید زیر آن، میان نواحی دور و نزدیک پیام می‌برند."
+    },
+    {
+      "id": 2,
+      "code": "1.0.0.0.0",
+      "name": "Telencephalon",
+      "fa": "تلانسفالون",
+      "latin": "telencephalon",
+      "kind": "surface",
+      "model": false,
+      "surface": true,
+      "external": false,
+      "invisible": false,
+      "description": "",
+      "path": [],
+      "children": [
+        {
+          "id": 49,
+          "code": null,
+          "name": "Subcortical white matter structures",
+          "fa": "ماده سفید زیرقشری",
+          "latin": "",
+          "kind": "category",
+          "model": false,
+          "surface": false,
+          "external": false,
+          "invisible": false,
+          "description": "",
+          "path": [
+            "تلانسفالون"
+          ],
+          "children": [
+            {
+              "id": 56,
+              "code": "1.1.5.5.0",
+              "name": "Subcortical white matter structures: Corona radiata",
+              "fa": "تاج شعاعی",
+              "latin": "corona radiata",
+              "kind": "3d structure ",
+              "model": true,
+              "surface": false,
+              "external": false,
+              "invisible": true,
+              "description": "تاج شعاعی مجموعه‌ای از رشته‌های عصبی است که از کپسول داخلی به سمت قشر بالا می‌روند.",
+              "path": [
+                "تلانسفالون",
+                "ماده سفید زیرقشری"
+              ],
+              "children": [],
+              "detail": "در نزدیکی قشر، رشته‌ها مثل بادبزن پخش می‌شوند و در عمق نیمکره به فضای باریک کپسول داخلی می‌رسند."
+            },
+            {
+              "id": 57,
+              "code": "1.1.3.1.1",
+              "name": "Subcortical white matter structures: Optic radiation",
+              "fa": "تشعشع بینایی",
+              "latin": "radiatio optica",
+              "kind": "3d structure ",
+              "model": true,
+              "surface": false,
+              "external": false,
+              "invisible": true,
+              "description": "تشعشع بینایی تالاموس را به قشر بینایی اولیه وصل می‌کند.",
+              "path": [
+                "تلانسفالون",
+                "ماده سفید زیرقشری"
+              ],
+              "children": [],
+              "detail": "بخشی از رشته‌ها در لوب گیجگاهی قوس می‌زنند. این بخش که حلقهٔ مایر نام دارد، اطلاعات بالای میدان دید را حمل می‌کند."
+            },
+            {
+              "id": 58,
+              "code": "1.1.4.6.1",
+              "name": "Subcortical white matter structures: Acoustic radiation",
+              "fa": "تشعشع شنوایی",
+              "latin": "radiatio acustica",
+              "kind": "3d structure ",
+              "model": true,
+              "surface": false,
+              "external": false,
+              "invisible": true,
+              "description": "تشعشع شنوایی پیام‌های صوتی را از تالاموس به قشر می‌برد.",
+              "path": [
+                "تلانسفالون",
+                "ماده سفید زیرقشری"
+              ],
+              "children": [],
+              "detail": "از هستهٔ ژنیکولات میانی آغاز می‌شود و به شکنج‌های عرضی در سطح بالایی لوب گیجگاهی می‌رسد."
+            },
+            {
+              "id": 59,
+              "code": "1.1.5.4.0",
+              "name": "Subcortical white matter structures: External capsule",
+              "fa": "کپسول خارجی",
+              "latin": "capsula externa",
+              "kind": "3d structure ",
+              "model": true,
+              "surface": false,
+              "external": false,
+              "invisible": true,
+              "description": "کپسول خارجی نوار باریکی از مادهٔ سفید در عمق نیمکره است.",
+              "path": [
+                "تلانسفالون",
+                "ماده سفید زیرقشری"
+              ],
+              "children": [],
+              "detail": "میان پوتامن و کلاستروم قرار دارد و از جمله مسیرهای عبور رشته‌های کولینرژیک به قشر است."
+            },
+            {
+              "id": 60,
+              "code": "1.1.5.2.0",
+              "name": "Subcortical white matter structures: Fornix",
+              "fa": "فورنیکس (قوس)",
+              "latin": "fornix",
+              "kind": "3d structure ",
+              "model": true,
+              "surface": false,
+              "external": false,
+              "invisible": false,
+              "description": "فورنیکس مسیر اصلی خروج هیپوکامپ است و به اجسام پستانی و ساختارهای دی‌انسفالون می‌رسد.",
+              "path": [
+                "تلانسفالون",
+                "ماده سفید زیرقشری"
+              ],
+              "children": [],
+              "detail": "بدنهٔ قوسی آن زیر جسم پینه‌ای قرار دارد. ستون‌های جلویی در نزدیکی سوراخ مونرو به سمت پایین خم می‌شوند."
+            },
+            {
+              "id": 51,
+              "code": "1.1.5.1.0",
+              "name": "Subcortical white matter structures: Corpus callosum",
+              "fa": "جسم پینه‌ای",
+              "latin": "corpus callosum",
+              "kind": "3d structure ",
+              "model": true,
+              "surface": false,
+              "external": false,
+              "invisible": false,
+              "description": "جسم پینه‌ای نیمکره‌های چپ و راست را به هم وصل می‌کند و بیشتر ارتباط بین‌نیمکره‌ای از آن می‌گذرد.",
+              "path": [
+                "تلانسفالون",
+                "ماده سفید زیرقشری"
+              ],
+              "children": [],
+              "detail": "بخش عقبی آن، اسپلنیوم، میان نواحی بینایی دو نیمکره ارتباط برقرار می‌کند."
+            },
+            {
+              "id": 52,
+              "code": "1.1.5.3.0",
+              "name": "Subcortical white matter structures: Internal capsule",
+              "fa": "کپسول داخلی",
+              "latin": "capsula interna",
+              "kind": "3d structure ",
+              "model": false,
+              "surface": false,
+              "external": false,
+              "invisible": false,
+              "description": "",
+              "path": [
+                "تلانسفالون",
+                "ماده سفید زیرقشری"
+              ],
+              "children": [
+                {
+                  "id": 55,
+                  "code": "1.1.5.3.3",
+                  "name": "Internal capsule: Posterior limb",
+                  "fa": "اندام خلفی کپسول داخلی",
+                  "latin": "crus posterius",
+                  "kind": "3d structure ",
+                  "model": true,
+                  "surface": false,
+                  "external": false,
+                  "invisible": false,
+                  "description": "اندام خلفی کپسول داخلی مسیر فشرده‌ای برای پیام‌های حسی و حرکتی است.",
+                  "path": [
+                    "تلانسفالون",
+                    "ماده سفید زیرقشری",
+                    "کپسول داخلی"
+                  ],
+                  "children": [],
+                  "detail": "میان تالاموس و هستهٔ عدسی قرار دارد. رشته‌های حرکتی رو به نخاع در کنار رشته‌های حسی رو به قشر عبور می‌کنند."
+                },
+                {
+                  "id": 53,
+                  "code": "1.1.5.3.1",
+                  "name": "Internal capsule: Anterior limb",
+                  "fa": "اندام قدامی کپسول داخلی",
+                  "latin": "crus anterius",
+                  "kind": "3d structure ",
+                  "model": true,
+                  "surface": false,
+                  "external": false,
+                  "invisible": false,
+                  "description": "کپسول داخلی بسته‌های رشته‌های عصبی بین قشر، تالاموس و ساقه مغز را حمل می‌کند؛ اندام قدامی آن ارتباطات پیشانی را در بر می‌گیرد.",
+                  "path": [
+                    "تلانسفالون",
+                    "ماده سفید زیرقشری",
+                    "کپسول داخلی"
+                  ],
+                  "children": [],
+                  "detail": "در نمای افقی، این بخش میان سر هستهٔ دمی و هستهٔ عدسی قرار می‌گیرد و رشته‌هایی از تالاموس به قشر پیشانی از آن می‌گذرند."
+                },
+                {
+                  "id": 54,
+                  "code": "1.1.5.3.2",
+                  "name": "Internal capsule: Genu",
+                  "fa": "زانوی کپسول داخلی",
+                  "latin": "genu",
+                  "kind": "3d structure ",
+                  "model": true,
+                  "surface": false,
+                  "external": false,
+                  "invisible": false,
+                  "description": "زانوی کپسول داخلی محل خم شدن دو بازوی آن است.",
+                  "path": [
+                    "تلانسفالون",
+                    "ماده سفید زیرقشری",
+                    "کپسول داخلی"
+                  ],
+                  "children": [],
+                  "detail": "بسیاری از رشته‌های قشری‌هسته‌ای در مسیر کنترل عضلات صورت و دهان از این ناحیه می‌گذرند."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": 36,
+          "code": "1.1.4.5.1",
+          "name": "Telencephalon: Olfactory bulb",
+          "fa": "پیاز بویایی",
+          "latin": "bulbus olfactorius",
+          "kind": "3d structure ",
+          "model": true,
+          "surface": true,
+          "external": false,
+          "invisible": false,
+          "description": "پیاز بویایی نخستین محل پردازش مرکزی پیام‌های بو است.",
+          "path": [
+            "تلانسفالون"
+          ],
+          "children": [],
+          "detail": "رشته‌های گیرنده‌های مشابه در واحدهای کوچکی به نام گلومرول گرد می‌آیند و الگوی فعالیت آن‌ها به تمایز بوها کمک می‌کند."
+        },
+        {
+          "id": 37,
+          "code": null,
+          "name": "Subcortical grey matter structures",
+          "fa": "ماده خاکستری زیرقشری",
+          "latin": "",
+          "kind": "category",
+          "model": false,
+          "surface": false,
+          "external": false,
+          "invisible": false,
+          "description": "",
+          "path": [
+            "تلانسفالون"
+          ],
+          "children": [
+            {
+              "id": 46,
+              "code": "1.1.9.0.0",
+              "name": "Basal ganglia: Basal nucleus",
+              "fa": "هسته قاعد‌ه‌ای (میینرت)",
+              "latin": "nucleus basalis telencephali",
+              "kind": "3d structure ",
+              "model": true,
+              "surface": false,
+              "external": false,
+              "invisible": false,
+              "description": "هستهٔ قاعده‌ای ماینرت با ارسال استیل‌کولین به قشر در توجه نقش دارد.",
+              "path": [
+                "تلانسفالون",
+                "ماده خاکستری زیرقشری"
+              ],
+              "children": [],
+              "detail": "رشته‌های آن به بخش‌های گسترده‌ای از قشر می‌رسند و می‌توانند حساسیت شبکه‌ها را به ورودی‌های حسی تغییر دهند."
+            },
+            {
+              "id": 47,
+              "code": "1.1.6.5.0",
+              "name": "Basal ganglia: Amygdala",
+              "fa": "بادامه (آمیگدال)",
+              "latin": "corpus amygdaloideum",
+              "kind": "3d structure ",
+              "model": true,
+              "surface": false,
+              "external": false,
+              "invisible": false,
+              "description": "بادامه در پردازش هیجان، به‌ویژه ترس و تهدید، و در شکل‌گیری حافظه هیجانی نقش دارد.",
+              "path": [
+                "تلانسفالون",
+                "ماده خاکستری زیرقشری"
+              ],
+              "children": [],
+              "detail": "صدایی که پیش‌تر با خطر همراه بوده ممکن است بعداً به‌تنهایی واکنش ایجاد کند. بادامه در یادگیری این تداعی و هیپوکامپ در تشخیص زمینهٔ آن سهم دارند."
+            },
+            {
+              "id": 48,
+              "code": "1.1.6.6.0",
+              "name": "Basal ganglia: Claustrum",
+              "fa": "کلاستروم",
+              "latin": "claustrum",
+              "kind": "3d structure ",
+              "model": true,
+              "surface": false,
+              "external": false,
+              "invisible": false,
+              "description": "کلاستروم صفحه‌ای نازک میان اینسولا و پوتامن است؛ نقش دقیق آن در هماهنگی شبکه‌های قشری هنوز موضوع پژوهش است.",
+              "path": [
+                "تلانسفالون",
+                "ماده خاکستری زیرقشری"
+              ],
+              "children": [],
+              "detail": "کپسول خارجی آن را از پوتامن جدا می‌کند. ارتباط گسترده با قشر، پژوهشگران را به بررسی نقش احتمالی آن در توجه ترغیب کرده است."
+            },
+            {
+              "id": 40,
+              "code": "1.1.6.4.1",
+              "name": "Basal ganglia: Caudate nucleus",
+              "fa": "هسته دمی (کودیت)",
+              "latin": "nucleus caudatus",
+              "kind": "3d structure ",
+              "model": true,
+              "surface": false,
+              "external": false,
+              "invisible": false,
+              "description": "هسته دمی بخشی از عقده‌های قاعده‌ای است و در یادگیری عادت، انتخاب عمل و کنترل شناختی نقش دارد.",
+              "path": [
+                "تلانسفالون",
+                "ماده خاکستری زیرقشری"
+              ],
+              "children": [],
+              "detail": "سر هسته کنار شاخ قدامی بطن جانبی قرار دارد و دم آن با قوسی بلند به سوی لوب گیجگاهی می‌رود."
+            },
+            {
+              "id": 42,
+              "code": "1.1.6.4.2.1",
+              "name": "Basal ganglia: Putamen",
+              "fa": "پوتامن",
+              "latin": "putamen",
+              "kind": "3d structure ",
+              "model": true,
+              "surface": false,
+              "external": false,
+              "invisible": false,
+              "description": "پوتامن با هسته دمی، جسم مخطط را می‌سازد و در آغاز حرکت، یادگیری مهارت و عادت‌سازی دخیل است.",
+              "path": [
+                "تلانسفالون",
+                "ماده خاکستری زیرقشری"
+              ],
+              "children": [],
+              "detail": "با تمرین یک توالی انگشتی، الگوی فعالیت مدارهای حرکتی تغییر می‌کند. پوتامن ورودی‌هایی از قشر حرکتی و حسی می‌گیرد."
+            },
+            {
+              "id": 43,
+              "code": "1.1.6.4.2.2",
+              "name": "Basal ganglia: Globus pallidus internal segment",
+              "fa": "بخش داخلی گلوبوس پالیدوس",
+              "latin": "globus pallidus medialis",
+              "kind": "3d structure ",
+              "model": true,
+              "surface": false,
+              "external": false,
+              "invisible": false,
+              "description": "بخش داخلی گلوبوس پالیدوس خروجی اصلی عقده‌های قاعده‌ای است و حرکت را از طریق تالاموس تنظیم می‌کند.",
+              "path": [
+                "تلانسفالون",
+                "ماده خاکستری زیرقشری"
+              ],
+              "children": [],
+              "detail": "نورون‌های این بخش به‌طور مداوم پیام مهاری می‌فرستند. کاهش موقت این پیام می‌تواند راه فعالیت یک مدار حرکتی را باز کند."
+            },
+            {
+              "id": 44,
+              "code": "1.1.6.4.2.3",
+              "name": "Basal ganglia: Globus pallidus external segment",
+              "fa": "بخش خارجی گلوبوس پالیدوس",
+              "latin": "globus pallidus lateralis",
+              "kind": "3d structure ",
+              "model": true,
+              "surface": false,
+              "external": false,
+              "invisible": false,
+              "description": "بخش خارجی گلوبوس پالیدوس فعالیت مدارهای حرکتی را تنظیم می‌کند.",
+              "path": [
+                "تلانسفالون",
+                "ماده خاکستری زیرقشری"
+              ],
+              "children": [],
+              "detail": "در مسیر غیرمستقیم، پیام‌های مهاری از جسم مخطط می‌گیرد و خود به هستهٔ زیرتالاموسی پیام مهاری می‌فرستد."
+            },
+            {
+              "id": 45,
+              "code": "1.1.10.0.0",
+              "name": "Basal ganglia: Nucleus accumbens",
+              "fa": "هسته آکومبنس",
+              "latin": "nucleus accumbens",
+              "kind": "3d structure ",
+              "model": true,
+              "surface": false,
+              "external": false,
+              "invisible": false,
+              "description": "هسته آکومبنس بخشی از مسیر پاداش دوپامینی است و در انگیزه، لذت و یادگیری پاداش نقش دارد.",
+              "path": [
+                "تلانسفالون",
+                "ماده خاکستری زیرقشری"
+              ],
+              "children": [],
+              "detail": "پیام‌های دوپامینی از ناحیهٔ تگمنتوم شکمی به این بخش می‌رسند و در یادگیری رابطهٔ میان نشانه‌ها و پیامدها نقش دارند."
+            }
+          ]
+        },
+        {
+          "id": 35,
+          "code": "1.1.4.5.0",
+          "name": "Telencephalon: Olfactory tract",
+          "fa": "راه بویایی",
+          "latin": "",
+          "kind": "3d structure ",
+          "model": true,
+          "surface": true,
+          "external": false,
+          "invisible": false,
+          "description": "راه بویایی پیام‌ها را از پیاز بویایی به مغز می‌رساند.",
+          "path": [
+            "تلانسفالون"
+          ],
+          "children": [],
+          "detail": "شاخهٔ جانبی آن به قشر بویایی اولیه می‌رود. این مسیر پیش از رسیدن به قشر به ایستگاه اجباری در تالاموس نیاز ندارد."
+        },
+        {
+          "id": 4,
+          "code": "1.1.2.0.0",
+          "name": "Telencephalon: Parietal lobe",
+          "fa": "لوب آهیانه",
+          "latin": "lobus patietalis",
+          "kind": "surface",
+          "model": true,
+          "surface": true,
+          "external": false,
+          "invisible": false,
+          "description": "لوب آهیانه اطلاعات حسی بدن را با موقعیت اشیا در فضا پیوند می‌دهد.",
+          "path": [
+            "تلانسفالون"
+          ],
+          "children": [],
+          "detail": "وقتی دستتان را به سوی فنجان می‌برید، محل فنجان در میدان دید باید با جای دست نسبت به بدن هماهنگ شود. قشر آهیانهٔ پشتی در این تبدیل نقش دارد."
+        },
+        {
+          "id": 5,
+          "code": "1.1.3.0.0",
+          "name": "Telencephalon: Occipital lobe",
+          "fa": "لوب پس‌سری",
+          "latin": "lobus occipitalis",
+          "kind": "surface",
+          "model": true,
+          "surface": true,
+          "external": false,
+          "invisible": false,
+          "description": "لوب پس‌سری در پشت مغز به پردازش بینایی می‌پردازد.",
+          "path": [
+            "تلانسفالون"
+          ],
+          "children": [],
+          "detail": "اطلاعات هر نیمهٔ میدان دید به سمت مقابل مغز می‌رود. از اینجا چند مسیر موازی برای تشخیص اشیا و هدایت حرکت ادامه می‌یابند."
+        },
+        {
+          "id": 6,
+          "code": "1.1.4.0.0",
+          "name": "Telencephalon: Temporal lobe",
+          "fa": "لوب گیجگاهی",
+          "latin": "lobus temporalis",
+          "kind": "surface",
+          "model": true,
+          "surface": true,
+          "external": false,
+          "invisible": false,
+          "description": "لوب گیجگاهی در شنیدن، بازشناسی و حافظه نقش دارد.",
+          "path": [
+            "تلانسفالون"
+          ],
+          "children": [],
+          "detail": "در بخش بالایی آن صداها تحلیل می‌شوند. در عمق بخش داخلی، هیپوکامپ به پیوند دادن رویداد با زمان و مکان کمک می‌کند."
+        },
+        {
+          "id": 7,
+          "code": "1.1.0.0.0",
+          "name": "Telencephalon: Cerebral cortex",
+          "fa": "قشر مغز",
+          "latin": "cortex cerebri",
+          "kind": "surface",
+          "model": false,
+          "surface": true,
+          "external": false,
+          "invisible": false,
+          "description": "",
+          "path": [
+            "تلانسفالون"
+          ],
+          "children": [
+            {
+              "id": 24,
+              "code": null,
+              "name": "Functional areas",
+              "fa": "نواحی کارکردی",
+              "latin": "",
+              "kind": "category",
+              "model": false,
+              "surface": false,
+              "external": false,
+              "invisible": false,
+              "description": "",
+              "path": [
+                "تلانسفالون",
+                "قشر مغز"
+              ],
+              "children": [
+                {
+                  "id": 25,
+                  "code": "1.1.1.3.0",
+                  "name": "Cerebral cortex: Prefrontal cortex",
+                  "fa": "قشر پیش‌پیشانی",
+                  "latin": "",
+                  "kind": "surface",
+                  "model": true,
+                  "surface": true,
+                  "external": false,
+                  "invisible": false,
+                  "description": "قشر پیش‌پیشانی به برنامه‌ریزی، حفظ هدف و کنترل تکانه کمک می‌کند.",
+                  "path": [
+                    "تلانسفالون",
+                    "قشر مغز",
+                    "نواحی کارکردی"
+                  ],
+                  "children": [],
+                  "detail": "هنگام خرید، به خاطر سپردن بودجه و کنار گذاشتن گزینه‌های نامناسب به همکاری این ناحیه با قشر آهیانه و عقده‌های قاعده‌ای وابسته است."
+                },
+                {
+                  "id": 26,
+                  "code": "1.1.1.4.0",
+                  "name": "Cerebral cortex: Premotor cortex",
+                  "fa": "قشر پیش‌حرکتی",
+                  "latin": "",
+                  "kind": "surface",
+                  "model": true,
+                  "surface": true,
+                  "external": false,
+                  "invisible": false,
+                  "description": "قشر پیش‌حرکتی حرکت را برنامه‌ریزی و آماده می‌کند؛ پیش از اجرا، توالی حرکت را با ورودی حسی و حافظه هماهنگ می‌سازد.",
+                  "path": [
+                    "تلانسفالون",
+                    "قشر مغز",
+                    "نواحی کارکردی"
+                  ],
+                  "children": [],
+                  "detail": "دیدن محل دستهٔ فنجان به آماده‌سازی حالت دست کمک می‌کند. ارتباط این قشر با نواحی آهیانه‌ای در تبدیل نشانهٔ دیداری به برنامهٔ حرکت نقش دارد."
+                },
+                {
+                  "id": 29,
+                  "code": "1.1.4.6.0",
+                  "name": "Cerebral cortex: Primary auditory cortex",
+                  "fa": "قشر شنوایی اولیه",
+                  "latin": "",
+                  "kind": "surface",
+                  "model": true,
+                  "surface": true,
+                  "external": false,
+                  "invisible": false,
+                  "description": "قشر شنوایی اولیه صدا را در لوب گیجگاهی پردازش می‌کند و پایه درک گفتار و موسیقی است.",
+                  "path": [
+                    "تلانسفالون",
+                    "قشر مغز",
+                    "نواحی کارکردی"
+                  ],
+                  "children": [],
+                  "detail": "فرکانس‌های نزدیک در نواحی مجاور بازنمایی می‌شوند. این نظم از حلزون گوش تا چند ایستگاه مسیر شنوایی حفظ می‌شود."
+                },
+                {
+                  "id": 30,
+                  "code": "1.1.3.1.0",
+                  "name": "Cerebral cortex: Primary visual cortex",
+                  "fa": "قشر بینایی اولیه",
+                  "latin": "",
+                  "kind": "surface",
+                  "model": true,
+                  "surface": true,
+                  "external": false,
+                  "invisible": false,
+                  "description": "قشر بینایی اولیه در لوب پس‌سری، نخستین ایستگاه پردازش بینایی قشر است.",
+                  "path": [
+                    "تلانسفالون",
+                    "قشر مغز",
+                    "نواحی کارکردی"
+                  ],
+                  "children": [],
+                  "detail": "پیام‌ها از هستهٔ ژنیکولات جانبی به این ناحیه می‌رسند. بسیاری از نورون‌های آن به لبه‌هایی با جهت مشخص حساس‌اند."
+                },
+                {
+                  "id": 31,
+                  "code": "1.1.1.1.3",
+                  "name": "Cerebral cortex: Anterior cingulate cortex",
+                  "fa": "قشر کمربندی قدامی (ACC)",
+                  "latin": "",
+                  "kind": "surface",
+                  "model": true,
+                  "surface": true,
+                  "external": false,
+                  "invisible": false,
+                  "description": "کمربندی قدامی در پایش خطا، تشخیص تعارض و تنظیم هیجان نقش دارد و با شبکه‌های توجه و کنترل شناختی همکاری می‌کند.",
+                  "path": [
+                    "تلانسفالون",
+                    "قشر مغز",
+                    "نواحی کارکردی"
+                  ],
+                  "children": [],
+                  "detail": "وقتی نام یک رنگ با رنگ جوهر آن متفاوت است، خواندن و نام بردن رنگ با هم رقابت می‌کنند. این ناحیه به نیاز بیشتر به کنترل حساس است."
+                },
+                {
+                  "id": 32,
+                  "code": "1.1.1.3.1",
+                  "name": "Cerebral cortex: Broca’s area",
+                  "fa": "ناحیه بروکا",
+                  "latin": "",
+                  "kind": "surface",
+                  "model": true,
+                  "surface": true,
+                  "external": false,
+                  "invisible": false,
+                  "description": "ناحیه بروکا در نیمکره غالب، به‌ویژه در تولید گفتار و ساختار دستوری زبان نقش دارد.",
+                  "path": [
+                    "تلانسفالون",
+                    "قشر مغز",
+                    "نواحی کارکردی"
+                  ],
+                  "children": [],
+                  "detail": "هنگام ساخت جمله، انتخاب واژه و مرتب کردن اجزای آن به همکاری قشر پیشانی با نواحی گیجگاهی نیاز دارد."
+                },
+                {
+                  "id": 33,
+                  "code": "1.1.4.7.0",
+                  "name": "Cerebral cortex: Wernicke’s area",
+                  "fa": "ناحیه ورنیکه",
+                  "latin": "",
+                  "kind": "surface",
+                  "model": true,
+                  "surface": true,
+                  "external": false,
+                  "invisible": false,
+                  "description": "بخش‌هایی از قشر گیجگاهی پشتی در پردازش صداهای گفتار نقش دارند.",
+                  "path": [
+                    "تلانسفالون",
+                    "قشر مغز",
+                    "نواحی کارکردی"
+                  ],
+                  "children": [],
+                  "detail": "مرز این ناحیه در تعریف‌های مختلف یکسان نیست. فهم جمله به شبکه‌ای گسترده‌تر در لوب‌های گیجگاهی و پیشانی وابسته است."
+                },
+                {
+                  "id": 34,
+                  "code": "1.1.4.2.0",
+                  "name": "Cerebral cortex: Entorhinal cortex",
+                  "fa": "قشر انتورینال",
+                  "latin": "",
+                  "kind": "3d structure ",
+                  "model": true,
+                  "surface": true,
+                  "external": false,
+                  "invisible": false,
+                  "description": "قشر انتورینال دروازه ورود اطلاعات حسی به هیپوکامپ است و در حافظه، جهت‌یابی و رمزگذاری تجربه نقش دارد.",
+                  "path": [
+                    "تلانسفالون",
+                    "قشر مغز",
+                    "نواحی کارکردی"
+                  ],
+                  "children": [],
+                  "detail": "بعضی نورون‌های این ناحیه هنگام جابه‌جایی در محیط در نقاطی با آرایش شبکه‌ای فعال می‌شوند. این الگو به بازنمایی مکان کمک می‌کند."
+                }
+              ]
+            },
+            {
+              "id": 8,
+              "code": null,
+              "name": "Structures",
+              "fa": "ساختارها",
+              "latin": "",
+              "kind": "category",
+              "model": false,
+              "surface": false,
+              "external": false,
+              "invisible": false,
+              "description": "",
+              "path": [
+                "تلانسفالون",
+                "قشر مغز"
+              ],
+              "children": [
+                {
+                  "id": 13,
+                  "code": "1.1.1.5.1",
+                  "name": "Cerebral cortex: Precentral gyrus",
+                  "fa": "شکنج پیش‌مرکزی",
+                  "latin": "gyrus precentralis",
+                  "kind": "3d structure ",
+                  "model": true,
+                  "surface": true,
+                  "external": false,
+                  "invisible": false,
+                  "description": "شکنج پیش‌مرکزی فرمان‌های حرکتی را تولید می‌کند و نقشه حرکتی بدن در آن قرار دارد.",
+                  "path": [
+                    "تلانسفالون",
+                    "قشر مغز",
+                    "ساختارها"
+                  ],
+                  "children": [],
+                  "detail": "حرکت‌های ظریف دست و صورت بخش بزرگی از این نقشه را به خود اختصاص می‌دهند. اندازهٔ نقشه به میزان کنترل ظریف وابسته است."
+                },
+                {
+                  "id": 14,
+                  "code": "1.1.2.1.1",
+                  "name": "Cerebral cortex: Postcentral gyrus",
+                  "fa": "شکنج پست‌مرکزی",
+                  "latin": "gyrus postcentralis",
+                  "kind": "3d structure ",
+                  "model": true,
+                  "surface": true,
+                  "external": false,
+                  "invisible": false,
+                  "description": "شکنج پست‌مرکزی ورودی حسی بدن را دریافت می‌کند و نقشه حسی بدن در آن بازنمایی می‌شود.",
+                  "path": [
+                    "تلانسفالون",
+                    "قشر مغز",
+                    "ساختارها"
+                  ],
+                  "children": [],
+                  "detail": "برای لمس نوک انگشتان، بخش بزرگ‌تری از قشر نسبت به همان مساحت از پوست پشت به کار می‌رود."
+                },
+                {
+                  "id": 15,
+                  "code": "1.1.1.1.1",
+                  "name": "Cerebral cortex: Cingulate gyrus",
+                  "fa": "شکنج کمربندی",
+                  "latin": "gyrus cinguli",
+                  "kind": "3d structure ",
+                  "model": true,
+                  "surface": true,
+                  "external": false,
+                  "invisible": false,
+                  "description": "شکنج کمربندی بخشی از سیستم لیمبیک است و مسیرهایی میان قشر، هیپوکامپ و هیپوتالاموس را حمل می‌کند.",
+                  "path": [
+                    "تلانسفالون",
+                    "قشر مغز",
+                    "ساختارها"
+                  ],
+                  "children": [],
+                  "detail": "این نوار بالای جسم پینه‌ای قوس می‌زند. بخش‌های جلویی بیشتر با کنترل رفتار و بخش‌های پشتی با یادآوری و جهت‌یابی ارتباط دارند."
+                },
+                {
+                  "id": 16,
+                  "code": "1.1.1.1.2",
+                  "name": "Cerebral cortex: Parahippocampal gyrus",
+                  "fa": "شکنج پاراهیپوکامپ",
+                  "latin": "gyrus parahippocampalis",
+                  "kind": "3d structure ",
+                  "model": true,
+                  "surface": false,
+                  "external": false,
+                  "invisible": false,
+                  "description": "شکنج پاراهیپوکامپ در بخش میانی لوب گیجگاهی قرار دارد و دروازه‌ی ورود اطلاعات به هیپوکامپ است؛ در حافظه و مسیریابی نقش دارد.",
+                  "path": [
+                    "تلانسفالون",
+                    "قشر مغز",
+                    "ساختارها"
+                  ],
+                  "children": [],
+                  "detail": "شناختن منظرهٔ یک خیابان آشنا به پردازش چیدمان اجزای صحنه وابسته است. بخش‌هایی از این شکنج به چنین صحنه‌هایی حساس‌اند."
+                },
+                {
+                  "id": 17,
+                  "code": "1.1.4.3.0",
+                  "name": "Cerebral cortex: Hippocampus",
+                  "fa": "هیپوکامپ",
+                  "latin": "hippocampus",
+                  "kind": "3d structure ",
+                  "model": false,
+                  "surface": false,
+                  "external": false,
+                  "invisible": false,
+                  "description": "",
+                  "path": [
+                    "تلانسفالون",
+                    "قشر مغز",
+                    "ساختارها"
+                  ],
+                  "children": [
+                    {
+                      "id": 18,
+                      "code": "1.1.4.3.1",
+                      "name": "Hippocampus: Subiculum",
+                      "fa": "سوبیکولوم",
+                      "latin": "subiculum",
+                      "kind": "3d structure ",
+                      "model": true,
+                      "surface": false,
+                      "external": false,
+                      "invisible": false,
+                      "description": "سوبیکولوم خروجی هیپوکامپ را سازمان می‌دهد و اطلاعات حافظه را به قشر انتورینال و ساختارهای زیرقشری می‌فرستد.",
+                      "path": [
+                        "تلانسفالون",
+                        "قشر مغز",
+                        "ساختارها",
+                        "هیپوکامپ"
+                      ],
+                      "children": [],
+                      "detail": "در مرز هیپوکامپ و قشر انتورینال قرار دارد. بخشی از پیام‌های آن از راه فورنیکس به جسم پستانی می‌رسند."
+                    },
+                    {
+                      "id": 19,
+                      "code": "1.1.4.3.2",
+                      "name": "Hippocampus: Dentate gyrus",
+                      "fa": "شکنج دندانه‌دار",
+                      "latin": "gyrus dentatus",
+                      "kind": "3d structure ",
+                      "model": true,
+                      "surface": false,
+                      "external": false,
+                      "invisible": false,
+                      "description": "این بخش از هیپوکامپ به تمایز تجربه‌های مشابه کمک می‌کند.",
+                      "path": [
+                        "تلانسفالون",
+                        "قشر مغز",
+                        "ساختارها",
+                        "هیپوکامپ"
+                      ],
+                      "children": [],
+                      "detail": "برای نمونه، جای پارک امروز و دیروز زمینهٔ مشترکی دارند. بازنمایی‌های متمایز می‌توانند تداخل میان این دو خاطره را کاهش دهند."
+                    },
+                    {
+                      "id": 20,
+                      "code": "1.1.4.3.3",
+                      "name": "Hippocampus: Hippocampus proper",
+                      "fa": "هیپوکامپ (بخش اصلی)",
+                      "latin": "cornu ammonis, gyrus hippocampi",
+                      "kind": "3d structure ",
+                      "model": true,
+                      "surface": false,
+                      "external": false,
+                      "invisible": false,
+                      "description": "هیپوکامپ به شکل‌گیری خاطرات رویدادها و جهت‌یابی فضایی کمک می‌کند.",
+                      "path": [
+                        "تلانسفالون",
+                        "قشر مغز",
+                        "ساختارها",
+                        "هیپوکامپ"
+                      ],
+                      "children": [],
+                      "detail": "به یاد آوردن اینکه چه کسی را کجا دیدید به پیوند چند نوع اطلاعات نیاز دارد. قشر انتورینال یکی از مسیرهای اصلی تبادل این اطلاعات با هیپوکامپ است."
+                    }
+                  ]
+                },
+                {
+                  "id": 21,
+                  "code": "1.1.4.4.0",
+                  "name": "Cerebral cortex: Insula",
+                  "fa": "اینسولا (جزیره)",
+                  "latin": "insula",
+                  "kind": "3d structure ",
+                  "model": true,
+                  "surface": false,
+                  "external": false,
+                  "invisible": true,
+                  "description": "اینسولا در حس بدنی، درد، طعم و آگاهی از حالت‌های درونی بدن نقش دارد و با تنظیم هیجان پیوند نزدیک دارد.",
+                  "path": [
+                    "تلانسفالون",
+                    "قشر مغز",
+                    "ساختارها"
+                  ],
+                  "children": [],
+                  "detail": "هنگام بالا رفتن از پله‌ها، تپش قلب و تغییر نفس بخشی از تجربهٔ تلاش‌اند. اینسولا در ترکیب این پیام‌ها با زمینهٔ هیجانی مشارکت دارد."
+                },
+                {
+                  "id": 22,
+                  "code": "1.1.8.0.0",
+                  "name": "Cerebral cortex: Longitudinal fissure",
+                  "fa": "شیار طولی مغز",
+                  "latin": "fissura longitudinalis cerebri",
+                  "kind": "3d structure ",
+                  "model": true,
+                  "surface": false,
+                  "external": true,
+                  "invisible": true,
+                  "description": "شیار طولی میان دو نیمکرهٔ مخ قرار دارد.",
+                  "path": [
+                    "تلانسفالون",
+                    "قشر مغز",
+                    "ساختارها"
+                  ],
+                  "children": [],
+                  "detail": "در عمق آن جسم پینه‌ای را می‌بینید که رشته‌های رابط دو نیمکره از آن می‌گذرند."
+                },
+                {
+                  "id": 23,
+                  "code": "1.1.7.0.0",
+                  "name": "Cerebral cortex: Transverse fissure",
+                  "fa": "شیار عرضی مغز",
+                  "latin": "fissura transversa cerebri",
+                  "kind": "3d structure ",
+                  "model": true,
+                  "surface": false,
+                  "external": true,
+                  "invisible": true,
+                  "description": "شیار عرضی، مخ را از مخچه جدا می‌کند.",
+                  "path": [
+                    "تلانسفالون",
+                    "قشر مغز",
+                    "ساختارها"
+                  ],
+                  "children": [],
+                  "detail": "در نمای جانبی به فاصلهٔ زیر لوب پس‌سری و بالای مخچه نگاه کنید. پرده‌ای به نام چادرینهٔ مخچه در این فاصله قرار می‌گیرد."
+                },
+                {
+                  "id": 9,
+                  "code": "1.1.1.7.0",
+                  "name": "Cerebral cortex: Central sulcus",
+                  "fa": "شیار مرکزی",
+                  "latin": "sulcus centralisi",
+                  "kind": "3d structure ",
+                  "model": true,
+                  "surface": false,
+                  "external": true,
+                  "invisible": true,
+                  "description": "شیار مرکزی مرز لوب پیشانی و آهیانه است.",
+                  "path": [
+                    "تلانسفالون",
+                    "قشر مغز",
+                    "ساختارها"
+                  ],
+                  "children": [],
+                  "detail": "دو سوی آن را مقایسه کنید. شکنج جلویی با اجرای حرکت و شکنج پشتی با دریافت حس بدن ارتباط دارد."
+                },
+                {
+                  "id": 10,
+                  "code": "1.1.1.8.0",
+                  "name": "Cerebral cortex: Lateral sulcus",
+                  "fa": "شیار جانبی (سیلویوس)",
+                  "latin": "sulcus lateralis",
+                  "kind": "3d structure ",
+                  "model": true,
+                  "surface": false,
+                  "external": true,
+                  "invisible": true,
+                  "description": "شیار جانبی لوب گیجگاهی را از بخش‌هایی از لوب پیشانی و آهیانه جدا می‌کند.",
+                  "path": [
+                    "تلانسفالون",
+                    "قشر مغز",
+                    "ساختارها"
+                  ],
+                  "children": [],
+                  "detail": "در عمق شیار، قشر اینسولا زیر لبه‌های لوب‌های اطراف پنهان شده است."
+                },
+                {
+                  "id": 11,
+                  "code": "1.1.3.2.0",
+                  "name": "Cerebral cortex: Calcarine sulcus",
+                  "fa": "شیار کلکارین",
+                  "latin": "sulcus calcarinus",
+                  "kind": "3d structure ",
+                  "model": true,
+                  "surface": false,
+                  "external": true,
+                  "invisible": true,
+                  "description": "شیار کلکارین در سطح داخلی لوب پس‌سری قرار دارد.",
+                  "path": [
+                    "تلانسفالون",
+                    "قشر مغز",
+                    "ساختارها"
+                  ],
+                  "children": [],
+                  "detail": "قشر بینایی اولیه در دو سوی آن گسترده است. بخش بالای شیار، نیمهٔ پایین میدان دید را بازنمایی می‌کند."
+                },
+                {
+                  "id": 12,
+                  "code": "1.1.3.3.0",
+                  "name": "Cerebral cortex: Parietooccipital sulcus",
+                  "fa": "شیار آهیانه‌ای-پس‌سری",
+                  "latin": "sulcus parietooccipitalis",
+                  "kind": "3d structure ",
+                  "model": true,
+                  "surface": false,
+                  "external": true,
+                  "invisible": true,
+                  "description": "این شیار بخشی از مرز لوب آهیانه و پس‌سری است.",
+                  "path": [
+                    "تلانسفالون",
+                    "قشر مغز",
+                    "ساختارها"
+                  ],
+                  "children": [],
+                  "detail": "در نمای داخلی نیمکره بهتر دیده می‌شود و در پایین به نزدیکی شیار کلکارین می‌رسد."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
