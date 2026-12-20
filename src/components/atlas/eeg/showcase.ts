@@ -5,12 +5,13 @@ import styles from './showcase.css?inline';
 
 const fa = (n: number) => n.toLocaleString('fa-IR', { maximumFractionDigits: 1 });
 const stages = ['آشنایی', 'کلاه', 'اتصال', 'ثبت', 'تحلیل', 'گزارش'];
-const next = (label: string) => `<button class="lab-next" data-next>
-  <span>${label}</span>
+const arrow = `
   <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     <path d="M14 8H2m5-5L2 8l5 5"/>
-  </svg>
-</button>`;
+  </svg>`;
+const next = (label: string) =>
+  `<button class="lab-next" data-next><span>${label}</span>${arrow}</button>`;
+const back = `<button data-prev>${arrow}<span>مرحلهٔ قبل</span></button>`;
 
 export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
   const root = atlas.root;
@@ -80,7 +81,9 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
   let step = 0,
     lesson = cases[0],
     data: Recording | undefined;
+  let selectedAnswer: number | undefined;
   let prepared = false,
+    skippedSetup = false,
     seconds = 0,
     playing = false,
     closed = false;
@@ -148,7 +151,8 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
       if (i === n) item.setAttribute('aria-current', 'step');
       else item.removeAttribute('aria-current');
     });
-    page.innerHTML = `<h3 tabindex="-1">${title}</h3>${html}`;
+    page.innerHTML = `<div class="lab-title"><h3 tabindex="-1">${title}</h3>${n ? back : ''}</div>${html}`;
+    if (n) get('[data-prev]').onclick = goBack;
     desk.scrollTop = 0;
     get('h3').focus({ preventScroll: true });
     recenter();
@@ -164,7 +168,27 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
     }
     tick(start);
   }
+  function goBack() {
+    switch (step) {
+      case 1:
+        cap.group.visible = false;
+        return choose();
+      case 2:
+        return fit(true);
+      case 3:
+        loading?.abort();
+        return skippedSetup ? choose() : contacts();
+      case 4:
+        return playback(true);
+      case 5:
+        cap.fit(1);
+        return analysis();
+    }
+  }
   function choose() {
+    data = undefined;
+    selectedAnswer = undefined;
+    skippedSetup = prepared;
     if (prepared) cap.fit(1);
     caption.textContent = prepared
       ? `${fa(completed.size)} از ${fa(cases.length)} ثبت بررسی شد`
@@ -197,17 +221,19 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
         }),
     );
     get('[data-next]').onclick = () => (prepared ? load() : fit());
-    if (prepared) get('[data-restart]').onclick = fit;
+    if (prepared) get('[data-restart]').onclick = () => fit();
   }
-  function fit() {
-    prepared = false;
-    ready.length = 0;
-    inside.textContent = 'نمای درون مغز';
-    inside.setAttribute('aria-pressed', 'false');
-    atlas.surfaceOpacity = 1;
-    atlas.applyMaterials();
-    opacity.value = '58';
-    cap.opacity(0.58);
+  function fit(returning = false) {
+    prepared = skippedSetup = false;
+    if (!returning) {
+      ready.length = 0;
+      inside.textContent = 'نمای درون مغز';
+      inside.setAttribute('aria-pressed', 'false');
+      atlas.surfaceOpacity = 1;
+      atlas.applyMaterials();
+      opacity.value = '58';
+      cap.opacity(0.58);
+    }
     cap.lights([]);
     caption.textContent = 'کلاه الکترودها · آرایش شماتیک';
     stage(
@@ -216,20 +242,19 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
       `
       <p>ابتدا کارشناس هدف ثبت را توضیح می‌دهد و اندازهٔ سر و جای الکترودها را بررسی می‌کند. در این نمایش، سر و صورت حذف شده‌اند تا مغز زیر کلاه دیده شود.</p>
       <p>الکترودها روی پوست سر قرار می‌گیرند و اختلاف ولتاژ را دریافت می‌کنند. برای دیدن زیر کلاه، کدری آن را با لغزنده تغییر دهید.</p>
-      ${next('آماده‌سازی الکترودها')}<button data-cases>تغییر سناریو</button>`,
+      ${next('آماده‌سازی الکترودها')}`,
     );
     const button = get('[data-next]');
-    button.disabled = true;
-    animate(
-      1300,
-      (t) => cap.fit(t),
-      () => (button.disabled = false),
-    );
+    if (returning) cap.fit(1);
+    else {
+      button.disabled = true;
+      animate(
+        1300,
+        (t) => cap.fit(t),
+        () => (button.disabled = false),
+      );
+    }
     button.onclick = contacts;
-    get('[data-cases]').onclick = () => {
-      cap.group.visible = false;
-      choose();
-    };
   }
   function contacts() {
     const targets = [channel(), 'Cz', lesson.channels[2]];
@@ -249,12 +274,28 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
       <small>این مرحله شبیه‌سازی است. در ثبت واقعی، تماس همهٔ الکترودها و کیفیت سیگنال بررسی می‌شود.</small>`,
     );
     const start = get('[data-next]');
-    start.disabled = true;
+
     start.onclick = () => {
       prepared = true;
-      load();
+      if (data) playback(true);
+      else void load();
     };
     const buttons = [...page.querySelectorAll<HTMLButtonElement>('[data-contact]')];
+    function syncContacts() {
+      cap.lights(ready);
+      buttons.forEach((button, i) => {
+        const done = ready.includes(targets[i]);
+        button.disabled = done;
+        button.classList.toggle('ok', done);
+        button.textContent = targets[i] + (done ? ' ✓' : '');
+      });
+      start.disabled = ready.length !== targets.length;
+      if (ready.length)
+        get('[data-quality]').textContent = start.disabled
+          ? `${fa(ready.length)} از ۳ اتصال آماده شد.`
+          : 'هر سه اتصال آماده‌اند. تقویت‌کننده سیگنال‌های ضعیف را برای ثبت دیجیتال آماده می‌کند.';
+    }
+    syncContacts();
     buttons.forEach(
       (button, i) =>
         (button.onclick = () => {
@@ -268,14 +309,7 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
             (t) => cap.prepare(name, t),
             () => {
               ready.push(name);
-              cap.lights(ready);
-              button.textContent = name + ' ✓';
-              button.classList.add('ok');
-              buttons.forEach((b, j) => (b.disabled = ready.includes(targets[j])));
-              start.disabled = ready.length !== 3;
-              get('[data-quality]').textContent = start.disabled
-                ? `${fa(ready.length)} از ۳ اتصال آماده شد.`
-                : 'هر سه اتصال آماده‌اند. تقویت‌کننده سیگنال‌های ضعیف را برای ثبت دیجیتال آماده می‌کند.';
+              syncContacts();
             },
           );
         }),
@@ -308,20 +342,23 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
     data = undefined;
     caption.textContent = 'آماده‌سازی نمایشگر';
     stage(3, lesson.title, '<p role="status">در حال خواندن نمونهٔ ثبت‌شده…</p>');
-    loading = new AbortController();
+    const request = new AbortController();
+    loading = request;
     try {
-      data = await recording(lesson, loading.signal);
-      if (!closed) playback();
+      const result = await recording(lesson, request.signal);
+      if (request.signal.aborted) return;
+      data = result;
+      playback();
     } catch {
-      if (closed) return;
+      if (request.signal.aborted) return;
       stage(3, 'نمونه باز نشد', next('تلاش دوباره') + '<button data-cases>تغییر سناریو</button>');
       get('[data-next]').onclick = load;
       get('[data-cases]').onclick = choose;
     }
   }
-  function playback() {
+  function playback(resume = false) {
     cap.fit(1);
-    seconds = reduced ? 1 : 0;
+    if (!resume) seconds = reduced ? 1 : 0;
     stage(
       3,
       lesson.event,
@@ -380,7 +417,7 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
       draw();
     };
     draw();
-    toggle(!reduced);
+    toggle(!resume && !reduced);
   }
   function comparison() {
     const [a, b] = data!.power;
@@ -408,12 +445,13 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
       ${next('پایان ثبت و دریافت گزارش')}<button data-replay>بازپخش</button>`,
     );
     cue();
-    get('[data-replay]').onclick = playback;
+    get('[data-replay]').onclick = () => playback();
     const answer = data!.power[1] > data!.power[0] ? 0 : 1;
     const buttons = page.querySelectorAll<HTMLButtonElement>('.lab-quiz button');
     buttons.forEach(
       (button, i) =>
         (button.onclick = () => {
+          selectedAnswer = i;
           get('[data-feedback]').textContent =
             i === 2
               ? 'از این دو عدد نمی‌توان اضطراب یا فکر فرد را تشخیص داد. برای شناخت احساس او به گفت‌وگو و اطلاعات بیشتری نیاز داریم.'
@@ -421,9 +459,10 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
                 ? 'درست است. این مقایسه فقط دربارهٔ همین کانال و همین دو بازه است.'
                 : 'دوباره به طول دو نوار و مقدار توان نگاه کنید.';
           buttons.forEach((b, j) => b.setAttribute('aria-pressed', String(i === j)));
-          if (i === answer) button.classList.add('ok');
+          buttons.forEach((b, j) => b.classList.toggle('ok', i === answer && i === j));
         }),
     );
+    if (selectedAnswer !== undefined) buttons[selectedAnswer].click();
     get('[data-next]').onclick = report;
   }
   function report() {
@@ -459,7 +498,7 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
     );
     get('[data-print]').onclick = () => window.print();
     get('[data-cases]').onclick = choose;
-    get('[data-replay]').onclick = playback;
+    get('[data-replay]').onclick = () => playback();
   }
   choose();
   return { close, recenter };

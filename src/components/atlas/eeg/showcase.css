@@ -69,6 +69,22 @@
   opacity: 0.5;
   cursor: default;
 }
+.lab-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.lab [data-prev] {
+  flex: none;
+  font-size: 12px;
+  padding-inline: 4px;
+  min-height: 40px;
+}
+.lab [data-prev] svg {
+  transform: rotate(180deg);
+}
+.lab [data-prev],
 .lab [data-next] {
   display: inline-flex;
   align-items: center;
@@ -381,6 +397,7 @@
   .has-lab > :not(.lab),
   .lab > :not(.lab-desk),
   .lab-desk ol,
+  .lab [data-prev],
   .lab [data-lesson] > button {
     display: none !important;
   }

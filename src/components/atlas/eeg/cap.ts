@@ -186,6 +186,7 @@ export class Cap {
   }
 
   fit(t: number) {
+    this.dropper.visible = this.gel.visible = false;
     this.group.visible = true;
     this.group.position.y = 2.55 * (1 - t) ** 3;
     this.group.rotation.z = 0.17 * (1 - t);
