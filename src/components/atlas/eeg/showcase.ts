@@ -5,7 +5,12 @@ import styles from './showcase.css?inline';
 
 const fa = (n: number) => n.toLocaleString('fa-IR', { maximumFractionDigits: 1 });
 const stages = ['آشنایی', 'کلاه', 'اتصال', 'ثبت', 'تحلیل', 'گزارش'];
-const next = (label: string) => `<button class="lab-next" data-next>${label} ←</button>`;
+const next = (label: string) => `<button class="lab-next" data-next>
+  <span>${label}</span>
+  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M14 8H2m5-5L2 8l5 5"/>
+  </svg>
+</button>`;
 
 export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
   const root = atlas.root;

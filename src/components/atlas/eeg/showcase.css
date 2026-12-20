@@ -69,6 +69,12 @@
   opacity: 0.5;
   cursor: default;
 }
+.lab [data-next] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
 .lab .lab-next {
   background: var(--green);
   color: #fff9ec;
