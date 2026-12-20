@@ -185,6 +185,10 @@ const {
     z-index: 2;
   }
   .ba-head { top: 5%; right: var(--edge); pointer-events: none; }
+  .ba.is-magnified :is(.ba-head,.ba-actions,.ba-tools,.ba-topics) {
+    text-shadow: 0 0 4px #f9f6ee, 0 0 10px #f9f6ee;
+  }
+  .ba.is-magnified .ba-grain { opacity: 0; }
   .ba-head p, .ba-head h1 { margin: 0; }
   .ba-kicker { display: flex; align-items: center; gap: 9px; color: var(--color-red-pen); font-size: 14px; font-weight: 650; }
   .ba-head h1 { font-size: clamp(34px, 4vw, 66px); font-weight: 850; letter-spacing: -.045em; line-height: 1.65; }

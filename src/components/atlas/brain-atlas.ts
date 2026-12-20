@@ -529,6 +529,21 @@ export class BrainAtlas {
     return [...this.enabled].some((key) => key in headLayers);
   }
 
+  private get brainZoom() {
+    return !this.showingHead && !this.enabled.has('cranium') && !this.lab;
+  }
+
+  private get minZoomDistance() {
+    return this.brainZoom ? 0.055 : 0.4;
+  }
+
+  private pan(dx: number, dy: number) {
+    const scale = (2 * this.goal.radius * Math.tan(this.camera.fov * Math.PI / 360)) / this.height;
+    const shift = new THREE.Vector3(-dx, dy, 0).applyQuaternion(this.camera.quaternion);
+    this.goal.target.addScaledVector(shift, scale);
+    this.hasInteracted = true;
+  }
+
   private get maxZoomDistance() {
     return this.showingHead ? Math.max(24, this.home.radius * 4.5) : 14;
   }
@@ -618,15 +633,33 @@ export class BrainAtlas {
     this.cam.radius += (this.goal.radius - this.cam.radius) * ease;
     this.cam.target.lerp(this.goal.target, ease);
 
+    // Below the safe orbit, narrow the lens instead of moving through tissue.
+    const orbit = this.brainZoom ? Math.max(this.cam.radius, 1.72 + this.spread * 2) : this.cam.radius;
+    const zoom = orbit / this.cam.radius;
+    if (this.camera.zoom !== zoom) {
+      this.camera.zoom = zoom;
+      this.camera.updateProjectionMatrix();
+    }
     const sinPhi = Math.sin(this.cam.phi);
     this.camera.position.set(
-      this.cam.target.x + this.cam.radius * sinPhi * Math.sin(this.cam.theta),
-      this.cam.target.y + this.cam.radius * Math.cos(this.cam.phi),
-      this.cam.target.z + this.cam.radius * sinPhi * Math.cos(this.cam.theta),
+      this.cam.target.x + orbit * sinPhi * Math.sin(this.cam.theta),
+      this.cam.target.y + orbit * Math.cos(this.cam.phi),
+      this.cam.target.z + orbit * sinPhi * Math.cos(this.cam.theta),
     );
     this.camera.lookAt(this.cam.target);
     // The camera belongs to the main scene, but the section pass renders first.
     this.camera.updateMatrixWorld();
+    const remaining =
+      Math.abs(this.goal.theta - this.cam.theta) +
+      Math.abs(this.goal.phi - this.cam.phi) +
+      Math.abs(this.goal.radius - this.cam.radius) +
+      this.cam.target.distanceTo(this.goal.target);
+    const close = this.brainZoom && this.appearance === 'tissue' && this.cam.radius < 2.15;
+    this.root.classList.toggle('is-magnified', close);
+    if (!close || (remaining <= 0.0001 && !this.pointers.size)) {
+      if (close) this.modelRoot.updateMatrixWorld();
+      if (this.tissue.detail.update(this.camera, this.pickables, close)) this.invalidate();
+    }
     this.renderer.clear();
     if (this.sliceValue < 1) {
       this.modelRoot.updateMatrixWorld();
@@ -635,16 +668,11 @@ export class BrainAtlas {
         this.camera,
         this.pickables,
         this.spread,
-        this.appearance === 'tissue' ? this.tissue.light.value : 1,
+        this.appearance === 'tissue' ? this.tissue : null,
         !this.isolated && !this.activeLayer && this.surfaceOpacity === 1,
       );
     }
     this.renderer.render(this.scene, this.camera);
-    const remaining =
-      Math.abs(this.goal.theta - this.cam.theta) +
-      Math.abs(this.goal.phi - this.cam.phi) +
-      Math.abs(this.goal.radius - this.cam.radius) +
-      this.cam.target.distanceTo(this.goal.target);
     if (remaining > 0.0001) this.invalidate();
   };
 
@@ -1673,7 +1701,11 @@ export class BrainAtlas {
     });
 
     canvas.addEventListener('pointermove', (event) => {
-      if (this.pointers.has(event.pointerId)) {
+      const previous = this.pointers.get(event.pointerId);
+      if (previous) {
+        if (this.pointers.size === 2 && this.brainZoom && this.camera.zoom > 1) {
+          this.pan((event.clientX - previous.x) / 2, (event.clientY - previous.y) / 2);
+        }
         this.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
       }
 
@@ -1685,7 +1717,7 @@ export class BrainAtlas {
         if (this.pinchDistance > 0) {
           this.goal.radius = clamp(
             this.goal.radius * (this.pinchDistance / distance),
-            0.4,
+            this.minZoomDistance,
             this.maxZoomDistance,
           );
           this.hasInteracted = true;
@@ -1700,8 +1732,12 @@ export class BrainAtlas {
         const dy = event.clientY - this.drag.y;
         if (Math.abs(dx) + Math.abs(dy) > 3) this.drag.moved = true;
         if (!this.drag.moved) return;
-        this.goal.theta -= dx * 0.0062;
-        this.goal.phi = clamp(this.goal.phi - dy * 0.0062, 0.28, Math.PI - 0.28);
+        if (event.shiftKey && this.brainZoom) this.pan(dx, dy);
+        else {
+          const speed = 0.0062 / this.camera.zoom;
+          this.goal.theta -= dx * speed;
+          this.goal.phi = clamp(this.goal.phi - dy * speed, 0.28, Math.PI - 0.28);
+        }
         this.drag.x = event.clientX;
         this.drag.y = event.clientY;
         this.hasInteracted = true;
@@ -1721,6 +1757,7 @@ export class BrainAtlas {
 
     const end = (event: PointerEvent) => {
       this.pointers.delete(event.pointerId);
+      this.invalidate();
       if (this.pointers.size < 2) this.pinchDistance = 0;
       if (!this.lab && this.drag && !this.drag.moved && event.pointerId === this.drag.id) {
         this.pickAt(event.clientX, event.clientY);
@@ -1730,6 +1767,7 @@ export class BrainAtlas {
     canvas.addEventListener('pointerup', end);
     canvas.addEventListener('pointercancel', (event) => {
       this.pointers.delete(event.pointerId);
+      this.invalidate();
       this.drag = null;
     });
     canvas.addEventListener('pointerleave', () => {
@@ -1744,7 +1782,7 @@ export class BrainAtlas {
         this.invalidate();
         this.goal.radius = clamp(
           this.goal.radius * Math.exp(event.deltaY * 0.0011),
-          0.4,
+          this.minZoomDistance,
           this.maxZoomDistance,
         );
         this.hasInteracted = true;
@@ -1768,7 +1806,7 @@ export class BrainAtlas {
         this.hasInteracted = true;
         this.goal.radius = clamp(
           this.goal.radius * Number(button.dataset.zoom),
-          0.4,
+          this.minZoomDistance,
           Math.max(24, this.maxZoomDistance),
         );
         this.invalidate();
@@ -1806,9 +1844,9 @@ export class BrainAtlas {
       } else if (event.key === 'ArrowDown') {
         this.goal.phi = clamp(this.goal.phi + 0.08, 0.28, Math.PI - 0.28);
       } else if (event.key === '+' || event.key === '=') {
-        this.goal.radius = clamp(this.goal.radius * 0.9, 0.4, this.maxZoomDistance);
+        this.goal.radius = clamp(this.goal.radius * 0.9, this.minZoomDistance, this.maxZoomDistance);
       } else if (event.key === '-' || event.key === '_') {
-        this.goal.radius = clamp(this.goal.radius * 1.1, 0.4, this.maxZoomDistance);
+        this.goal.radius = clamp(this.goal.radius * 1.1, this.minZoomDistance, this.maxZoomDistance);
       } else if (event.key.toLowerCase() === 'r') {
         if (this.lab) this.lab.recenter();
         else this.resetAll();

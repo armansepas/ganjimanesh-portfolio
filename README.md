@@ -40,6 +40,12 @@ and guide return HTTP 200 and submit the sitemap in Search Console.
 
 ## Explore
 
+- In tissue mode, zoom in to refine nearby brain structures. Hold Shift and
+  drag to pan, or move two fingers together while magnified. Reset with R.
+  The extra relief, fine vessels and fiber-like texture on surfaces and cuts
+  are illustrations. They do not increase the resolution of the MRI or show
+  measured fiber paths.
+
 - In «لایه‌های آناتومی», enable «وریدهای ظریف و مویرگ‌ها» for a branching
   vessel pattern and wet highlights in tissue mode. The slider controls both.
   These paths are illustrative. The separate large vein layer can be combined
