@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { chaptersIntro, readings } from './readings';
 import type { AtlasData, Region } from '../components/atlas/brain-atlas';
 
 // Read the same content as the viewer at build time, without importing Three.js.
@@ -25,16 +26,18 @@ export const anatomy = atlas.regions.map(root => {
   const regions = structures(root);
   return {
     kind: 'anatomy' as const, slug, title: root.fa, regions,
-    description: regions.length === 1 ? root.description :
-      `راهنمای ${root.fa} در اطلس مغز، شامل ${regions.slice(0, 3).map(r => r.fa).join('، ')} و جایگاه هر ساختار در مدل سه‌بعدی.`,
+    description: chaptersIntro[slug][0], prompt: chaptersIntro[slug][1],
   };
 });
 
+export const structuresIndex = anatomy.flatMap(chapter => chapter.regions.map(region => ({
+  region, title: region.fa, href: `/guide/${chapter.slug}/#r-${region.code}`,
+})));
+
 export const topics = atlas.layers.map(topic => ({
   kind: 'topic' as const, slug: topic.id, title: topic.label, description: topic.example, topic,
-  related: anatomy.flatMap(chapter => chapter.regions
-    .filter(region => region.code && topic.codes.includes(region.code))
-    .map(region => ({ title: region.fa, href: `/guide/${chapter.slug}/#r-${region.code}` }))),
+  reading: readings[topic.id],
+  related: structuresIndex.filter(({ region }) => region.code && topic.codes.includes(region.code)),
 }));
 
 export const overview = [

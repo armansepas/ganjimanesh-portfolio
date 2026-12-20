@@ -1,0 +1,89 @@
+---
+import { anatomy, topics, structuresIndex, overview } from '../../data/guide';
+import { cases } from '../atlas/eeg/recordings';
+const groups = [...new Set(topics.map(t => t.topic.group))];
+const count = (n:number) => n.toLocaleString('fa-IR');
+---
+<header>
+  <div>
+    <h1>دانشنامه مغز و<br/>روان‌شناسی شناختی</h1>
+    <p class="lead">از یک پرسش روزمره شروع کنید، ساختارهای مرتبط را در اطلس پیدا کنید یا تغییر امواج مغز را در {count(cases.length)} نمونهٔ واقعی دنبال کنید.</p>
+    <label hidden id="search-label">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>
+      <input type="search" aria-label="جست‌وجوی دانشنامه" placeholder="جست‌وجوی موضوع یا ساختار مغز…" />
+    </label>
+    <nav aria-label="بخش‌های دانشنامه">
+      <a href="#topics">{count(topics.length)} موضوع</a>
+      <a href="#anatomy">{count(structuresIndex.length)} ساختار</a>
+      <a href="/guide/eeg/">نوار مغز (EEG)</a>
+    </nav>
+  </div>
+  <figure><img src="/atlas-preview.jpg" width="1200" height="630" alt="نمای جانبی نیمکرهٔ مغز و مخچه در اطلس" /></figure>
+</header>
+<p role="status" id="matches"></p>
+<div class="columns">
+  <div id="topics" data-group>
+    {groups.map(group => <section data-group>
+      <h2>{group}</h2>
+      <div class="questions">
+        {topics.filter(t => t.topic.group === group).map(t =>
+          <a data-term={[t.topic.english, t.topic.aliases, group].join(' ')} href={`/guide/${t.slug}/`}><strong>{t.title}</strong><span>{t.description}</span></a>)}
+      </div>
+    </section>)}
+  </div>
+  <aside data-group>
+    <section id="anatomy" data-group>
+      <h2>ساختارهای مغز</h2>
+      {anatomy.map(chapter => <div data-group>
+        <a class="row" data-term="" href={`/guide/${chapter.slug}/`}>{chapter.title}<small>{count(chapter.regions.length)} ساختار</small></a>
+        {chapter.regions.map(r => <a hidden data-region data-term={r.name} href={`/guide/${chapter.slug}/#r-${r.code}`}>{r.fa}</a>)}
+      </div>)}
+    </section>
+    <section data-group>
+      <h2>ارزیابی شناختی</h2>
+      {overview.slice().reverse().map(item => <a data-term={item.slug} href={`/guide/${item.slug}/`}><strong>{item.title}</strong><span>{item.description}</span></a>)}
+    </section>
+  </aside>
+</div>
+<script is:inline>
+  const label = document.getElementById('search-label');
+  label.hidden = false;
+  const normalize = s => s.toLowerCase().replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[\s\u200c\u064b-\u065f]/g,'');
+  const terms = Array.from(document.querySelectorAll('[data-term]'), a => [a, normalize(a.textContent + a.dataset.term)]);
+  label.querySelector('input').addEventListener('input', e => {
+    const q = normalize(e.target.value);
+    let count = 0;
+    for (const [a, text] of terms) {
+      a.hidden = q ? !text.includes(q) : a.hasAttribute('data-region');
+      if (!a.hidden) count++;
+    }
+    document.querySelectorAll('[data-group]').forEach(g => g.hidden = !g.querySelector('[data-term]:not([hidden])'));
+    document.getElementById('matches').textContent = !q ? '' : count ? count.toLocaleString('fa-IR') + ' نتیجه' : 'نتیجه‌ای پیدا نشد. واژهٔ کوتاه‌تری را امتحان کنید.';
+  });
+</script>
+<style>
+  [hidden] { display:none!important }
+  header { display:grid; grid-template-columns:1.1fr 1fr; align-items:center; gap:2rem; padding:3rem 0 }
+  header h1 { font-size:clamp(2rem,4.4vw,3.9rem); line-height:1.35 }
+  figure { margin:0; aspect-ratio:1.24; position:relative; overflow:hidden; mix-blend-mode:multiply; mask-image:radial-gradient(ellipse 54% 54% at 51% 48%,black 80%, transparent 96%) }
+  img { position:absolute; width:145%; max-width:none; height:auto; left:0; top:0 }
+  label { display:flex; align-items:center; padding:.8rem 1rem; background:#e7eae1; gap:.7rem; border-radius:1rem }
+  label:focus-within { outline:2px solid #347468 }
+  input { font:inherit; width:100%; min-width:0; color:inherit; background:none; outline:none; border:none }
+  nav { display:flex; gap:1.3rem; margin-top:.8rem; font-size:.9rem; flex-wrap:wrap }
+  .questions { display:grid; grid-template-columns:repeat(2,1fr); gap:1rem 2rem }
+  section a { display:block; text-decoration:none }
+  strong { font-size:1.12rem }
+  span { display:block; color:#506460; font-size:.95rem; line-height:1.9 }
+  section a.row { display:flex; justify-content:space-between; padding:.45rem 0 }
+  small { color:#61716b }
+  [data-region] { font-size:.94rem; padding-inline-start:1rem }
+  aside section + section a { margin-bottom:1rem }
+  #matches:empty { display:none }
+  .columns:has(> [hidden]) { display:block }
+  @media(max-width:760px) {
+    header { display:block; padding:1.6rem 0 }
+    figure { display:none }
+    .questions { grid-template-columns:1fr }
+  }
+</style>

@@ -324,7 +324,10 @@ export function bandPower(samples: Float32Array, rate: number, low: number, high
 export async function recording(lesson: Lesson, signal: AbortSignal) {
   const res = await fetch('/eeg/' + lesson.id + '.bin', { signal });
   if (!res.ok) throw new Error('EEG download failed');
-  const data = new Float32Array(await res.arrayBuffer());
+  return decodeRecording(lesson, new Float32Array(await res.arrayBuffer()));
+}
+
+export function decodeRecording(lesson: Lesson, data: Float32Array) {
   const size = 4 * lesson.rate;
   if (data.length !== size * 8 || !data.every(Number.isFinite))
     throw new Error('Invalid EEG segment');

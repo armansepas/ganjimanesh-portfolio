@@ -8,10 +8,11 @@ interface Props {
   description: string;
   bodyClass?: string;
   pageType?: 'WebPage' | 'ProfilePage' | 'CollectionPage';
+  breadcrumbs?: { name: string; path: string }[];
   themeColor?: string;
 }
 
-const { title, description, bodyClass = '', pageType = 'WebPage', themeColor = '#f9f6ee' } = Astro.props;
+const { title, description, breadcrumbs, bodyClass = '', pageType = 'WebPage', themeColor = '#f9f6ee' } = Astro.props;
 const home = Astro.site!.href;
 const canonical = new URL(Astro.url.pathname.replace(/\/?$/, '/'), home).href;
 const image = new URL('/atlas-preview.jpg', home).href;
@@ -25,6 +26,12 @@ const schema = {
       jobTitle: profile.lead, url: home + 'guide/about/' },
     { ...website, '@type': 'WebSite', name: profile.name, url: home, inLanguage: 'fa', author },
     { '@type': pageType, name: title, description, url: canonical, inLanguage: 'fa',
+      breadcrumb: breadcrumbs && {
+        '@type': 'BreadcrumbList',
+        itemListElement: breadcrumbs.map(({ name, path }, i) => ({
+          '@type': 'ListItem', position: i + 1, name, item: new URL(path, home).href,
+        })),
+      },
       isPartOf: website, author, image, mainEntity: pageType === 'ProfilePage' ? author : undefined },
   ],
 };

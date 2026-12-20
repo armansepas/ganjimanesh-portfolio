@@ -11,7 +11,7 @@ import { profile } from '../data/facts';
   bodyClass="atlas-body"
 >
   <Fragment slot="head">
-    {['atlas.json', 'surface.glb', 'folds.bin'].map(file => (
+    {['atlas.json', 'surface.glb', 'folds.bin', 'cortex.glb'].map(file => (
       <link rel="preload" as="fetch" href={`/brain-atlas/${file}`} crossorigin="anonymous" />
     ))}
   </Fragment>

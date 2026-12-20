@@ -2,7 +2,7 @@
   --desk: clamp(425px, 42vw, 625px);
   --bar: 90px;
 }
-.has-lab :is(.ba-head, .ba-actions, .ba-tools, .ba-credit, .ba-topics, .ba-vignette, .ba-hover) {
+.has-lab :is(.ba-head, .ba-actions, .ba-tools, .ba-topics, .ba-vignette, .ba-hover) {
   display: none;
 }
 .has-lab .ba-canvas {
