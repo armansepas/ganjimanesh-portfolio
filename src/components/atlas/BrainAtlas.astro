@@ -161,7 +161,6 @@ const mirror = 'translate(32 0) scale(-1 1)';
     color: var(--color-ink);
     position: relative;
     height: 100dvh;
-    min-height: 480px;
     isolation: isolate;
     overflow: hidden;
   }
@@ -194,10 +193,9 @@ const mirror = 'translate(32 0) scale(-1 1)';
   }
   .ba-canvas {
     position: absolute;
-    top: 5%;
-    right: 0;
+    inset: 0 0 auto auto;
     width: 100%;
-    height: 87%;
+    height: 100%;
     cursor: grab;
     touch-action: none;
     outline-offset: -5px;
@@ -935,11 +933,10 @@ const mirror = 'translate(32 0) scale(-1 1)';
     .ba-actions { top: 18px; gap: 5px; }
     .ba-action { padding: 8px 5px; font-size: 12px; }
     .ba-action--search { font-size: 0; gap: 0; padding: 10px; }
-    .ba-canvas { top: 15%; height: 74%; }
     .ba.has-panel .ba-tools { display: none; }
     .ba-vignette { bottom: 21%; }
     .ba-drawer { inset: auto 0 0; width: 100%; height: 53%; border-radius: 22px 22px 0 0; transform: translateY(15px); }
-    .ba.has-panel .ba-canvas { width: 100%; top: 0; height: 47%; }
+    .ba.has-panel .ba-canvas { width: 100%; height: 47%; }
     .ba.has-panel .ba-head { display: none; }
     .ba-drawer-head { padding-top: 14px; margin-bottom: 8px; }
     .ba-control { padding-block: 10px; }
@@ -962,10 +959,9 @@ const mirror = 'translate(32 0) scale(-1 1)';
     .ba-head .ba-sub, .ba-hint { display: none; }
   }
   @media (max-height: 500px) and (orientation: landscape) {
-    .ba { min-height: 340px; --panel: min(340px, 46vw); }
+    .ba { --panel: min(340px, 46vw); }
     .ba-head, .ba-actions { top: 10px; }
     .ba-head h1 { font-size: 22px; }
-    .ba-canvas { top: 3%; height: 83%; }
     .ba-drawer { inset: 8px auto 8px 8px; width: var(--panel); height: auto; border-radius: 16px; }
     .ba.has-panel .ba-canvas { width: calc(100% - var(--panel) - 16px); height: 100%; }
   }
@@ -979,7 +975,7 @@ const mirror = 'translate(32 0) scale(-1 1)';
     transition: transform .27s ease, opacity .2s;
   }
   .ba .ba-sheet.is-open { transform: translateY(0); }
-  .ba.has-panel.has-topics .ba-canvas { width: 100%; height: calc(100% - min(46dvh, 430px)); top: 0; }
+  .ba.has-panel.has-topics .ba-canvas { width: 100%; height: calc(100% - min(46dvh, 430px)); }
   .ba-sheet .ba-drawer-inner { padding-inline: clamp(20px,4vw,52px); }
   .ba-sheet .ba-drawer-head { padding: 22px 0 10px; margin-bottom: 6px; }
   .ba-sheet .ba-drawer-title { font-size: 20px; }
