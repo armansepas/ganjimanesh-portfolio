@@ -31,11 +31,14 @@ Review [model permissions](public/brain-atlas/ATTRIBUTION.md) before redistribut
 
 - Drag or use the arrow keys to rotate. Zoom with the wheel, pinch, or + and −.
   Double-click or press R to reset.
-- Open «نمایش و برش» for region colors, a stylized tissue finish, the original
+- Open «نمایش و برش» for region colors, the default tissue rendering, the original
   pencil shading, separation, opacity, and sagittal, horizontal or coronal cuts.
 - Select a structure to read an overview, expand «بیشتر بخوانید» or isolate it.
   The URL fragment identifies the structure for sharing.
-- The topic bar opens short everyday examples. «همهٔ موضوع‌ها» shows the full list.
+- «موضوع‌ها» opens a bottom sheet with everyday examples. Drag the heading down to close it.
+- Under «نمایش و برش», «مشاهدهٔ اسکن واقعی مغز» opens a local preview of
+  RISD Nature Lab’s scan. Only the optional interactive scan loads Sketchfab.
+  The scan is a separate reference and has no atlas region mapping.
 
 The WebGL 2 viewer renders on demand. Cut faces use the stencil buffer to fill
 intersected region meshes. Overlapping and open surfaces can produce artifacts.
@@ -51,8 +54,7 @@ Run `npm test` to decode both GLBs and check the content and topic references.
 - `public/_headers` adds long-lived caching for hashed JS/CSS, the GLBs and
   paper textures. `atlas.json` is cached for one hour.
 
-The site is fully static: no server runtime, no external CDN, no environment
-variables.
+The atlas is static and has no runtime environment variables.
 
 ## Structure
 
@@ -60,6 +62,7 @@ variables.
 - `src/components/atlas/BrainAtlas.astro` — stage, paper UI, drawer styles
 - `src/components/atlas/brain-atlas.ts` — three.js viewer, picking, camera,
   topics, search, clipping
+- `src/components/atlas/tissue.ts` — outer fold refinement, surface texture and lighting
 - `src/components/atlas/sections.ts` — stencil caps and picking
 - `src/layouts/Base.astro` — document shell
 - `src/data/facts.ts` — verified personal facts
@@ -75,7 +78,7 @@ variables.
 
 The web-ready GLBs and `atlas.json` are committed. The page loads the surface
 pack (~668 KB) first and fetches the internal pack (~2.2 MB) only when the
-visitor selects an internal structure, opens a topic, slices, separates or fades the surface. No external CDN is used.
+visitor selects an internal structure, opens a topic, slices, separates or fades the surface.
 
 The 3D region meshes and base hierarchy come from the **Neurotorium 3D Brain
 Atlas** (Lundbeck Foundation), extracted for a research prototype. Read
@@ -83,3 +86,21 @@ Atlas** (Lundbeck Foundation), extracted for a research prototype. Read
 
 The Persian labels, short notes, reading layers, interface and code are original
 to this project.
+
+## Updating the atlas
+
+Each modeled entry in `atlas.json` has an overview (`description`), two
+expanded paragraphs (`detail` and `explore`), and a related structure code
+(`next`). Add topics to `layers` with an id, label, everyday example, note and
+region codes. The sheet reads the entire list.
+
+The tissue finish uses illustrative vessel patterns and a precomputed byte of
+ambient visibility per original surface vertex. After changing `surface.glb`,
+regenerate the committed `folds.bin` from the project root with Node dependencies
+installed and Python with numpy and embreex. This step is offline and optional
+for normal builds.
+
+```sh
+node scripts/surface.mjs | python scripts/bake.py
+npm test
+```

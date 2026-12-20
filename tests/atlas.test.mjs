@@ -13,10 +13,13 @@ const codes = new Set(regions.map((region) => region.code));
 test('every modeled structure has a distinct overview and expandable note', () => {
   assert.equal(codes.size, regions.length);
   for (const region of regions) {
-    for (const field of ['fa', 'description', 'detail']) {
+    for (const field of ['fa', 'description', 'detail', 'explore']) {
       assert.match(region[field], /\p{Script=Arabic}/u, region.code + ' ' + field);
     }
     assert.notEqual(region.description, region.detail);
+    assert.notEqual(region.explore, region.detail);
+    assert.notEqual(region.next, region.code);
+    assert.ok(codes.has(region.next));
   }
 });
 
@@ -37,9 +40,13 @@ for (const pack of ['surface', 'internal']) {
       '',
     );
     const found = new Set();
+    let vertices = 0;
     scene.traverse((node) => {
-      if (node.isMesh) found.add(node.parent.name);
+      if (!node.isMesh) return;
+      found.add(node.parent.name);
+      vertices += node.geometry.attributes.position.count;
     });
+    if (pack === 'surface') assert.equal((await asset('folds.bin')).length, vertices);
     const expected = regions
       .filter((region) => region.surface === (pack === 'surface'))
       .map((region) => region.code.replaceAll('.', ''));

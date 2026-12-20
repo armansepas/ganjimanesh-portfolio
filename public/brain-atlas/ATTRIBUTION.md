@@ -14,6 +14,17 @@ the models, obtain permission from the rights holder or replace the meshes with
 an openly licensed atlas (for example, an Allen Human Brain Atlas-derived mesh
 or a FreeSurfer/MNI surface released under a compatible licence).
 
+The atlas applies local fold smoothing, precomputed ambient visibility and
+procedural tissue shading. The small surface vessels are illustrative and
+do not represent a measured vascular map.
+
+## Specimen reference
+
+[`risd-brain.jpg`](risd-brain.jpg) is the unmodified preview of
+[Human Brain by RISD Nature Lab](https://sketchfab.com/3d-models/human-brain-06dd00c44ebd4b4c86475c6c5c33d500)
+under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+The optional Sketchfab embed displays the original scan separately.
+
 ## Persian content
 
 The Persian overviews, expanded notes and examples in `atlas.json` are
@@ -25,6 +36,13 @@ educational summaries. References for further reading include
   [brain arteries](https://www.ncbi.nlm.nih.gov/books/NBK549894/),
   [thalamus](https://www.ncbi.nlm.nih.gov/books/NBK542184/) and
   [cerebellum](https://www.ncbi.nlm.nih.gov/books/NBK538167/)
+
+Additional references for the expanded readings include
+[the cerebral hemispheres](https://www.ncbi.nlm.nih.gov/books/NBK549789/),
+[ventricular system](https://www.ncbi.nlm.nih.gov/books/NBK532932/),
+[brainstem](https://www.ncbi.nlm.nih.gov/books/NBK544297/),
+[basal ganglia](https://www.ncbi.nlm.nih.gov/books/NBK27905/) and
+[central nervous system](https://www.ncbi.nlm.nih.gov/books/NBK542179/).
 
 ## Software
 

@@ -53,25 +53,37 @@ const {
     </button>
   </div>
 
-  <div class="ba-tools">
+  <div class="ba-tools" role="group" aria-label="کنترل دوربین">
     <button data-zoom="0.83" aria-label="بزرگ‌نمایی">+</button>
     <button data-ba-reset-button aria-label="بازنشانی نمایش" title="بازنشانی نمایش">↺</button>
     <button data-zoom="1.2" aria-label="کوچک‌نمایی">−</button>
   </div>
-  <p class="ba-hint">برای چرخاندن بکشید · برای آشنایی با هر بخش روی آن بزنید</p>
   <p class="ba-credit">
     مدل پایه:
     <a href="https://neurotorium.org/tool/brain-atlas/" target="_blank" rel="noopener">Neurotorium</a>
   </p>
 
-  <div class="ba-layers-wrap">
-    <div class="ba-layers" data-ba-layers role="group" aria-label="مغز در زندگی روزمره"></div>
-  </div>
+  <button class="ba-topics" data-topics aria-expanded="false" aria-controls="atlas-panel">
+    <svg viewBox="0 0 20 12" width="14" height="9" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m3 10 7-7 7 7"/></svg>
+    <span>موضوع‌ها</span>
+  </button>
 
+  <dialog class="ba-specimen" data-specimen aria-label="اسکن سه‌بعدی نمونهٔ مغز انسان">
+    <form method="dialog">
+      <strong>اسکن مغز انسان</strong>
+      <button class="ba-close" aria-label="بازگشت به اطلس">×</button>
+    </form>
+    <img src="/brain-atlas/risd-brain.jpg" loading="lazy" alt="نمای جانبی اسکن مغز انسان از آزمایشگاه طبیعت مدرسهٔ طراحی رود آیلند" />
+    <div data-scan-frame></div>
+    <button class="ba-primary" data-play-scan>اجرای مدل سه‌بعدی در Sketchfab</button>
+    <p>این نمونه فقط برای مشاهده است. برای برش و بررسی ساختارها به اطلس برگردید.</p>
+    <a href="https://sketchfab.com/3d-models/human-brain-06dd00c44ebd4b4c86475c6c5c33d500" target="_blank" rel="noopener">مشاهده در Sketchfab · RISD Nature Lab</a>
+    <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>
+  </dialog>
 
   <div class="ba-hover" data-ba-hover hidden></div>
 
-  <aside class="ba-drawer" data-ba-drawer aria-label="اطلس مغز" hidden>
+  <aside id="atlas-panel" class="ba-drawer" data-ba-drawer aria-label="اطلس مغز" hidden>
     <div class="ba-drawer-inner" data-ba-drawer-body></div>
   </aside>
 
@@ -159,7 +171,7 @@ const {
     z-index: 1;
   }
   .ba.has-panel .ba-canvas { width: calc(100% - var(--panel) - 40px); }
-  .ba-head, .ba-actions, .ba-hint, .ba-credit, .ba-layers-wrap, .ba-tools {
+  .ba-head, .ba-actions, .ba-credit, .ba-topics, .ba-tools {
     position: absolute;
     z-index: 2;
   }
@@ -169,44 +181,43 @@ const {
   .ba-head h1 { font-size: clamp(34px, 4vw, 66px); font-weight: 850; letter-spacing: -.045em; line-height: 1.65; }
   .ba-sub { font-size: 14px; color: var(--color-ink-soft); }
   .ba-actions { top: 5%; left: var(--edge); }
-  .ba-actions, .ba-action, .ba-tools, .ba-layers { display: flex; align-items: center; gap: 8px; }
-  .ba-action, .ba-layer, .ba-tools button, .ba-primary {
-    background: #ffffff91;
-    border: 1px solid #314e462b;
-    border-radius: 24px;
+  .ba-actions, .ba-action, .ba-tools, .ba-topics {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ba-actions { gap: 18px; }
+  .ba-action, .ba-topics, .ba-tools button, .ba-primary {
+    background: transparent;
+    border: 0;
     cursor: pointer;
-    padding: 10px 18px;
+    color: var(--green);
+    padding: 8px 3px;
     font-size: 14px;
-    font-weight: 550;
-    transition: background .18s, color .18s;
+    font-weight: 540;
+    transition: color .18s;
   }
-  .ba-action:hover, .ba-layer:hover, .ba-tools button:hover { background: #e3ebe4; }
-  .ba-action--search, .ba-primary, .ba-layer[aria-pressed=true] {
-    background: var(--green);
-    color: white;
-    border-color: var(--green);
+  .ba-primary { font-weight: 700; }
+  .ba-action:hover, .ba-topics:hover, .ba-tools button:hover, .ba-primary:hover {
+    color: var(--color-red-pen);
   }
-  .ba-primary:hover, .ba-action--search:hover { background: #346960; }
   .ba-tools {
-    left: var(--edge);
-    top: 49%;
-    transform: translateY(-50%);
-    flex-direction: column;
-    border: 1px solid #314e462b;
-    background: #fffdf8dc;
-    border-radius: 26px;
-    padding: 4px;
-    gap: 2px;
+    right: var(--edge);
+    bottom: max(3%, env(safe-area-inset-bottom));
+    gap: 0;
+    direction: ltr;
   }
-  .ba-tools button { border: 0; background: none; width: 39px; height: 39px; padding: 0; font-size: 22px; }
-  .ba-hint, .ba-credit { color: var(--color-ink-soft); font-size: 12px; margin: 0; }
-  .ba-hint { bottom: 15%; left: 50%; transform: translateX(-50%); white-space: nowrap; pointer-events: none; }
-  .ba-credit { bottom: 4%; left: var(--edge); font-size: 11px; }
-  .ba-layers-wrap { bottom: 4%; inset-inline: 12%; text-align: center; }
-  .ba-layers { justify-content: center; }
-  .ba-layer { white-space: nowrap; padding: 9px 17px; }
-  .ba-more { color: var(--green); background: #e1ebe5; border-color: transparent; }
-  .ba.has-panel :is(.ba-actions,.ba-tools,.ba-hint,.ba-credit,.ba-layers-wrap,.ba-vignette) { display: none; }
+  .ba-tools button { width: 34px; height: 36px; padding: 0; font-size: 18px; color: #5a706a; }
+  .ba-credit { color: var(--color-ink-soft); margin: 0; bottom: 4%; left: var(--edge); font-size: 11px; }
+  .ba-topics {
+    bottom: max(3%, env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+    gap: 9px;
+    font-weight: 650;
+  }
+  .ba.has-panel :is(.ba-actions,.ba-credit,.ba-topics,.ba-vignette),
+  .ba.has-topics .ba-tools { display: none; }
   .ba.has-panel .ba-head { opacity: .6; }
   .ba.has-panel .ba-head h1 { font-size: 26px; }
   .ba.has-panel .ba-sub { display: none; }
@@ -216,8 +227,7 @@ const {
     inset: 20px auto 20px 20px;
     width: var(--panel);
     border-radius: 24px;
-    border: 1px solid #314e462b;
-    background: #fffdf8;
+    background: #f6f2e9;
     box-shadow: 0 14px 45px #453d2a12;
     opacity: 0;
     transform: translateX(-12px);
@@ -226,14 +236,43 @@ const {
   }
   .ba-drawer.is-open { opacity: 1; transform: none; }
   .ba-drawer-inner { height: 100%; overflow: auto; padding: 0 24px 28px; scrollbar-width: thin; }
-  .ba-drawer-head { position: sticky; top: 0; padding: 22px 0 10px; background: #fffdf8; z-index: 1; }
+  .ba-drawer-head { position: sticky; top: 0; padding: 22px 0 10px; background: #f6f2e9; z-index: 1; }
+  .ba-drawer-head .ba-eyebrow { margin: 4px 0 0; }
+  .ba-specimen {
+    width: min(94vw, 980px);
+    max-height: 94dvh;
+    background: #f6f2e9;
+    padding: 16px 20px;
+    color: var(--green);
+    border: 0;
+    border-radius: 18px;
+    font-size: 13px;
+  }
+  .ba-specimen::backdrop { background: #1427219c; }
+  .ba-specimen form { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .ba-specimen.playing :is(img, [data-play-scan]) { display: none; }
+  .ba-specimen img { width: 100%; max-height: 58dvh; object-fit: contain; }
+  .ba-specimen iframe { display: block; width: 100%; height: min(60dvh, 650px); border: 0; }
+  .ba-specimen a { display: inline-block; margin-left: 12px; }
+  .ba-sheet .ba-drawer-head { cursor: grab; touch-action: none; }
+  .ba-sheet .ba-drawer-head::before {
+    content: "";
+    position: absolute;
+    inset: 8px auto auto 50%;
+    transform: translateX(-50%);
+    width: 34px; height: 3px;
+    border-radius: 4px;
+    background: #214f4938;
+  }
+  .ba-topic-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px 36px; }
   .ba-topic {
+
     display: grid;
     gap: 5px;
     text-align: start;
     width: 100%;
     border: 0;
-    border-bottom: 1px solid #314e4621;
+
     background: none;
     padding: 14px 0;
     color: var(--color-ink-soft);
@@ -489,9 +528,8 @@ const {
     padding: 2px 0 4px;
     font-family: inherit;
     font-size: 12px;
-    color: var(--color-ink, #2a241c);
     text-decoration: none;
-    border-bottom: 1px solid rgba(42, 36, 28, 0.35);
+    color: var(--green);
     cursor: pointer;
   }
 
@@ -515,9 +553,9 @@ const {
 
   .ba-chip {
     padding: 5px 11px 6px;
-    border: 1px solid rgba(42, 36, 28, 0.28);
-    border-radius: 20px;
-    background: rgba(255, 255, 255, 0.18);
+    border: 0;
+    border-radius: 6px;
+    background: #214f490b;
     font-family: inherit;
     font-size: 13px;
     line-height: 1.75;
@@ -598,9 +636,9 @@ const {
   .ba-busy {
     position: absolute;
     z-index: 12;
-    inset-inline-start: 50%;
+    left: 50%;
     bottom: 18px;
-    translate: -50% 0;
+    transform: translateX(-50%);
     margin: 0;
     padding: 6px 12px;
     background: rgba(239, 230, 210, 0.92);
@@ -704,24 +742,17 @@ const {
 
   @media (max-width: 1100px) {
     .ba-credit { display: none; }
-    .ba-layers-wrap { inset-inline: 2%; }
-    .ba-layer { padding-inline: 12px; }
   }
   @media (max-width: 800px) {
     .ba-head { top: 18px; }
     .ba-head h1 { font-size: 30px; }
     .ba-kicker, .ba-sub { font-size: 12px; }
     .ba-actions { top: 18px; gap: 5px; }
-    .ba-action { padding: 8px 12px; font-size: 12px; }
+    .ba-action { padding: 8px 5px; font-size: 12px; }
     .ba-action--search { font-size: 0; gap: 0; padding: 10px; }
-    .ba-tools { flex-direction: row; left: 50%; top: auto; bottom: 21%; transform: translateX(-50%); }
-    .ba-tools button { height: 32px; }
-    .ba-hint { display: none; }
-    .ba-canvas { top: 15%; height: 58%; }
-    .ba-layers-wrap { bottom: 3%; }
-    .ba-layers { flex-wrap: wrap; gap: 6px; max-width: 390px; margin: auto; }
-    .ba-layer { font-size: 12px; padding: 7px 13px; }
-    .ba-vignette { bottom: 29%; }
+    .ba-canvas { top: 15%; height: 74%; }
+    .ba.has-panel .ba-tools { display: none; }
+    .ba-vignette { bottom: 21%; }
     .ba-drawer { inset: auto 0 0; width: 100%; height: 53%; border-radius: 22px 22px 0 0; transform: translateY(15px); }
     .ba.has-panel .ba-canvas { width: 100%; top: 0; height: 47%; }
     .ba.has-panel .ba-head { display: none; }
@@ -729,36 +760,56 @@ const {
     .ba-control { padding-block: 10px; }
   }
   @media (max-width: 420px) {
-    .ba-action { padding-inline: 9px; }
+    .ba-action { padding-inline: 4px; }
     .ba-head h1 { font-size: 26px; }
-    .ba-layers { max-width: 338px; }
-    .ba-layer { padding: 6px 10px; }
     .ba-kicker svg { width: 22px; }
     .ba-kicker { gap: 5px; font-size: 11px; }
   }
   @media (max-width: 365px) {
     .ba { --edge: 12px; }
     .ba-actions { top: 12px; }
-    .ba-action { padding-inline: 8px; font-size: 11px; }
+    .ba-action { padding-inline: 4px; font-size: 11px; }
     .ba-action--search { font-size: 0; }
     .ba-action svg { width: 13px; }
     .ba-kicker { font-size: 10px; }
   }
   @media (max-height: 620px) {
-    .ba-tools { bottom: 19%; }
     .ba-head .ba-sub, .ba-hint { display: none; }
-    .ba-layers-wrap { bottom: 1%; }
-    .ba-layer { padding-block: 5px; }
   }
   @media (max-height: 500px) and (orientation: landscape) {
     .ba { min-height: 340px; --panel: min(340px, 46vw); }
     .ba-head, .ba-actions { top: 10px; }
     .ba-head h1 { font-size: 22px; }
     .ba-canvas { top: 3%; height: 83%; }
-    .ba-tools { left: 12px; bottom: 20%; transform: none; flex-direction: column; }
-    .ba-layers { max-width: none; }
-    .ba-layer { font-size: 11px; padding: 6px 9px; }
     .ba-drawer { inset: 8px auto 8px 8px; width: var(--panel); height: auto; border-radius: 16px; }
     .ba.has-panel .ba-canvas { width: calc(100% - var(--panel) - 16px); height: 100%; }
+  }
+  .ba .ba-drawer.ba-sheet {
+    inset: auto 0 0 0; margin-inline: auto;
+    width: min(100%, 1050px);
+    height: min(46dvh, 430px);
+    transform: translateY(100%);
+    border-radius: 24px 24px 0 0;
+    box-shadow: 0 -12px 48px #3524130d;
+    transition: transform .27s ease, opacity .2s;
+  }
+  .ba .ba-sheet.is-open { transform: translateY(0); }
+  .ba.has-panel.has-topics .ba-canvas { width: 100%; height: calc(100% - min(46dvh, 430px)); top: 0; }
+  .ba-sheet .ba-drawer-inner { padding-inline: clamp(20px,4vw,52px); }
+  .ba-sheet .ba-drawer-head { padding: 22px 0 10px; margin-bottom: 6px; }
+  .ba-sheet .ba-drawer-title { font-size: 20px; }
+  .ba-sheet-content { display: grid; grid-template-columns: 1.3fr 1fr; gap: 38px; }
+  .ba-sheet-content .ba-list-label { margin-top: 12px; }
+  .ba-return { display:flex; flex-wrap: wrap; gap: 14px; justify-content: flex-start; margin-top: 20px; }
+  .ba-return button { font-size: 12px; color: var(--color-ink-soft); }
+  @media (max-width: 800px) {
+    .ba-topic-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4px 22px; }
+    .ba-sheet-content { display: block; }
+    .ba-tools button { width: 30px; }
+    .ba-topics { font-size: 13px; }
+  }
+  @media (max-width: 500px) {
+    .ba-topic-grid { display: block; }
+    .ba-topic { padding: 10px 0; gap: 2px; }
   }
 </style>
