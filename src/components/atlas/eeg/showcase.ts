@@ -118,7 +118,7 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
     atlas.goal.theta = step >= 3 ? lesson.view : 1.08;
     atlas.goal.phi = step === 2 ? 0.76 : 1.15;
     atlas.goal.radius =
-      atlas.home.radius * (step === 0 && !prepared ? 1.03 : step === 2 ? 1.54 : 1.34);
+      atlas.fitRadius * (step === 0 && !prepared ? 1.03 : step === 2 ? 1.54 : 1.34);
     atlas.invalidate();
   }
   function close() {

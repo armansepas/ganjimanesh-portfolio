@@ -281,6 +281,7 @@ export class BrainAtlas {
 
   cam: CamState = { target: new THREE.Vector3(), radius: 6, theta: 1.2, phi: 1.2 };
   goal: CamState = { target: new THREE.Vector3(), radius: 6, theta: 1.2, phi: 1.2 };
+  fitRadius = 4.8;
   home: CamState = { target: new THREE.Vector3(), radius: 4.8, theta: 1.22, phi: 1.2 };
   hasInteracted = false;
 
@@ -581,7 +582,7 @@ export class BrainAtlas {
     const widthRadius = 1.35 / (tan * Math.max(aspect, 0.35));
     const radius = Math.max((aspect < 0.85 ? 1.06 : 1) * heightRadius, widthRadius, 3.3);
     this.home.target.set(0, 0, 0);
-    this.home.radius = clamp(
+    this.fitRadius = clamp(
       radius *
         (this.enabled.has('nerves')
           ? 1.45
@@ -593,17 +594,27 @@ export class BrainAtlas {
       3.3,
       13,
     );
+    // Leave room around the hero (about 40% of the viewport height).
+    // On tall screens, constrain its width instead. Detail views keep their
+    // own tighter fit so a change to the hero never shrinks isolated regions.
+    this.home.radius = Math.max(this.fitRadius, 2.47 / tan, 1.64 / (tan * Math.max(aspect, 0.35)));
     this.home.theta = 1.29;
     this.home.phi = 1.16;
     if (this.showingHead) {
       this.home.target.set(-0.02, -0.85, 0.05);
       this.home.radius = Math.max(2.76 / tan, 2.04 / (tan * aspect));
+      this.fitRadius = this.home.radius;
       this.home.theta = 0.18;
       this.home.phi = 1.53;
     }
     if (!this.hasInteracted) {
       copyCam(this.home, this.goal);
     }
+  }
+
+  private get spreadRadius() {
+    const expanded = this.fitRadius * (this.showingHead ? 3.9 : 2.57);
+    return THREE.MathUtils.lerp(this.home.radius, expanded, this.spread);
   }
 
   resetCamera(animate = true) {
@@ -839,7 +850,7 @@ export class BrainAtlas {
       // Keep a lateral reading view for cortical patches; flying into the
       // medial surface would put the camera inside the cortex.
       this.goal.target.set(0, 0, 0);
-      this.goal.radius = this.home.radius * (0.97 + this.spread * 1.57);
+      this.goal.radius = this.fitRadius * (0.97 + this.spread * 1.57);
       this.hasInteracted = true;
       this.invalidate();
       return;
@@ -854,8 +865,8 @@ export class BrainAtlas {
     this.goal.target.copy(this.isolated ? sphere.center : target);
     this.invalidate();
     this.goal.radius = this.isolated
-      ? clamp(sphere.radius * this.home.radius, 0.45, 9)
-      : this.home.radius;
+      ? clamp(sphere.radius * this.fitRadius, 0.45, 9)
+      : this.fitRadius;
     this.hasInteracted = true;
   }
 
@@ -1395,7 +1406,7 @@ export class BrainAtlas {
     }
     if (wasHead !== this.showingHead) {
       copyCam(this.home, this.goal);
-      this.goal.radius *= 1 + this.spread * (this.showingHead ? 2.9 : 1.57);
+      this.goal.radius = this.spreadRadius;
     }
     this.rescaleSlice();
     if (!enabled) return;
@@ -1614,7 +1625,7 @@ export class BrainAtlas {
       this.spread = Number(spread.value);
       update();
       this.hasInteracted = true;
-      this.goal.radius = this.home.radius * (1 + this.spread * (this.showingHead ? 2.9 : 1.57));
+      this.goal.radius = this.spreadRadius;
     };
     const cut = (axis: number, value: number) => {
       const align = this.sliceValue === 1 || axis !== this.sliceAxis;
