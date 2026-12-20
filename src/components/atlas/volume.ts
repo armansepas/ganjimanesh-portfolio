@@ -20,14 +20,25 @@ export async function loadVolume() {
   return texture;
 }
 
-// Use the same voxel coordinates for cap hit testing and GPU sampling.
+// Register the MRI to the intact atlas. Each separated part undoes its translation.
 const scale = new THREE.Vector3(77, 70, 68);
 const origin = new THREE.Vector3(0, 96.5, 75.5);
+
 const maskThreshold = 0.18;
 
 export function insideVolume(volume: THREE.Data3DTexture, point: THREE.Vector3) {
   const { data, width, height, depth } = volume.image;
   const coord = new THREE.Vector3(Math.abs(point.x), point.z, point.y).multiply(scale).add(origin);
+  // Three clamps edge texels. Reject points beyond the scan instead of
+  // stretching the final row of brainstem tissue into the background.
+  if (
+    coord.y < -0.5 ||
+    coord.z < -0.5 ||
+    coord.x > width - 0.5 ||
+    coord.y > height - 0.5 ||
+    coord.z > depth - 0.5
+  )
+    return false;
   coord.clamp(new THREE.Vector3(), new THREE.Vector3(width - 1, height - 1, depth - 1));
   const { x, y, z } = coord.clone().floor();
   const index = x + width * (y + height * z);
@@ -82,6 +93,7 @@ export function sectionMaterial() {
         vec3 mm = point.xzy * scaleMM;
         mm.x = abs(mm.x);
         vec3 uv = (mm + origin + .5) / vec3(textureSize(volume, 0));
+        if (any(lessThan(uv,vec3(0.))) || any(greaterThan(uv,vec3(1.)))) discard;
         float t = texture(volume, uv).r;
         // Recover local contrast in the averaged template at a fixed 2 mm
         // radius, independent of zoom and slice direction.
@@ -110,14 +122,16 @@ export function sectionMaterial() {
       }
 
       void main() {
-        vec3 color = base;
-
+        // Keep the cut closed while the volume loads or if it is unavailable.
+        vec3 p = atlasPosition * 190.;
+        float grain = fract(sin(dot(floor(p), vec3(12.9898,78.233,36.17))) * 43758.5453);
+        vec3 color = vec3(.54,.235,.16) * (.88 + .12 * grain + .045 * sin(p.x + sin(p.z) + p.y));
         if (useVolume) {
           vec4 slice = specimen(atlasPosition);
-          color = slice.rgb;
           if (slice.a < ${maskThreshold}) discard;
-          if (highlight) color = mix(color, base, .53);
+          color = slice.rgb;
         }
+        if (highlight) color = mix(color, base, .19) * 1.13;
         gl_FragColor = vec4(color * lightLevel, 1.);
         #include <colorspace_fragment>
       }

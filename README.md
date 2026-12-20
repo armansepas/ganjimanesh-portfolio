@@ -124,8 +124,10 @@ npm test
 
 ## Tissue sections
 
-Cutting the tissue model loads the 805 KiB compressed ICBM 152 template once.
-The renderer samples the volume at the position of the cutting plane. The
+The first cut in any appearance loads the 805 KiB compressed ICBM 152 template once.
+The intact brain uses a continuous MRI section across lobe boundaries. Separated
+pieces sample the same volume in their original coordinates, with a stencil
+for each cut outline. A temporary tissue texture covers loading or failure. The
 «نمایش کامل ساختارهای درونی» toggle cuts only the outer shell to expose
 the intact internal meshes. Region picks follow the 3D meshes, not MRI
 segmentation. Template alignment and tissue coloring are illustrative.

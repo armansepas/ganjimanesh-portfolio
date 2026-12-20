@@ -7,7 +7,6 @@ import { insideVolume, loadVolume, sectionMaterial } from './volume';
 export class Sections {
   private volume?: THREE.Data3DTexture;
   status: 'idle' | 'loading' | 'ready' | 'failed' = 'idle';
-  private useVolume = false;
   open = false;
 
   reset() {
@@ -56,7 +55,7 @@ export class Sections {
     cap.renderOrder = 1;
     // A discarded pixel outside the template mask never applies stencilZPass.
     cap.onAfterRender = (renderer) => {
-      if (this.useVolume) renderer.clearStencil();
+      if (cap.material.stencilFunc !== THREE.AlwaysStencilFunc) renderer.clearStencil();
     };
     group.add(
       new THREE.Mesh(mesh.geometry, this.back),
@@ -80,11 +79,12 @@ export class Sections {
     for (const [mesh, group] of this.groups) {
       if (!group.visible || group.userData.pickOrder <= order) continue;
       const [back, front, face] = group.children;
-      if (this.useVolume && this.volume) {
+      if (this.volume) {
         const offset = (face as THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>).material
           .uniforms.offset.value;
         if (!insideVolume(this.volume, point.clone().sub(offset))) continue;
       }
+
       hits.length = 0;
       back.raycast(raycaster, hits);
       const exits = hits.length;
@@ -105,22 +105,20 @@ export class Sections {
     renderer: THREE.WebGLRenderer,
     camera: THREE.Camera,
     meshes: THREE.Mesh[],
-    tissue: boolean,
     spread: number,
     lightLevel: number,
+    fullSurface: boolean,
   ) {
-    this.useVolume = tissue && !!this.volume;
     // With no separation every region samples the same volume coordinates.
     // Accumulate the stencil once and shade just one plane, then highlight
     // the active region independently. Separated pieces need local offsets.
-    const batch = this.useVolume && spread === 0;
+    const batch = spread === 0;
     let lastFace: THREE.Object3D | undefined;
     const box = new THREE.Box3();
     for (const [order, mesh] of meshes.entries()) {
       const material = mesh.material as THREE.MeshMatcapMaterial;
       const visible =
-        !this.open &&
-        !(tissue && !this.volume) &&
+        !!material.clippingPlanes &&
         material.visible &&
         material.opacity === 1 &&
         box.setFromObject(mesh).intersectsPlane(this.plane);
@@ -132,9 +130,11 @@ export class Sections {
       group ??= this.create(mesh, order);
       group.visible = true;
       const highlight = material.userData.highlight;
+      const continuous = batch && fullSurface && !!this.volume && !highlight;
       group.renderOrder = order + (batch && highlight ? meshes.length : 0);
       const [back, front, face] = group.children;
       for (const surface of [back, front]) {
+        surface.visible = !continuous;
         surface.matrixAutoUpdate = false;
         surface.matrix.copy(mesh.matrixWorld);
         surface.matrixWorldNeedsUpdate = true;
@@ -144,12 +144,15 @@ export class Sections {
       const cap = face as THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>;
       this.plane.coplanarPoint(cap.position);
       cap.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), this.plane.normal);
+      // The full MRI provides continuous tissue across seams between lobes.
+      // Restrict isolated parts and highlights to their own stencil.
+      cap.material.stencilFunc = continuous ? THREE.AlwaysStencilFunc : THREE.NotEqualStencilFunc;
       const uniforms = cap.material.uniforms;
       uniforms.base.value.copy(material.color).multiplyScalar(0.84);
-      uniforms.lightLevel.value = tissue ? lightLevel : 1;
-      uniforms.useVolume.value = this.useVolume;
+      uniforms.lightLevel.value = lightLevel;
+      uniforms.useVolume.value = !!this.volume;
       uniforms.volume.value = this.volume ?? null;
-      uniforms.highlight.value = material.userData.highlight;
+      uniforms.highlight.value = highlight;
       uniforms.offset.value.setFromMatrixPosition(mesh.matrixWorld).sub(mesh.userData.restWorld);
     }
     if (lastFace) lastFace.visible = true;

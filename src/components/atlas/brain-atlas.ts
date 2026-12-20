@@ -584,6 +584,8 @@ class BrainAtlas {
       this.cam.target.z + this.cam.radius * sinPhi * Math.cos(this.cam.theta),
     );
     this.camera.lookAt(this.cam.target);
+    // The camera belongs to the main scene, but the section pass renders first.
+    this.camera.updateMatrixWorld();
     this.renderer.clear();
     if (this.sliceValue < 1) {
       this.modelRoot.updateMatrixWorld();
@@ -591,9 +593,9 @@ class BrainAtlas {
         this.renderer,
         this.camera,
         this.pickables,
-        this.appearance === 'tissue',
         this.spread,
-        this.tissue.light.value,
+        this.appearance === 'tissue' ? this.tissue.light.value : 1,
+        !this.isolated && !this.activeLayer && this.surfaceOpacity === 1,
       );
     }
     this.renderer.render(this.scene, this.camera);
@@ -607,7 +609,7 @@ class BrainAtlas {
 
   applyMaterials() {
     if (this.sliceValue === 1) this.sections.reset();
-    if (this.sliceValue < 1 && this.appearance === 'tissue' && !this.sections.open) {
+    if (this.sliceValue < 1) {
       void this.sections.prepare(() => {
         this.updateSectionNote();
         this.invalidate();
@@ -785,7 +787,7 @@ class BrainAtlas {
   updateSectionNote() {
     const note = this.root.querySelector<HTMLElement>('[data-section-note]');
     if (!note) return;
-    note.hidden = this.sliceValue === 1 || this.appearance !== 'tissue' || this.sections.open;
+    note.hidden = this.sliceValue === 1;
     note.textContent =
       this.sections.status === 'failed'
         ? 'بافت برش بارگیری نشد. برای تلاش دوباره برش را ببندید و باز کنید.'
