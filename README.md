@@ -111,9 +111,13 @@ Each modeled entry in `atlas.json` has an overview (`description`), two
 expanded paragraphs (`detail` and `explore`), and a related structure code
 (`next`). Each topic in `layers` has an `id`, Persian `group`, `label`, everyday
 `example`, overview (`note`), expandable `detail` and modeled region `codes`.
-Include an HTTPS `source` for clinical readings. Optional `aliases` support
+Add the English title (`english`) and translated opening question (`exampleEn`)
+for the EN tooltip. Include an HTTPS `source` for clinical readings. Optional `aliases` support
 alternate names. The sheet searches these alongside group and structure names.
 The same codes drive the 3D view and links back from each structure.
+The dotted terms in Persian readings use the atlas structure names and the
+additional vocabulary in `src/components/atlas/glossary.ts`. Hover, focus or
+tap to read an English equivalent. Escape dismisses a translation first.
 
 After the first render, the assembled tissue view loads a compressed Colin 27
 cortical sheet (~1.9 MB) with approximate region labels. Closed base meshes

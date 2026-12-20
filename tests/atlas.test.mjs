@@ -17,6 +17,7 @@ test('every modeled structure has a distinct overview and expandable note', () =
     for (const field of ['fa', 'description', 'detail', 'explore']) {
       assert.match(region[field], /\p{Script=Arabic}/u, region.code + ' ' + field);
     }
+    assert.match(region.name, /[a-zA-Z]/, region.code);
     assert.notEqual(region.description, region.detail);
     assert.notEqual(region.explore, region.detail);
     assert.notEqual(region.next, region.code);
@@ -30,6 +31,8 @@ test('topics link to modeled structures', () => {
     for (const field of ['label', 'group', 'example', 'note', 'detail']) {
       assert.match(layer[field], /\p{Script=Arabic}/u, layer.id + ' ' + field);
     }
+    assert.match(layer.english, /[A-Za-z]/, layer.id);
+    assert.match(layer.exampleEn, /[A-Za-z].+\?$/, layer.id);
     assert.notEqual(layer.detail, layer.note);
     assert.ok(layer.codes.length >= 2, layer.id);
     assert.equal(new Set(layer.codes).size, layer.codes.length);

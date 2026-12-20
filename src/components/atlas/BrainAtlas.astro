@@ -82,6 +82,7 @@ const {
     <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>
   </dialog>
 
+  <div class="ba-english-tip" data-english-tip id="ba-translation" role="tooltip" lang="en" dir="ltr" hidden></div>
   <div class="ba-hover" data-ba-hover hidden></div>
 
   <aside id="atlas-panel" class="ba-drawer" data-ba-drawer aria-label="اطلس مغز" hidden>
@@ -502,6 +503,52 @@ const {
     line-height: 1.55;
   }
 
+  .ba-detail-title, .ba-drawer-title:has(.ba-en) {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    text-wrap: balance;
+  }
+  .ba-en {
+    flex: none;
+    background: transparent;
+    border: 0;
+    padding: 4px;
+    vertical-align: middle;
+    color: var(--color-blue-pen);
+    font-size: 12px;
+    font-weight: 650;
+    cursor: help;
+  }
+  .ba-term, .ba-en {
+    text-decoration: underline dotted #35736b99;
+    text-underline-offset: .3em;
+    cursor: help;
+  }
+  .ba-term:hover, .ba [data-english][aria-describedby] { color: var(--color-red-pen); }
+  .ba-english-tip {
+    position: fixed;
+    z-index: 40;
+    max-width: min(310px, calc(100vw - 20px));
+    padding: 9px 14px;
+    background: #203d38;
+    color: #fffaf0;
+    border-radius: 9px;
+    text-align: left;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.55;
+    pointer-events: none;
+    box-shadow: 0 6px 18px #162e2921;
+  }
+  .ba-english-tip span {
+    display: block;
+    font-size: 13px;
+    margin-top: 5px;
+    color: #e2e8e1;
+    font-weight: 400;
+  }
+
   .ba-latin {
     margin: 2px 0 20px;
     font-family: inherit;
@@ -825,6 +872,7 @@ const {
     .ba-topics { font-size: 13px; }
   }
   @media (max-width: 500px) {
+    .ba-sheet .ba-drawer-title { font-size: 17px; }
     .ba-topic-grid { display: block; }
     .ba-topic { padding: 10px 0; gap: 2px; }
   }

@@ -21,7 +21,9 @@
       ],
       "example": "در مهمانی چطور صدای یک نفر را میان چند گفت‌وگو دنبال می‌کنید؟",
       "detail": "در یک مهمانی، دنبال کردن صدای یک دوست و برگشتن ناگهانی به سمت صدای شکستن لیوان دو نوع جهت‌دهی توجه‌اند. در اولی هدف شما و در دومی برجستگی رویداد نقش بیشتری دارد. جای لوب آهیانه را با کولیکولوس فوقانی که در جهت‌گیری چشم‌ها سهم دارد مقایسه کنید.",
-      "group": "توجه و کارکردهای اجرایی"
+      "group": "توجه و کارکردهای اجرایی",
+      "english": "Attention",
+      "exampleEn": "How do you follow one person’s voice at a party when several conversations are going on?"
     },
     {
       "id": "adhd",
@@ -37,7 +39,9 @@
       ],
       "source": "https://www.nimh.nih.gov/health/publications/attention-deficit-hyperactivity-disorder-what-you-need-to-know",
       "aliases": "ای دی اچ دی کم توجهی بیش فعالی تکانشگری",
-      "group": "توجه و کارکردهای اجرایی"
+      "group": "توجه و کارکردهای اجرایی",
+      "english": "Attention-deficit/hyperactivity disorder (ADHD)",
+      "exampleEn": "Why might someone spend hours absorbed in a game yet keep getting up when trying to start a short assignment?"
     },
     {
       "id": "add",
@@ -52,7 +56,9 @@
       ],
       "source": "https://health.clevelandclinic.org/add-vs-adhd",
       "aliases": "ADHD inattentive ای دی دی کم توجهی بدون بیش فعالی حواس پرتی",
-      "group": "توجه و کارکردهای اجرایی"
+      "group": "توجه و کارکردهای اجرایی",
+      "english": "ADHD, predominantly inattentive presentation (formerly called ADD)",
+      "exampleEn": "How can a student sit quietly and still miss several steps in a teacher’s instructions?"
     },
     {
       "id": "sustained",
@@ -68,7 +74,9 @@
       ],
       "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4288604/",
       "aliases": "عدم تمرکز مشکل تمرکز نقص توجه کم خوابی",
-      "group": "توجه و کارکردهای اجرایی"
+      "group": "توجه و کارکردهای اجرایی",
+      "english": "Sustained attention and distractibility",
+      "exampleEn": "You’ve reached the bottom of the page but can’t recall the last few lines. When did you lose the thread?"
     },
     {
       "id": "working-memory",
@@ -82,7 +90,9 @@
       ],
       "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10008902/",
       "aliases": "حافظه فعال working memory",
-      "group": "توجه و کارکردهای اجرایی"
+      "group": "توجه و کارکردهای اجرایی",
+      "english": "Working memory",
+      "exampleEn": "When you add up the prices of three items in your head, where do you keep the running total?"
     },
     {
       "id": "inhibition",
@@ -97,7 +107,9 @@
       ],
       "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8802939/",
       "aliases": "کنترل تکانه بازداری پاسخ بیش فعالی",
-      "group": "توجه و کارکردهای اجرایی"
+      "group": "توجه و کارکردهای اجرایی",
+      "english": "Impulsivity and response inhibition",
+      "exampleEn": "You’re about to tap Send when you notice the wrong recipient. How do you stop your finger?"
     },
     {
       "id": "switching",
@@ -112,7 +124,9 @@
       ],
       "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9363301/",
       "aliases": "چندوظیفگی کارکرد اجرایی multitasking",
-      "group": "توجه و کارکردهای اجرایی"
+      "group": "توجه و کارکردهای اجرایی",
+      "english": "Cognitive flexibility and task switching",
+      "exampleEn": "Why do you need to reread a few lines of your report after replying to a message?"
     },
     {
       "id": "regulation",
@@ -129,7 +143,9 @@
       ],
       "example": "چه چیزی کمک می‌کند پیش از فرستادن یک پاسخ تند مکث کنید؟",
       "detail": "وقتی پیش از پاسخ به یک پیام ناراحت‌کننده مکث می‌کنید، چند کار رخ می‌دهد. تغییرات بدنتان را حس می‌کنید، هدف گفت‌وگو را به یاد می‌آورید و جملهٔ دیگری را انتخاب می‌کنید. در مدل از اینسولا شروع کنید و بعد به قشر پیش‌پیشانی بروید.",
-      "group": "توجه و کارکردهای اجرایی"
+      "group": "توجه و کارکردهای اجرایی",
+      "english": "Self-regulation",
+      "exampleEn": "What helps you pause before sending an angry reply?"
     },
     {
       "id": "anxiety",
@@ -145,7 +161,9 @@
       ],
       "detail": "پیش از اعلام نتیجه، صدای هر پیام چند معنی ممکن دارد. بعد از اعلام نتیجه، همان صدا ممکن است دیگر ضربان قلب را تغییر ندهد. برای دنبال کردن این تفاوت، بادامه و اینسولا را در مدل پیدا کنید و نقش یادگیری اهمیت نشانه را با احساس تغییرات بدن مقایسه کنید.",
       "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4276319/",
-      "group": "هیجان و سلامت روان"
+      "group": "هیجان و سلامت روان",
+      "english": "Anxiety",
+      "exampleEn": "Why does every phone notification catch your attention while you’re waiting to hear back after an interview?"
     },
     {
       "id": "stress",
@@ -160,7 +178,9 @@
         "1.1.6.5.0"
       ],
       "detail": "اگر صدای ناگهانی بشنوید، ممکن است پیش از پیدا کردن منبع صدا بدنتان آمادهٔ حرکت شود. پاسخ هورمونی زمان بیشتری می‌برد. در مدل هستهٔ مجاور بطنی را در هیپوتالاموس پیدا کنید و از آنجا به هیپوفیز بروید تا بخشی از مسیر پیام هورمونی را ببینید.",
-      "group": "هیجان و سلامت روان"
+      "group": "هیجان و سلامت روان",
+      "english": "Stress",
+      "exampleEn": "How does your body prepare to give a speech?"
     },
     {
       "id": "emotion",
@@ -176,7 +196,9 @@
       ],
       "example": "چرا یک قطعه موسیقی می‌تواند حالتان را عوض کند؟",
       "detail": "تپش قلب پیش از اجرا و تپش قلب پس از دویدن ممکن است شبیه باشند. مغز برای تفسیر این حس از زمینه، تجربهٔ قبلی و هدف کنونی استفاده می‌کند. در مدل فاصلهٔ اینسولا، که با حس درونی بدن ارتباط دارد، تا هیپوتالاموس را بررسی کنید.",
-      "group": "هیجان و سلامت روان"
+      "group": "هیجان و سلامت روان",
+      "english": "Emotion",
+      "exampleEn": "How can a piece of music change your mood?"
     },
     {
       "id": "depression",
@@ -191,7 +213,9 @@
       ],
       "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11220350/",
       "aliases": "بی انگیزگی خلق آنهدونیا depression",
-      "group": "هیجان و سلامت روان"
+      "group": "هیجان و سلامت روان",
+      "english": "Depression and anhedonia",
+      "exampleEn": "Can you still enjoy seeing a friend while finding it hard to plan a visit?"
     },
     {
       "id": "ocd",
@@ -207,7 +231,9 @@
       ],
       "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8536398/",
       "aliases": "وسواس اجباری",
-      "group": "هیجان و سلامت روان"
+      "group": "هیجان و سلامت روان",
+      "english": "Obsessive-compulsive disorder (OCD)",
+      "exampleEn": "Why does checking the lock again sometimes ease your doubts for only a moment?"
     },
     {
       "id": "ptsd",
@@ -223,7 +249,9 @@
       ],
       "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9682920/",
       "aliases": "تروما ضربه روانی آسیب روانی",
-      "group": "هیجان و سلامت روان"
+      "group": "هیجان و سلامت روان",
+      "english": "Post-traumatic stress disorder (PTSD)",
+      "exampleEn": "How can a familiar smell or sound bring back a sense of danger even when you’re somewhere safe?"
     },
     {
       "id": "memory",
@@ -240,7 +268,9 @@
       ],
       "example": "چطور به خاطر می‌آورید دیروز کلید را کجا گذاشتید؟",
       "detail": "برای پیدا کردن جای پارک ماشین، رنگ ستون را به طبقه و مسیر ورود پیوند می‌دهید. هیپوکامپ در ساختن این خاطرهٔ وابسته به زمینه سهم دارد. با انتخاب فورنیکس می‌توانید یکی از مسیرهایی را ببینید که هیپوکامپ را به نواحی عمقی از جمله اجسام پستانی متصل می‌کند.",
-      "group": "یادگیری و رفتار"
+      "group": "یادگیری و رفتار",
+      "english": "Memory",
+      "exampleEn": "How do you remember where you left your keys yesterday?"
     },
     {
       "id": "dyslexia",
@@ -256,7 +286,9 @@
       ],
       "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4258132/",
       "aliases": "دیسلکسیا اختلال یادگیری خواندن dyslexia",
-      "group": "یادگیری و رفتار"
+      "group": "یادگیری و رفتار",
+      "english": "Dyslexia",
+      "exampleEn": "Why might a child tell a story beautifully yet struggle to read the words in that same story?"
     },
     {
       "id": "reward",
@@ -272,7 +304,9 @@
       ],
       "example": "چرا بعد از شنیدن صدای پیام، سراغ گوشی می‌روید؟",
       "detail": "پاداش غیرمنتظره اطلاعات تازه‌ای دربارهٔ محیط می‌دهد. اگر یک نشانه بارها پیش از پاداش بیاید، پاسخ بخشی از نورون‌های دوپامینی می‌تواند به زمان دیدن نشانه منتقل شود. همین تفاوت میان نتیجهٔ واقعی و انتظار قبلی به تغییر پیش‌بینی بعدی کمک می‌کند.",
-      "group": "یادگیری و رفتار"
+      "group": "یادگیری و رفتار",
+      "english": "Reward",
+      "exampleEn": "Why do you reach for your phone when you hear a notification?"
     },
     {
       "id": "habits",
@@ -287,7 +321,9 @@
       ],
       "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5795357/",
       "aliases": "عادت سازی",
-      "group": "یادگیری و رفتار"
+      "group": "یادگیری و رفتار",
+      "english": "Habits and automatic behavior",
+      "exampleEn": "Why might you turn toward work out of habit even on a day off?"
     },
     {
       "id": "decision",
@@ -302,7 +338,9 @@
         "4.2.3.0.0"
       ],
       "detail": "فرض کنید مسیر کوتاه گاهی در ترافیک می‌ماند، اما زمان مسیر طولانی قابل پیش‌بینی است. اگر دیرتان شده باشد، ارزش ثبات زمان تغییر می‌کند. تجربهٔ سفرهای قبلی و هزینهٔ تأخیر در کنار هم روی انتخاب امروز اثر دارند.",
-      "group": "یادگیری و رفتار"
+      "group": "یادگیری و رفتار",
+      "english": "Decision-making",
+      "exampleEn": "Would you choose a small reward today or a larger one next week?"
     },
     {
       "id": "language",
@@ -317,7 +355,9 @@
       ],
       "example": "چطور از میان چند صدای پیوسته، واژه‌ها را تشخیص می‌دهید؟",
       "detail": "شنیدن یک واژه و پیدا کردن آن هنگام صحبت کردن دو درخواست متفاوت از شبکهٔ زبان‌اند. هنگام شنیدن، الگوی صدا باید به معنا پیوند بخورد. برای پاسخ دادن، انتخاب واژه و ترتیب حرکت‌های گفتاری هم لازم است. نواحی پیشانی و گیجگاهی در هر دو فرایند با هم کار می‌کنند.",
-      "group": "یادگیری و رفتار"
+      "group": "یادگیری و رفتار",
+      "english": "Language",
+      "exampleEn": "How do you pick out individual words in a continuous stream of speech?"
     },
     {
       "id": "rhythm",
@@ -333,7 +373,9 @@
       ],
       "example": "چرا بعد از سفر به منطقهٔ زمانی دیگر، هنوز به وقت خانه خواب‌آلود می‌شوید؟",
       "detail": "پس از سفر طولانی ممکن است خسته باشید، اما در ساعت محلی خواب به چشمتان نیاید. فشار خواب با مدت بیداری بیشتر می‌شود، در حالی که ساعت شبانه‌روزی هنوز با زمان قبلی هماهنگ است. هستهٔ فوق کیاسمایی با دریافت اطلاعات نوری به تنظیم این زمان‌بندی کمک می‌کند.",
-      "group": "یادگیری و رفتار"
+      "group": "یادگیری و رفتار",
+      "english": "Sleep and circadian rhythms",
+      "exampleEn": "Why do you still feel sleepy at your usual bedtime back home after traveling to a different time zone?"
     },
     {
       "id": "migraine",
@@ -349,7 +391,9 @@
       ],
       "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3858400/",
       "aliases": "سردرد هاله بینایی migraine",
-      "group": "مغز و بیماری‌های عصبی"
+      "group": "مغز و بیماری‌های عصبی",
+      "english": "Migraine and aura",
+      "exampleEn": "Why do some people see shimmering lines before a headache while others never do?"
     },
     {
       "id": "epilepsy",
@@ -365,7 +409,9 @@
       ],
       "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9197919/",
       "aliases": "تشنج کانونی دژاوو epilepsy",
-      "group": "مغز و بیماری‌های عصبی"
+      "group": "مغز و بیماری‌های عصبی",
+      "english": "Temporal lobe epilepsy",
+      "exampleEn": "Why does the sequence of events before and during a seizure matter when evaluating it?"
     },
     {
       "id": "parkinson",
@@ -381,7 +427,9 @@
       ],
       "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5008231/",
       "aliases": "رعشه لرزش Parkinson",
-      "group": "مغز و بیماری‌های عصبی"
+      "group": "مغز و بیماری‌های عصبی",
+      "english": "Parkinson’s disease",
+      "exampleEn": "Why might everyday movements like fastening buttons become slower or smaller?"
     },
     {
       "id": "alzheimer",
@@ -396,7 +444,9 @@
       ],
       "source": "https://www.nia.nih.gov/health/what-happens-brain-alzheimers-disease",
       "aliases": "زوال عقل دمانس فراموشی Alzheimer",
-      "group": "مغز و بیماری‌های عصبی"
+      "group": "مغز و بیماری‌های عصبی",
+      "english": "Alzheimer’s disease and episodic memory",
+      "exampleEn": "How can someone describe a memory from years ago yet struggle to recall this morning’s conversation?"
     },
     {
       "id": "movement",
@@ -412,7 +462,9 @@
         "1.1.6.4.2.1"
       ],
       "detail": "بار اول که یک ملودی را می‌نوازید، هر انگشت را جداگانه هدایت می‌کنید. با تمرین، بخش‌هایی از توالی روان‌تر می‌شوند. قشر پیش‌حرکتی را برای آماده‌سازی توالی، مخچه را برای اصلاح خطا و پوتامن را برای یادگیری الگوهای تمرین‌شده در مدل دنبال کنید.",
-      "group": "حواس و حرکت"
+      "group": "حواس و حرکت",
+      "english": "Movement",
+      "exampleEn": "How do you type without looking at the keys?"
     },
     {
       "id": "pain",
@@ -428,7 +480,9 @@
       ],
       "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9606166/",
       "aliases": "درد مزمن حس پیکری pain",
-      "group": "حواس و حرکت"
+      "group": "حواس و حرکت",
+      "english": "Pain and body perception",
+      "exampleEn": "How can you describe both exactly where it hurts and how much it bothers you?"
     },
     {
       "id": "vision",
@@ -444,7 +498,9 @@
         "1.1.3.1.0"
       ],
       "detail": "هر نیمکره اطلاعات نیمهٔ مقابل میدان دید را از هر دو چشم دریافت می‌کند. برای دیدن چگونگی این تقسیم، کیاسما را پیدا کنید. سپس راه بینایی را تا هستهٔ ژنیکولات جانبی و از آنجا تشعشع بینایی را تا پشت مغز دنبال کنید.",
-      "group": "حواس و حرکت"
+      "group": "حواس و حرکت",
+      "english": "Vision",
+      "exampleEn": "When you look at a word, which path does the signal from your eyes follow?"
     },
     {
       "id": "hearing",
@@ -459,7 +515,9 @@
         "1.1.4.6.0"
       ],
       "detail": "وقتی کسی از سمت چپ صدایتان می‌کند، صدا با اختلاف بسیار کمی در زمان و شدت به دو گوش می‌رسد. مقایسهٔ این نشانه‌ها از ساقهٔ مغز آغاز می‌شود. در مدل مسیر شنوایی را از مغز میانی تا هستهٔ ژنیکولات میانی و سپس قشر شنوایی دنبال کنید.",
-      "group": "حواس و حرکت"
+      "group": "حواس و حرکت",
+      "english": "Hearing",
+      "exampleEn": "How do you tell the sound of a bell from the sound of rain?"
     }
   ],
   "regions": [
@@ -1724,7 +1782,7 @@
         {
           "id": 86,
           "code": "4.2.0.0.0",
-          "name": "Brain stem: Mesencephalon",
+          "name": "Brain stem: Midbrain",
           "fa": "مغز میانی",
           "latin": "mesencephalon",
           "kind": "3d structure ",
@@ -1897,7 +1955,7 @@
     {
       "id": 50,
       "code": "1.1.5.0.0",
-      "name": "ماده سفید زیرقشری",
+      "name": "Subcortical white matter",
       "fa": "ماده سفید زیرقشری",
       "latin": "",
       "kind": "matter",
@@ -2170,7 +2228,7 @@
             {
               "id": 75,
               "code": "3.2.1.0.0",
-              "name": "Hypothalamus: Mammilary body",
+              "name": "Hypothalamus: Mammillary body",
               "fa": "جسم پستانی (مامیلاری)",
               "latin": "corpus mammillare",
               "kind": "3d structure ",
@@ -2408,7 +2466,7 @@
     {
       "id": 1,
       "code": "0.0.0.0.0",
-      "name": "پوسته مغز",
+      "name": "Cerebral cortex",
       "fa": "پوسته مغز",
       "latin": "",
       "kind": "3d structure",
@@ -2705,7 +2763,7 @@
             {
               "id": 46,
               "code": "1.1.9.0.0",
-              "name": "Basal ganglia: Basal nucleus",
+              "name": "Basal nucleus of Meynert",
               "fa": "هسته قاعد‌ه‌ای (میینرت)",
               "latin": "nucleus basalis telencephali",
               "kind": "3d structure ",

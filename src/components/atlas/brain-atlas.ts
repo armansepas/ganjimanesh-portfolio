@@ -1,3 +1,4 @@
+import { annotateReadings, englishName, EnglishTooltip } from './glossary';
 import { anatomy, Overlays, regionLayer, tissueColor, type Layer } from './layers';
 import { Tissue } from './tissue';
 // Interactive brain atlas for the portfolio.
@@ -31,6 +32,8 @@ export type Region = {
 type ReadingLayer = {
   id: string;
   label: string;
+  english: string;
+  exampleEn: string;
   example: string;
   note: string;
   detail: string;
@@ -288,9 +291,12 @@ class BrainAtlas {
   hoverPoint: { x: number; y: number } | null = null;
 
   clock = new THREE.Clock();
+  private english: EnglishTooltip;
+  private annotate?: ReturnType<typeof annotateReadings>;
 
   constructor(root: HTMLElement) {
     this.root = root;
+    this.english = new EnglishTooltip(root);
     this.canvas = root.querySelector<HTMLCanvasElement>('[data-ba-canvas]')!;
     this.renderer = new THREE.WebGLRenderer({
       canvas: this.canvas,
@@ -342,6 +348,7 @@ class BrainAtlas {
         });
       };
       walk(this.data.regions);
+      this.annotate = annotateReadings(this.meshRegions);
 
       await this.loadSurface();
       this.root.classList.add('is-ready');
@@ -895,13 +902,16 @@ class BrainAtlas {
         .toLowerCase()
         .replace(/ي/g, 'ی')
         .replace(/ك/g, 'ک')
-        .replace(/[\s\u200c\u064b-\u065f-]/g, '');
+        .replace(/[\s\u200c\u064b-\u065f\/-]/g, '');
     const entries = this.layers.map((layer) => {
-      const names = layer.codes.map((code) => this.byCode.get(code)?.fa);
+      const names = layer.codes.flatMap((code) => {
+        const region = this.byCode.get(code);
+        return region ? [region.fa, englishName(region)] : [];
+      });
       return {
         button: this.root.querySelector<HTMLButtonElement>(`[data-topic="${layer.id}"]`)!,
-        terms: [layer.label, layer.aliases || '', layer.group, ...names].map((term) =>
-          normalize(term || ''),
+        terms: [layer.label, layer.english, layer.aliases || '', layer.group, ...names].map(
+          (term) => normalize(term || ''),
         ),
       };
     });
@@ -930,6 +940,8 @@ class BrainAtlas {
     this.root.classList.toggle('has-topics', sheet);
     this.root.querySelector('[data-topics]')?.setAttribute('aria-expanded', String(sheet));
     body.innerHTML = html;
+    if (body.querySelector('[data-english]')) this.annotate?.(body);
+    this.english.bind(body);
     if (sheet) {
       const header = body.querySelector<HTMLElement>('.ba-drawer-head')!;
       header.onpointerdown = (event) => {
@@ -997,6 +1009,7 @@ class BrainAtlas {
   }
 
   closeDrawer() {
+    this.english.hide();
     const drawer = this.root.querySelector<HTMLElement>('[data-ba-drawer]');
     if (!drawer || drawer.hidden) return;
     drawer.classList.remove('is-open');
@@ -1166,6 +1179,11 @@ class BrainAtlas {
     });
   }
 
+  private englishMarker(english: string, example = '') {
+    return `<button type="button" class="ba-en" data-english="${this.esc(english)}"
+      data-example="${this.esc(example)}" aria-label="معادل انگلیسی" dir="ltr">EN</button>`;
+  }
+
   openDetail(region: Region, topic: ReadingLayer | null) {
     const layers = this.layers.filter((item) => item.codes.includes(region.code || ''));
     const path = this.displayPath(region);
@@ -1176,7 +1194,7 @@ class BrainAtlas {
         <button class="ba-close" data-ba-close type="button" aria-label="بستن">×</button>
       </div>
       ${topic ? `<button class="ba-text-button" data-topic="${topic.id}">بازگشت به ${this.esc(topic.label)}</button>` : ''}
-      <h2 class="ba-detail-title">${this.esc(region.fa)}</h2>
+      <h2 class="ba-detail-title">${this.esc(region.fa)} ${this.englishMarker(englishName(region))}</h2>
       ${region.latin ? `<p class="ba-latin" dir="ltr">${this.esc(region.latin)}</p>` : ''}
       <p class="ba-desc">${this.esc(region.description)}</p>
       <details class="ba-reading"><summary>بیشتر بخوانید</summary>
@@ -1220,7 +1238,7 @@ class BrainAtlas {
       <div class="ba-drawer-head">
         <div>
           <button class="ba-text-button" data-all>همهٔ موضوع‌ها</button>
-          <h2 class="ba-drawer-title">${this.esc(layer.label)}</h2>
+          <h2 class="ba-drawer-title">${this.esc(layer.label)} ${this.englishMarker(layer.english, layer.exampleEn)}</h2>
         </div>
         <button class="ba-close" data-ba-close type="button" aria-label="بستن">×</button>
       </div>
@@ -1676,6 +1694,7 @@ class BrainAtlas {
       ?.addEventListener('click', () => this.resetAll());
 
     window.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && this.english.hide()) return;
       if (specimen.open) return;
       const target = event.target as HTMLElement | null;
       if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) {
