@@ -141,8 +141,6 @@
   left: var(--edge);
   bottom: 4vh;
   overflow: auto;
-  scrollbar-width: thin;
-  scrollbar-gutter: stable;
   width: calc(var(--desk) - var(--edge));
   padding: 0 clamp(18px, 2.6vw, 42px) 22px;
   background: #f2eee4;

@@ -281,7 +281,7 @@ const mirror = 'translate(32 0) scale(-1 1)';
     overflow: hidden;
   }
   .ba-drawer.is-open { opacity: 1; transform: none; }
-  .ba-drawer-inner { height: 100%; overflow: auto; padding: 0 24px 28px; scrollbar-width: thin; }
+  .ba-drawer-inner { height: 100%; overflow: auto; padding: 0 24px 28px; }
   .ba-drawer-head { position: sticky; top: 0; padding: 22px 0 10px; background: #f6f2e9; z-index: 1; }
   .ba-drawer-head .ba-eyebrow { margin: 4px 0 0; }
   .ba-specimen {
@@ -656,11 +656,9 @@ const mirror = 'translate(32 0) scale(-1 1)';
 
   .ba-control[hidden] { display: none; }
   .ba-drawer-inner:has(.ba-anatomy) {
-    scrollbar-width: none;
     overscroll-behavior: contain;
     overflow-anchor: none;
   }
-  .ba-drawer-inner:has(.ba-anatomy)::-webkit-scrollbar { display: none; }
   .ba-anatomy summary {
     display: flex;
     align-items: center;
