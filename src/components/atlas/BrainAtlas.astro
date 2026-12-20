@@ -654,11 +654,91 @@ const {
   }
 
   .ba-control[hidden] { display: none; }
-  .ba-anatomy summary { cursor: pointer; font-size: 14px; color: var(--green); font-weight: 620; }
-  .ba-anatomy summary b { margin-inline-start: 6px; }
-  .ba-layer-choice { display: flex; align-items: center; gap: 10px; padding: 7px 0; font-size: 13px; cursor: pointer; }
-  .ba-layer-choice:first-of-type { margin-top: 8px; }
-  .ba-layer-choice input { width: 16px; height: 16px; accent-color: var(--green); margin: 0; }
+  .ba-drawer-inner:has(.ba-anatomy) {
+    scrollbar-width: none;
+    overscroll-behavior: contain;
+    overflow-anchor: none;
+  }
+  .ba-drawer-inner:has(.ba-anatomy)::-webkit-scrollbar { display: none; }
+  .ba-anatomy summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    list-style: none;
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--green);
+    font-weight: 620;
+  }
+  .ba-anatomy summary::-webkit-details-marker { display: none; }
+  .ba-anatomy summary::after {
+    content: "";
+    margin-inline: auto 13px;
+    width: 7px;
+    height: 7px;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: translateY(-2px) rotate(45deg);
+  }
+  .ba-anatomy[open] summary::after { transform: translateY(2px) rotate(225deg); }
+  .ba-anatomy summary b:not(:empty) {
+    min-width: 21px;
+    text-align: center;
+    font-size: 12px;
+    line-height: 21px;
+    font-weight: 600;
+    background: #f6e6da;
+    border-radius: 50%;
+  }
+  .ba-layer-choice {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 44px;
+    margin-inline: -8px;
+    padding: 6px 8px;
+    border-radius: 10px;
+    color: var(--color-ink-soft);
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .ba-layer-choice:first-of-type { margin-top: 9px; }
+  .ba-layer-choice:has(:checked) { color: var(--green); }
+  @media (hover: hover) {
+    .ba-layer-choice:hover { background: #214f490a; }
+  }
+  .ba-layer-choice input {
+    appearance: none;
+    flex: none;
+    margin: 0;
+    width: 36px;
+    height: 21px;
+    padding: 3px;
+    border: 0;
+    border-radius: 20px;
+    background: #b3bab1;
+    cursor: pointer;
+  }
+  .ba-layer-choice input::before {
+    content: "";
+    display: block;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: #fffbef;
+    box-shadow: 0 1px 3px #1f362840;
+  }
+  .ba-layer-choice input:checked { background: var(--green); }
+  .ba-layer-choice input:checked::before { transform: translateX(-15px); }
+  @media (prefers-reduced-motion: no-preference) {
+    .ba-layer-choice input { transition: background-color .18s; }
+    .ba-layer-choice input::before { transition: transform .18s ease-out; }
+  }
+  @media (forced-colors: active) {
+    .ba-layer-choice input { appearance: auto; }
+    .ba-layer-choice input::before { display: none; }
+  }
   .ba-anatomy .ba-control { padding: 8px 0; border: 0; }
   .ba-anatomy small:not([hidden]) { display: block; line-height: 1.85; }
   .ba-control {

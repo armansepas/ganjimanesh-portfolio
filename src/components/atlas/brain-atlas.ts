@@ -1361,11 +1361,16 @@ export class BrainAtlas {
         <button class="ba-text-button" data-scan>مشاهدهٔ اسکن واقعی مغز ↗</button>
       </div>
       <details class="ba-control ba-anatomy" ${this.enabled.size ? 'open' : ''}>
-        <summary>لایه‌های آناتومی <b data-count></b></summary>
+        <summary>
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+            <path d="m2 6 8-4 8 4-8 4zM2 10l8 4 8-4M2 14l8 4 8-4"/>
+          </svg>
+          لایه‌های آناتومی <b data-count></b>
+        </summary>
         ${Object.entries(anatomy)
           .map(
             ([key, label]) =>
-              `<label class="ba-layer-choice"><input type="checkbox" data-anatomy="${key}">${label}</label>`,
+              `<label class="ba-layer-choice">${label}<input type="checkbox" role="switch" data-anatomy="${key}"></label>`,
           )
           .join('')}
         <label class="ba-control" data-bone-control hidden>
