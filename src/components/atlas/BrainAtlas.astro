@@ -247,9 +247,6 @@ const mirror = 'translate(32 0) scale(-1 1)';
     transition: color .18s;
   }
   .ba-primary { font-weight: 700; }
-  .ba-action:hover, .ba-topics:hover, .ba-tools button:hover, .ba-primary:hover {
-    color: var(--color-red-pen);
-  }
   .ba-tools {
     right: var(--edge);
     bottom: max(3%, env(safe-area-inset-bottom));
@@ -331,8 +328,7 @@ const mirror = 'translate(32 0) scale(-1 1)';
   .ba-topic[hidden] { display: none; }
   .ba-sheet [data-topic-group] h3 { margin: 12px 0 0; color: var(--color-red-pen); font-size: 13px; }
   .ba-topic strong { font-size: 16px; color: var(--green); }
-  .ba-topic:hover strong, .ba-example { color: var(--color-red-pen); }
-  .ba-example { display: block; line-height: 1.9; margin: 14px 0; }
+  .ba-example { color: var(--color-red-pen); display: block; line-height: 1.9; margin: 14px 0; }
   .ba-reading { margin-bottom: 20px; border-block: 1px solid #314e4621; padding: 12px 0; }
   .ba-reading summary { color: var(--green); font-weight: 650; font-size: 14px; cursor: pointer; }
   .ba-reading p { margin-top: 12px; }
@@ -404,11 +400,6 @@ const mirror = 'translate(32 0) scale(-1 1)';
     font-size: 22px;
     line-height: 1;
     cursor: pointer;
-  }
-
-  .ba-close:hover,
-  .ba-back:hover {
-    color: var(--color-red-pen, #b23a2b);
   }
 
   .ba-back {
@@ -486,10 +477,6 @@ const mirror = 'translate(32 0) scale(-1 1)';
     line-height: 1.75;
   }
 
-  .ba-entry:hover .ba-entry-fa {
-    color: var(--color-red-pen, #b23a2b);
-  }
-
   .ba-entry-fa {
     font-size: 13px;
     line-height: 1.85;
@@ -527,10 +514,6 @@ const mirror = 'translate(32 0) scale(-1 1)';
     background: none;
     text-align: start;
     cursor: pointer;
-  }
-
-  .ba-group-label--button:hover {
-    color: var(--color-ink, #2a241c);
   }
 
   .ba-empty {
@@ -571,7 +554,7 @@ const mirror = 'translate(32 0) scale(-1 1)';
     cursor: help;
   }
   .ba-term { text-underline-offset: calc(.3em + 2px); }
-  .ba-term:hover, .ba [data-english][aria-describedby] { color: var(--color-red-pen); }
+  .ba [data-english][aria-describedby] { color: var(--color-red-pen); }
   .ba-english-tip {
     position: fixed;
     z-index: 40;
@@ -631,11 +614,6 @@ const mirror = 'translate(32 0) scale(-1 1)';
     cursor: pointer;
   }
 
-  .ba-text-button:hover {
-    color: var(--color-red-pen, #b23a2b);
-    border-color: currentColor;
-  }
-
   .ba-list-label {
     margin: 26px 0 10px;
     font-size: 10.5px;
@@ -659,11 +637,6 @@ const mirror = 'translate(32 0) scale(-1 1)';
     line-height: 1.75;
     color: var(--color-ink, #2a241c);
     cursor: pointer;
-  }
-
-  .ba-chip:hover {
-    border-color: var(--color-red-pen, #b23a2b);
-    color: var(--color-red-pen, #b23a2b);
   }
 
   .ba-drawer-foot {
@@ -737,9 +710,6 @@ const mirror = 'translate(32 0) scale(-1 1)';
   }
   .ba-layer-choice:first-of-type { margin-top: 9px; }
   .ba-layer-choice:has(:checked) { color: var(--green); }
-  @media (hover: hover) {
-    .ba-layer-choice:hover { background: #214f490a; }
-  }
   .ba-layer-choice input {
     appearance: none;
     flex: none;
@@ -820,6 +790,28 @@ const mirror = 'translate(32 0) scale(-1 1)';
   .ba-segment button[aria-pressed='true'] {
     color: var(--color-red-pen, #b23a2b);
     background: #f6e6da;
+  }
+
+  @media (hover: hover) {
+    .ba :is(.ba-action, .ba-topics, .ba-primary, .ba-close, .ba-back, .ba-tree-toggle,
+      .ba-group-label--button, .ba-tools button, .ba-sub button, .ba-text-button,
+      .ba-term, .ba-en, .ba-reading summary, .ba-anatomy summary, a):hover:not(:disabled),
+    .ba-topic:enabled:hover strong,
+    .ba-entry:enabled:hover .ba-entry-fa {
+      color: var(--color-red-pen);
+    }
+    .ba .ba-action.ba-eeg:enabled:hover { color: var(--green); }
+    .ba-layer-choice:hover { background: #214f490a; }
+    .ba-chip:enabled:hover,
+    .ba-segment button:enabled:hover:not([aria-pressed='true']) {
+      color: var(--green);
+      background: #214f4917;
+    }
+    .ba.is-magnified :is(.ba-actions button, .ba-tools button, .ba-topics):enabled:hover {
+      background: #f9f6eedb;
+      border-radius: 8px;
+      color: var(--green);
+    }
   }
 
   /* ——— status ——————————————————————————————————————— */
