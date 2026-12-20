@@ -62,7 +62,7 @@
   padding: 7px 10px;
   color: var(--green);
 }
-.lab button:hover {
+.lab button:where(:enabled:not(.lab-next)):hover {
   color: var(--color-red-pen);
 }
 .lab button:disabled {
