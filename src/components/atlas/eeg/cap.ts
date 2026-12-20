@@ -1,8 +1,8 @@
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import * as THREE from 'three';
 
-// Simplified scalp envelope in the atlas world frame. The head is omitted
-// to keep the cortex visible. Positions illustrate the 10–20 layout.
+// Simplified scalp envelope in the atlas world frame. A separate fit is used
+// when the optional portrait is visible. Positions illustrate the 10–20 layout.
 const up = new THREE.Vector3(0, 1, 0);
 function point(x: number, z: number) {
   const r = Math.hypot(x, z);

@@ -84,7 +84,18 @@ test('the cut volume contains its license and changing T1 signal on all three ax
   }
 });
 
-for (const pack of ['veins', 'cranium']) {
+for (const pack of [
+  'veins',
+  'cranium',
+  'cervical',
+  'eyes',
+  'faceMuscles',
+  'facialBones',
+  'jaw',
+  'neckMuscles',
+  'optic',
+  'teeth',
+]) {
   test(pack + ' decodes with normals for surface lighting', async () => {
     const bytes = await asset(pack + '.glb');
     const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -97,7 +108,7 @@ for (const pack of ['veins', 'cranium']) {
       if (!node.isMesh) return;
       const { position, normal, color } = node.geometry.attributes;
       assert.equal(normal?.count, position.count);
-      if (pack === 'cranium') assert.equal(color?.count, position.count);
+      if (pack !== 'veins') assert.equal(color?.count, position.count);
       vertices += position.count;
     });
     assert.ok(vertices > 0);
@@ -128,4 +139,16 @@ test('the detailed cortex maps to the atlas and carries normals, fold shading an
   });
   assert.deepEqual(found, new Set(expected));
   assert.ok(triangles > 300000 && triangles < 350000);
+});
+
+test('portrait surface is a complete ring grid with face and vault in atlas bounds', async () => {
+  const bytes = await asset('portrait.bin');
+  assert.equal(bytes.length, 209 * 240 * 3 * 2);
+  const surface = new Int16Array(bytes.buffer, bytes.byteOffset, bytes.length / 2);
+  for (let row = 0; row < 209; row++) {
+    const center = (row * 240 + 120) * 3;
+    assert.ok(surface[center + 2] > surface[center - 358]);
+    if (row) assert.ok(surface[center + 1] > surface[center - 719]);
+  }
+  assert.ok((await asset('portrait.webp')).length > 10000);
 });

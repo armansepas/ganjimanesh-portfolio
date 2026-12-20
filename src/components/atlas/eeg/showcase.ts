@@ -32,6 +32,8 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
     surfaceOpacity: atlas.surfaceOpacity,
     hasInteracted: atlas.hasInteracted,
   };
+  const layerOpacity = atlas.overlays.opacity;
+  atlas.overlays.opacity = new Map();
   const previousGoal = { ...atlas.goal, target: atlas.goal.target.clone() };
   const light = atlas.tissue.light.value,
     open = atlas.sections.open;
@@ -47,6 +49,7 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
       <div class="lab-label" data-caption role="status"></div>
       <div class="lab-layers">
         <label hidden data-cap-control>کدری کلاه<input type="range" min="0" max="100" value="58" data-opacity aria-label="کدری کلاه"></label>
+        <button data-portrait aria-pressed="false">چهره</button>
         <button data-inside>نمای درون مغز</button>
         <button data-center aria-label="بازنشانی زاویهٔ دید">↺</button>
       </div>
@@ -103,6 +106,14 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
 
   function recenter() {
     atlas.hasInteracted = true;
+    if (atlas.showingHead) {
+      atlas.goal.target.copy(atlas.home.target);
+      atlas.goal.theta = step === 2 ? 0.48 : 0.17;
+      atlas.goal.phi = step === 2 ? 0.94 : 1.47;
+      atlas.goal.radius = atlas.home.radius;
+      atlas.invalidate();
+      return;
+    }
     atlas.goal.target.set(0, 0, 0);
     atlas.goal.theta = step >= 3 ? lesson.view : 1.08;
     atlas.goal.phi = step === 2 ? 0.76 : 1.15;
@@ -121,6 +132,7 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
     root.classList.remove('has-lab');
     atlas.lab = undefined;
     Object.assign(atlas, saved);
+    atlas.overlays.opacity = layerOpacity;
     atlas.sections.open = open;
     atlas.tissue.light.value = light;
     atlas.resize();
@@ -134,8 +146,32 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
     cap.opacity(+opacity.value / 100);
     atlas.invalidate();
   };
+  const portrait = get('[data-portrait]');
+  const setPortrait = (on: boolean) => {
+    if (on) atlas.enabled.add('face').add('neck');
+    else atlas.enabled.clear();
+    portrait.setAttribute('aria-pressed', String(on));
+    cap.group.scale.set(on ? 1.13 : 1, on ? 1.19 : 1, on ? 1.2 : 1);
+    cap.group.position.z = on ? 0.09 : 0;
+    atlas.updateHome();
+    atlas.applyMaterials();
+    recenter();
+  };
+  portrait.onclick = async () => {
+    if (atlas.showingHead) return setPortrait(false);
+    portrait.disabled = true;
+    try {
+      await Promise.all([atlas.overlays.load('face'), atlas.overlays.load('neck')]);
+      if (!closed) setPortrait(true);
+    } catch {
+      portrait.textContent = 'تلاش دوباره';
+    } finally {
+      portrait.disabled = false;
+    }
+  };
   const inside = get('[data-inside]');
   inside.onclick = async () => {
+    if (atlas.showingHead) setPortrait(false);
     if (atlas.surfaceOpacity === 1) {
       inside.disabled = true;
       const loaded = await atlas.ensureInternal();
@@ -264,7 +300,7 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
       1,
       'قرار دادن کلاه ثبت',
       `
-      <p>ابتدا کارشناس هدف ثبت را توضیح می‌دهد و اندازهٔ سر و جای الکترودها را بررسی می‌کند. در این نمایش، سر و صورت حذف شده‌اند تا مغز زیر کلاه دیده شود.</p>
+      <p>ابتدا کارشناس هدف ثبت را توضیح می‌دهد و اندازهٔ سر و جای الکترودها را بررسی می‌کند. با دکمهٔ «چهره» می‌توانید جای کلاه روی سر را ببینید یا چهره را برای بررسی مغز پنهان کنید.</p>
       <p>الکترودها روی پوست سر قرار می‌گیرند و اختلاف ولتاژ را دریافت می‌کنند. برای دیدن زیر کلاه، کدری آن را با لغزنده تغییر دهید.</p>
       ${next('آماده‌سازی الکترودها')}`,
     );

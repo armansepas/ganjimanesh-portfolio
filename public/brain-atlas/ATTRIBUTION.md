@@ -96,3 +96,22 @@ from the [Nilearn conversion](https://github.com/nilearn/nilearn/blob/main/nilea
 See [McGill copyright and permission notice](MNI-LICENSE.txt), also included
 in the compressed volume. The warm palette is illustrative. The average MRI
 and the selectable meshes are different sources with approximate alignment.
+
+## Head and neck
+
+The additional facialBones, jaw, teeth, cervical, eyes, optic, faceMuscles
+and neckMuscles GLBs adapt **BodyParts3D, © The Database Center for Life
+Science** from the [same v3.0 mirror](https://github.com/Kevin-Mattheus-Moerman/BodyParts3D/tree/2c83c698788cff57f6317bddcf712e7acfbea7d8).
+Each of these adapted GLBs is distributed under
+[CC Attribution-ShareAlike 2.1 Japan](https://creativecommons.org/licenses/by-sa/2.1/jp/).
+The selected FMA identifiers are listed in scripts/head.py. Meshes were
+transformed, combined, shaded, simplified and compressed. Neck muscles
+were trimmed at the lower edge of the display. The visible teeth are a
+selection of permanent teeth. Iris and pupil coloring is illustrative.
+
+The portrait uses a synthetic texture based on two supplied photographs,
+with facial relief estimated from that texture using MediaPipe Face
+Landmarker. Profile depth, ears, scalp, hair and neck are approximations.
+The cervical cord, roots, carotid and jugular paths are schematic.
+Internal anatomy and EEG recordings do not describe the person portrayed.
+The face and neck are surface models. Only the brain uses MRI slice data.

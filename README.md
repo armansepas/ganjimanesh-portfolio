@@ -166,3 +166,18 @@ small binary files are committed. To regenerate them from the published
 EDFs, run `python scripts/eeg.py` with Python 3. An optional argument selects
 an existing local EDF cache directory. The recording files stay separate
 from the illustrative 3D cues. No device access or patient data is required.
+
+## Optional head and neck
+
+Open «نمایش و برش» → «لایه‌های آناتومی» and scroll to «چهره و سر» or
+«گردن و نخاع». Each new switch loads its layer on demand and reveals an
+opacity slider. The EEG demonstration has its own «چهره» switch. The
+portrait texture is a generated likeness. Like any client asset, it is
+publicly retrievable when deployed, even when its switch is off.
+
+The generated files are committed with the app. To regenerate geometry,
+use Python with NumPy, trimesh, embreex, shapely and gltfpack on PATH
+for `python scripts/head.py <stl-cache-dir>`. For portrait relief use
+NumPy, SciPy, Pillow, MediaPipe and `python scripts/portrait.py <path-to-face_landmarker.task>`
+with the [float16 face landmarker model](https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task).
+See [asset credits and limitations](public/brain-atlas/ATTRIBUTION.md).

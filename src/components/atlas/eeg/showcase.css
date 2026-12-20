@@ -483,3 +483,18 @@
 .lab-options button:nth-child(4n) {
   grid-area: 2 / 2;
 }
+@media (max-width: 420px) {
+  .lab-layers {
+    gap: 3px;
+    font-size: 11px;
+  }
+  .lab-layers label:not([hidden]) {
+    gap: 4px;
+  }
+  .lab-layers input {
+    width: 16vw;
+  }
+  .lab-layers button {
+    padding-inline: 4px;
+  }
+}
