@@ -352,11 +352,19 @@ export class BrainAtlas {
       this.annotate = annotateReadings(this.meshRegions);
 
       await this.loadSurface();
-      this.root.classList.add('is-ready');
-      this.root.classList.remove('is-loading');
+      const initial = this.byCode.get(location.hash.slice(1));
+      if (initial?.model && !initial.surface) await this.ensureInternal();
       this.applyMaterials();
       this.readHash();
-      void this.loadCortex().catch((error) => console.warn('Using base cortical surface', error));
+
+      // Direct links can change the canvas bounds by opening a drawer.
+      // Render with the final camera before removing the loading overlay.
+      this.resize();
+      copyCam(this.goal, this.cam);
+      cancelAnimationFrame(this.frame);
+      this.animate();
+      this.root.classList.add('is-ready');
+      this.root.classList.remove('is-loading');
     } catch (error) {
       console.error(error);
       this.fail();
@@ -371,11 +379,15 @@ export class BrainAtlas {
   }
 
   async loadSurface() {
-    const [gltf, folds] = await Promise.all([
+    const [gltf, folds, cortex] = await Promise.all([
       this.loader.loadAsync('/brain-atlas/surface.glb'),
       fetch('/brain-atlas/folds.bin')
         .then((r) => (r.ok ? r.arrayBuffer() : null))
         .catch(() => null),
+      this.loader.loadAsync('/brain-atlas/cortex.glb').catch((error) => {
+        console.warn('Using base cortical surface', error);
+        return null;
+      }),
     ]);
     const object = gltf.scene;
     object.updateMatrixWorld(true);
@@ -400,16 +412,13 @@ export class BrainAtlas {
       this.tissue.prepare(mesh, values);
       cursor += count;
     }
+    if (cortex) {
+      this.modelRoot.add(cortex.scene);
+      this.modelRoot.updateMatrixWorld(true);
+      this.registerObject(cortex.scene, true, true);
+    }
     this.updateHome();
     this.resetCamera(false);
-  }
-
-  private async loadCortex() {
-    const { scene } = await this.loader.loadAsync('/brain-atlas/cortex.glb');
-    this.modelRoot.add(scene);
-    this.modelRoot.updateMatrixWorld(true);
-    this.registerObject(scene, true, true);
-    this.applyMaterials();
   }
 
   async ensureInternal(): Promise<boolean> {
@@ -508,10 +517,6 @@ export class BrainAtlas {
       this.regionMaterials.set(code, materials);
       this.pickables.push(mesh);
     });
-
-    if (surface) {
-      this.root.querySelector('[data-ba-loading-text]')?.replaceChildren();
-    }
   }
 
   findRegionRoot(mesh: THREE.Mesh, scene: THREE.Object3D, code: string) {

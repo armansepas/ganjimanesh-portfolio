@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { cases, bandPower, compare } from '../src/components/atlas/eeg/recordings.ts';
+import { cases, bandPower, compare, decodeRecording } from '../src/components/atlas/eeg/recordings.ts';
 
 test('band power rejects DC and recovers the mean square of a 10 Hz waveform', () => {
   const signal = Float32Array.from(
@@ -37,7 +37,9 @@ for (const lesson of cases) {
     const data = new Float32Array(bytes.buffer, bytes.byteOffset, bytes.byteLength / 4);
     assert.equal(data.length, 8 * lesson.rate * lesson.channels.length);
     assert.ok(data.every(Number.isFinite));
+    const result = compare(decodeRecording(lesson, data).windows);
     for (const i of [0, 1]) {
+      assert.ok(Math.abs(result.power[i] - expected[lesson.id][i]) < 0.005);
       const start = (i * data.length) / 2;
       const power = bandPower(
         data.subarray(start, start + lesson.rate * 4),

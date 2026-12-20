@@ -1,0 +1,38 @@
+---
+import { readFileSync } from 'node:fs';
+import { cases, compare, decodeRecording, source } from '../atlas/eeg/recordings';
+
+const format = new Intl.NumberFormat('fa-IR', {maximumFractionDigits: 2});
+---
+<h2>از ثبت سیگنال تا مقایسهٔ دو وضعیت</h2>
+<p>الکترودهای روی پوست سر اختلاف پتانسیل الکتریکی را ثبت می‌کنند. در تحلیل کمی می‌توان پرسید در یک کانال مشخص چه مقدار از توان سیگنال در یک بازهٔ فرکانسی قرار دارد. مثلاً در اولین نمونه، توان آلفا را در کانال پس‌سری هنگام باز و بسته بودن چشم‌ها می‌سنجیم.</p>
+<p>برای هر وضعیت، یک قطعهٔ چهارثانیه‌ای را به چهار بخش یک‌ثانیه‌ای تقسیم کرده‌ایم. عدد کنار هر نوار میانگین توان این چهار بخش بر حسب میکروولت مربع است. دو قطعه لزوماً پشت سر هم ثبت نشده‌اند. طول نوارها فقط درون همان جفت قابل مقایسه است.</p>
+<p>پلک زدن، فعالیت عضلات و انتخاب زمان نمونه می‌توانند نتیجه را تغییر دهند. برای دیدن اثر انتخاب زمان، نمونه‌های تکرار را با هم مقایسه کنید. از یک جفت عدد نمی‌توان افکار یا وضعیت روانی فرد را تعیین کرد.</p>
+<a href="https://medlineplus.gov/ency/article/003931.htm">آشنایی با مراحل ثبت نوار مغز در MedlinePlus</a>
+{cases.map(lesson => {
+  const data = readFileSync(`public/eeg/${lesson.id}.bin`);
+  const { windows } = decodeRecording(lesson, new Float32Array(data.buffer, data.byteOffset, data.byteLength / 4));
+  const { power } = compare(windows);
+  return <section id={lesson.id}>
+    <h2>{lesson.title} · {lesson.event}</h2>
+    <p>{lesson.context}</p>
+    <figure>
+      <figcaption>کانال <bdi>{lesson.channels[0]}</bdi> · {lesson.band} · {format.format(lesson.low)} تا {format.format(lesson.high)} هرتز</figcaption>
+      {[lesson.before, lesson.after].map((label, i) => <div>
+        <span>{label}</span>
+        <i aria-hidden="true" style={{width: power[i] / Math.max(...power) * 100 + '%'}}></i>
+        <b>{format.format(power[i])}</b>
+      </div>)}
+    </figure>
+    <p>{lesson.why}</p>
+    <a href={source(lesson)}>مجموعه‌دادهٔ این نمونه در PhysioNet</a>
+  </section>
+})}
+<style>
+  figure { background:#eaece3; border-radius:1rem; padding:1.2rem; margin:1rem 0; font-size:.92rem }
+  figcaption { margin-bottom:.65rem; font-weight:650 }
+  div { display:grid; grid-template-columns:minmax(5rem, 28%) 1fr 4rem; align-items:center; gap:.5rem }
+  b { text-align:left }
+  i { background:#347468; height:.6rem; border-radius:1rem }
+  div + div i { background:#b45338 }
+</style>
