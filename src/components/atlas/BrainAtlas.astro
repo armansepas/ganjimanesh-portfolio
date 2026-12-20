@@ -336,7 +336,6 @@ const mirror = 'translate(32 0) scale(-1 1)';
   .ba-reading { margin-bottom: 20px; border-block: 1px solid #314e4621; padding: 12px 0; }
   .ba-reading summary { color: var(--green); font-weight: 650; font-size: 14px; cursor: pointer; }
   .ba-reading p { margin-top: 12px; }
-  .ba-open-cut:not([hidden]) { display: flex; align-items: center; gap: 6px; margin: 8px 0; font-size: 13px; accent-color: var(--green); cursor: pointer; }
   .ba-control small { color: var(--color-ink-soft); font-size: 11px; }
   .ba.load-error .ba-busy { opacity: 1; z-index: 25; }
   .ba-hover {
@@ -722,6 +721,7 @@ const mirror = 'translate(32 0) scale(-1 1)';
   .ba-anatomy h4 { margin: 14px 0 6px; font-size: 14px; color: var(--green); }
   .ba-anatomy [data-alpha]:not([hidden]) { display: block; width: 92%; margin: 0 auto 8px; accent-color: var(--green); }
   .ba-anatomy [data-alpha][hidden] { display: none; }
+  .ba-layer-choice[hidden] { display: none; }
   .ba-layer-choice {
     display: flex;
     align-items: center;

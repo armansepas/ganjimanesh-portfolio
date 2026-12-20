@@ -1467,8 +1467,8 @@ export class BrainAtlas {
           <button data-ba-plane="2">تاجی</button>
         </div>
         <input type="range" min="-0.95" max="1" step="0.01" value="${this.sliceValue}" aria-label="محل برش" data-ba-slice>
-        <label class="ba-open-cut" hidden>
-          <input type="checkbox" data-open-cut> نمایش کامل ساختارهای درونی
+        <label class="ba-layer-choice" hidden>
+          نمایش کامل ساختارهای درونی<input type="checkbox" role="switch" data-open-cut>
         </label>
         <small data-section-note role="status" hidden></small>
       </div>
