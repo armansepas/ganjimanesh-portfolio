@@ -1,6 +1,6 @@
 import type { BrainAtlas } from '../brain-atlas';
 import { Cap } from './cap';
-import { cases, recording, source, trace, type Recording } from './recordings';
+import { cases, compare, groups, recording, source, trace, type Recording } from './recordings';
 import styles from './showcase.css?inline';
 
 const fa = (n: number) => n.toLocaleString('fa-IR', { maximumFractionDigits: 1 });
@@ -81,6 +81,7 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
   let step = 0,
     lesson = cases[0],
     data: Recording | undefined;
+  let omitted = -1;
   let selectedAnswer: number | undefined;
   let prepared = false,
     skippedSetup = false,
@@ -187,6 +188,7 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
   }
   function choose() {
     data = undefined;
+    omitted = -1;
     selectedAnswer = undefined;
     skippedSetup = prepared;
     if (prepared) cap.fit(1);
@@ -199,10 +201,11 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
       prepared ? 'یک ثبت دیگر را بررسی کنید' : 'از آماده‌سازی تا تحلیل امواج',
       `
       <p>ارزیابی الکتروفیزیولوژیک مغز با ثبت اختلاف پتانسیل الکتریکی روی پوست سر (EEG) آغاز می‌شود. در تحلیل کمی (qEEG) ویژگی‌هایی مثل توان یک بازهٔ فرکانسی را مقایسه می‌کنیم.</p>
+      <div class="lab-groups" role="group" aria-label="گروه سناریو">${groups.map((label, i) => `<button data-group="${i}" aria-pressed="${lesson.group === i}">${label}</button>`).join('')}</div>
       <div class="lab-options">${cases
         .map(
           (item, i) => `
-        <button data-case="${i}" aria-pressed="${lesson === item}"><b>${item.title}</b><span>${completed.has(item.id) ? '✓ بررسی شد' : item.event}</span></button>`,
+        <button data-case="${i}" ${item.group === lesson.group ? '' : 'hidden'} aria-pressed="${lesson === item}"><b>${item.title}</b><span>${completed.has(item.id) ? '✓ بررسی شد' : item.event}</span></button>`,
         )
         .join('')}</div>
       <p data-context>${lesson.context}</p>
@@ -210,7 +213,18 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
       ${prepared ? '<button data-restart>تکرار از ابتدا</button>' : ''}
       <small>بازپخش ثبت‌های پژوهشی PhysioNet با مدل آموزشی. این نمایش داده‌ای از شما نمی‌گیرد و برای تشخیص یا خواندن افکار نیست. <a href="/eeg/CREDITS.md" target="_blank" rel="noopener">منابع و روش محاسبه ↗</a></small>`,
     );
-    page.querySelectorAll<HTMLButtonElement>('[data-case]').forEach(
+    const tabs = page.querySelectorAll<HTMLButtonElement>('[data-group]');
+    const options = page.querySelectorAll<HTMLButtonElement>('[data-case]');
+    tabs.forEach(
+      (tab, group) =>
+        (tab.onclick = () => {
+          if (group === lesson.group) return;
+          tabs.forEach((item) => item.setAttribute('aria-pressed', String(item === tab)));
+          options.forEach((item, i) => (item.hidden = cases[i].group !== group));
+          options[cases.findIndex((item) => item.group === group)].click();
+        }),
+    );
+    options.forEach(
       (btn, i) =>
         (btn.onclick = () => {
           lesson = cases[i];
@@ -257,7 +271,10 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
     button.onclick = contacts;
   }
   function contacts() {
-    const targets = [channel(), 'Cz', lesson.channels[2]];
+    const targets = [...new Set([channel(), 'Cz', lesson.channels[2], lesson.channels[1]])].slice(
+      0,
+      3,
+    );
     if (+opacity.value < 25) {
       opacity.value = '58';
       cap.opacity(0.58);
@@ -331,10 +348,15 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
   observer.observe(desk);
   function cue() {
     const task = seconds >= 4;
-    const label = task ? `نمای شماتیک · ${lesson.area}` : 'ثبت پایه · ' + lesson.before;
+    const label = task ? `نمای شماتیک · ${lesson.area}` : 'بازهٔ اول · ' + lesson.before;
     if (caption.textContent !== label) caption.textContent = label;
     const [x, y, z] = lesson.point;
-    signal.set(x, y, z, task ? (reduced ? 0.9 : 0.95 + 0.22 * Math.sin(4 * seconds)) : 0);
+    signal.set(
+      x,
+      y,
+      z,
+      task && lesson.group !== 3 ? (reduced ? 0.9 : 0.95 + 0.22 * Math.sin(4 * seconds)) : 0,
+    );
     cap.lights(lesson.channels, task ? channel() : '');
     atlas.invalidate();
   }
@@ -367,7 +389,7 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
       <input type="range" aria-label="زمان بازپخش" min="0" max="8" step=".01" value="0" dir="ltr" data-scrub></div>
       <p data-event role="status"></p>
       ${next('مقایسهٔ کمی')}
-      <small>خط طلایی در ثانیهٔ ۴ مرز دو قطعه است. روشن شدن مغز، جای تقریبی ناحیهٔ مرتبط با تکلیف را نشان می‌دهد و از روی این سیگنال‌ها محاسبه نشده است.</small>`,
+      <small>خط طلایی مرز دو قطعه است. این قطعه‌ها ممکن است پیوسته نباشند. ${lesson.group === 3 ? 'در هر دو بازه دستور یکسان است.' : 'نور روی مدل فقط راهنمای آناتومی است و از روی امواج محاسبه نشده است.'}</small>`,
     );
     const play = get('[data-play]'),
       scrub = get<HTMLInputElement>('[data-scrub]');
@@ -420,7 +442,10 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
     toggle(!resume && !reduced);
   }
   function comparison() {
-    const [a, b] = data!.power;
+    const {
+      power: [a, b],
+      changes,
+    } = compare(data!.windows);
     return `<div class="lab-bars"><b>توان ${lesson.band} · <bdi>${channel()} · ${lesson.low}–${lesson.high} Hz</bdi></b>
     ${[a, b]
       .map(
@@ -430,34 +455,70 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
         ) => `<div><span>${i ? lesson.after : lesson.before}</span><bdi>${fa(v)} µV²</bdi></div>
       <div class="lab-track"><i style="width:${(v / Math.max(a, b)) * 100}%"></i></div>`,
       )
-      .join('')}</div>`;
+      .join('')}</div>
+      <div class="lab-changes" dir="ltr">${changes.map((v, i) => `<span>${lesson.channels[i]}<b>${v > 0 ? '+' : '−'}${fa(Math.abs(v))}٪</b></span>`).join('')}</div>
+      <small>تغییر میانگین توان در بازهٔ دوم نسبت به اول، برای هر کانال</small>`;
+  }
+  function sensitivity(index: number) {
+    const { windows } = data!;
+    const original = compare(windows).changes[0];
+    const revised = compare(windows, index).changes[0];
+    const direction = revised * original < 0 ? 'جهت تغییر برعکس شد.' : 'جهت تغییر همان است.';
+    return `با کنار گذاشتن ثانیهٔ ${fa(index + 1)} از هر دو بازه، توان ${channel()} در بازهٔ دوم ${fa(Math.abs(revised))}٪ ${revised > 0 ? 'بیشتر' : 'کمتر'} است. ${direction}`;
   }
   function analysis() {
+    const { windows } = data!;
+    const { changes } = compare(windows);
+    const rises = changes.filter((v) => v > 0).length;
+    const reversals = [0, 1, 2, 3].filter((i) => compare(windows, i).changes[0] * changes[0] < 0);
+    const challenge = lesson.group >= 2;
+    const question = challenge
+      ? `آیا با حذف یکی از چهار جفت ثانیه، جهت تغییر در ${channel()} برمی‌گردد؟`
+      : 'کدام توصیف با هر چهار کانال سازگار است؟';
+    const answers = challenge
+      ? ['بله، در بعضی حذف‌ها', 'خیر، جهت ثابت است', 'از این ثبت می‌توان اضطراب را سنجید']
+      : ['همه افزایش دارند', 'همه کاهش دارند', 'جهت‌ها متفاوت‌اند', 'فرد مضطرب شده است'];
+    const answer = challenge ? (reversals.length ? 0 : 1) : rises === 4 ? 0 : rises === 0 ? 1 : 2;
+    const evidence = challenge
+      ? reversals.length
+        ? sensitivity(reversals[0])
+        : 'هر چهار حذف را که امتحان کنیم، اندازهٔ اختلاف عوض می‌شود ولی جهت آن ثابت می‌ماند.'
+      : `از چهار کانال، ${fa(rises)} کانال افزایش و ${fa(4 - rises)} کانال کاهش دارند. این نتیجه فقط برای این دو قطعه است.`;
     stage(
       4,
       'از موج تا عدد',
       `
       <p>هر قطعهٔ چهارثانیه‌ای را به چهار پنجرهٔ یک‌ثانیه‌ای تقسیم کردیم و میانگین توان باند انتخابی را در کانال طلایی به دست آوردیم.</p>
       ${comparison()}
-      <p>کدام برداشت را این اعداد پشتیبانی می‌کنند؟</p>
-      <div class="lab-quiz"><button>توان باند بیشتر شد</button><button>توان باند کمتر شد</button><button>فرد مضطرب شد</button></div>
+      <details class="lab-check" ${challenge || omitted >= 0 ? 'open' : ''}><summary>اگر یک ثانیه را کنار بگذاریم چه می‌شود؟</summary>
+      <small>یک ثانیه را از هر دو قطعه موقتاً حذف کنید. این آزمایش حساسیت میانگین را نشان می‌دهد و به معنی وجود نویز در آن ثانیه نیست. اعداد بالا همیشه برای کل ثبت‌اند.</small>
+      <div class="lab-omit">${[0, 1, 2, 3].map((i) => `<button data-omit="${i}" aria-pressed="${omitted === i}">ثانیهٔ ${fa(i + 1)}</button>`).join('')}</div>
+      <p data-result role="status">${omitted >= 0 ? sensitivity(omitted) : ''}</p></details>
+      <p>${question}</p>
+      <div class="lab-quiz">${answers.map((text) => `<button>${text}</button>`).join('')}</div>
       <p role="status" data-feedback></p>
       ${next('پایان ثبت و دریافت گزارش')}<button data-replay>بازپخش</button>`,
     );
     cue();
     get('[data-replay]').onclick = () => playback();
-    const answer = data!.power[1] > data!.power[0] ? 0 : 1;
+    const controls = page.querySelectorAll<HTMLButtonElement>('[data-omit]');
+    controls.forEach(
+      (button, i) =>
+        (button.onclick = () => {
+          omitted = i === omitted ? -1 : i;
+          controls.forEach((b, j) => b.setAttribute('aria-pressed', String(j === omitted)));
+          get('[data-result]').textContent = omitted < 0 ? '' : sensitivity(omitted);
+        }),
+    );
     const buttons = page.querySelectorAll<HTMLButtonElement>('.lab-quiz button');
     buttons.forEach(
       (button, i) =>
         (button.onclick = () => {
           selectedAnswer = i;
           get('[data-feedback]').textContent =
-            i === 2
-              ? 'از این دو عدد نمی‌توان اضطراب یا فکر فرد را تشخیص داد. برای شناخت احساس او به گفت‌وگو و اطلاعات بیشتری نیاز داریم.'
-              : i === answer
-                ? 'درست است. این مقایسه فقط دربارهٔ همین کانال و همین دو بازه است.'
-                : 'دوباره به طول دو نوار و مقدار توان نگاه کنید.';
+            i === answers.length - 1
+              ? 'از این مقایسه نمی‌توان اضطراب یا افکار فرد را تشخیص داد. برای شناخت احساس او به گفت‌وگو و اطلاعات بیشتری نیاز داریم.'
+              : (i === answer ? 'درست است. ' : 'دوباره بررسی کنید. ') + evidence;
           buttons.forEach((b, j) => b.setAttribute('aria-pressed', String(i === j)));
           buttons.forEach((b, j) => b.classList.toggle('ok', i === answer && i === j));
         }),
@@ -466,7 +527,9 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
     get('[data-next]').onclick = report;
   }
   function report() {
-    const [a, b] = data!.power;
+    const {
+      power: [a, b],
+    } = compare(data!.windows);
     completed.add(lesson.id);
     stage(
       5,
@@ -477,6 +540,7 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
         <h4>${lesson.event}</h4>${monitor()}${comparison()}
         <p>در قطعهٔ دوم، توان باند ${lesson.band} در ${channel()} نسبت به قطعهٔ اول ${fa(Math.abs((b - a) / a) * 100)}٪ ${b > a ? 'بیشتر' : 'کمتر'} بود.</p>
         <p>${lesson.why}</p>
+        ${omitted >= 0 ? `<p>آزمون حساسیت · ${sensitivity(omitted)}</p>` : ''}
         <p>پس از پایان ثبت، کارشناس کلاه و الکترودها را برمی‌دارد و ژل باقی‌مانده را پاک می‌کند.</p>
         <small>هر بازه ۴ ثانیه · میانگین توان طیفی با پنجرهٔ هان ۱ ثانیه‌ای · چهار کانال منتخب · محدودهٔ آموزشی مدل: ${lesson.area}</small>
         <small>نمونهٔ پژوهشی عمومی، بدون ارزیابی شخصی یا تشخیص اضطراب. <a href="${source(lesson)}" target="_blank" rel="noopener">PhysioNet · <bdi>${lesson.files}</bdi> ↗</a></small>

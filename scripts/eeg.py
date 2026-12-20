@@ -35,7 +35,7 @@ def extract(path, channels, start, rate, event=None):
 with tempfile.TemporaryDirectory() as tmp:
     cache = Path(sys.argv[1]) if len(sys.argv)>1 else Path(tmp)
     def file(run):
-        src = f'eegmmidb/1.0.0/S001/S001R0{run}.edf' if run<5 else f'eegmat/1.0.0/Subject00_{run-4}.edf'
+        src = f'eegmmidb/1.0.0/S001/S001R{run:02}.edf' if isinstance(run, int) else f'eegmat/1.0.0/Subject00_{run}.edf'
         dest = cache / Path(src).name
         if not dest.exists():
             urllib.request.urlretrieve('https://physionet-open.s3.amazonaws.com/'+src,dest)
@@ -44,7 +44,19 @@ with tempfile.TemporaryDirectory() as tmp:
         ('rest','O1 O2 C3 C4',160,(1,10,None),(2,10,None)),
         ('hand','C3 C4 O1 O2',160,(3,.2,'T0'),(3,4.2,'T2')),
         ('imagine','C4 C3 O1 O2',160,(4,8.5,'T0'),(4,12.5,'T1')),
-        ('math','Fz Cz P3 P4',500,(5,10,None),(6,10,None)),
+        ('math','Fz Cz P3 P4',500,('1',10,None),('2',10,None)),
+        ('fists','C3 C4 Fz Cz',160,(5,8.5,'T0'),(5,12.5,'T1')),
+        ('feet','Cz C3 C4 Fz',160,(5,.2,'T0'),(5,4.2,'T2')),
+        ('think-fists','C3 C4 Fz Cz',160,(6,8.5,'T0'),(6,12.5,'T1')),
+        ('think-feet','Cz C3 C4 Fz',160,(6,.2,'T0'),(6,4.2,'T2')),
+        ('sides','C4 C3 Fz Cz',160,(3,4.2,'T2'),(3,12.5,'T1')),
+        ('mental-sides','C3 C4 Fz Cz',160,(4,12.5,'T1'),(4,4.2,'T2')),
+        ('execution','C3 C4 Fz Cz',160,(4,4.2,'T2'),(3,4.2,'T2')),
+        ('parietal','P3 P4 Fz Cz',500,('1',20,None),('2',20,None)),
+        ('open','O1 O2 C3 C4',160,(1,5,None),(1,40,None)),
+        ('closed','O2 O1 C3 C4',160,(2,5,None),(2,40,None)),
+        ('repeat','C3 C4 Fz Cz',160,(3,4.2,'T2'),(7,12.5,'T2')),
+        ('sustained','Fz Cz P3 P4',500,('2',5,None),('2',48,None)),
     ]:
         values = [v for run,t,tag in (before,after) for v in extract(file(run),channels.split(),t,rate,tag)]
         Path(f'public/eeg/{key}.bin').write_bytes(struct.pack(f'<{len(values)}f',*values))

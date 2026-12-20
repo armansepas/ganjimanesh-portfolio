@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { cases, bandPower } from '../src/components/atlas/eeg/recordings.ts';
+import { cases, bandPower, compare } from '../src/components/atlas/eeg/recordings.ts';
 
 test('band power rejects DC and recovers the mean square of a 10 Hz waveform', () => {
   const signal = Float32Array.from(
@@ -18,6 +18,18 @@ const expected = {
   hand: [247.46, 124.41],
   imagine: [145.05, 175.47],
   math: [83.99, 30.04],
+  closed: [1560.7, 6202.08],
+  execution: [180.18, 202.31],
+  feet: [231.49, 243.1],
+  fists: [270.08, 143.46],
+  'mental-sides': [198.17, 190.55],
+  open: [172.8, 231.28],
+  parietal: [60.78, 46.75],
+  repeat: [202.31, 260.6],
+  sides: [61.08, 87.92],
+  sustained: [25.22, 18.53],
+  'think-feet': [190.38, 206.47],
+  'think-fists': [249.62, 197.66],
 };
 for (const lesson of cases) {
   test('EEG sample counts and power for ' + lesson.id, async () => {
@@ -37,3 +49,18 @@ for (const lesson of cases) {
     }
   });
 }
+
+test('removing a paired second can reverse the lead channel without changing the original comparison', () => {
+  const windows = [
+    [
+      [1, 2, 2, 2],
+      [1, 1, 1, 1],
+    ],
+    [
+      [8, 1, 1, 1],
+      [2, 2, 2, 2],
+    ],
+  ];
+  assert.deepEqual(compare(windows, 0).changes, [-50, 100]);
+  assert.deepEqual(compare(windows).power, [1.75, 2.75]);
+});

@@ -157,10 +157,11 @@ NIfTI file as its first argument. The script verifies the source checksum.
 Open «نمایش EEG» beside «درباره». The lab code and styles load on demand.
 The cap and gel exercise uses the same rotatable atlas. The monitor loads
 only the chosen research excerpt. Playback supports pause, seeking and
-reduced motion. Use «چاپ یا ذخیرهٔ PDF» on the final screen for the report.
+reduced motion. Analysis compares all four channels and lets visitors omit
+one paired second to see how the result changes. Use «چاپ یا ذخیرهٔ PDF» on the final screen for the report.
 
 See [recording credits and interval mapping](public/eeg/CREDITS.md) for
-sources, license, timing, channels and band power calculations. The four
+sources, license, timing, channels and band power calculations. The 16
 small binary files are committed. To regenerate them from the published
 EDFs, run `python scripts/eeg.py` with Python 3. An optional argument selects
 an existing local EDF cache directory. The recording files stay separate

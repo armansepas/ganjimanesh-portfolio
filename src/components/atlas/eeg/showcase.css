@@ -415,3 +415,43 @@
     print-color-adjust: exact;
   }
 }
+.lab-groups,
+.lab-omit,
+.lab-changes {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+.lab-groups button,
+.lab-omit button {
+  flex: auto;
+  font-size: 12px;
+  padding: 7px 5px;
+  border-radius: 8px;
+}
+.lab-groups + .lab-options {
+  margin-block: 8px 14px;
+}
+.lab-changes span {
+  flex: 1;
+  text-align: center;
+  font-size: 13px;
+}
+.lab-changes b {
+  display: block;
+  color: var(--green);
+}
+.lab-check {
+  margin-block: 14px;
+  color: var(--green);
+  font-size: 14px;
+}
+.lab-check summary {
+  cursor: pointer;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.lab-check .lab-omit {
+  margin-top: 5px;
+}
