@@ -43,7 +43,7 @@ type ReadingLayer = {
   codes: string[];
 };
 
-type AtlasData = {
+export type AtlasData = {
   meta: { title: string; source: string; sourceUrl: string; note: string };
   layers: ReadingLayer[];
   regions: Region[];

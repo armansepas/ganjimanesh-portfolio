@@ -5,12 +5,16 @@ import { profile } from '../data/facts';
 ---
 
 <Base
-  title="مغز، از نزدیک — مهدیه گنجی‌منش"
-  description="اطلس تعاملی مغز؛ روان‌شناسی شناختی و ارزیابی سازمانی بر پایه‌ی داده‌ی مغزی. مهدیه گنجی‌منش."
+  title="مهدیه گنجی منش | روانشناس شناختی"
+  description="با مهدیه گنجی منش، روانشناس شناختی، ساختارهای مغز را در اطلس سه‌بعدی کاوش کنید و با توجه، حافظه، اضطراب و فرایند ثبت و تحلیل نوار مغز (EEG) آشنا شوید."
   themeColor="#f9f6ee"
   bodyClass="atlas-body"
 >
-  <link rel="preload" as="fetch" href="/brain-atlas/surface.glb" crossorigin="anonymous" />
+  <Fragment slot="head">
+    {['atlas.json', 'surface.glb', 'folds.bin'].map(file => (
+      <link rel="preload" as="fetch" href={`/brain-atlas/${file}`} crossorigin="anonymous" />
+    ))}
+  </Fragment>
   <BrainAtlas
     name={profile.name}
     email={profile.email}

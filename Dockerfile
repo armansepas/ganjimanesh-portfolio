@@ -4,6 +4,7 @@ ENV ASTRO_TELEMETRY_DISABLED=1
 COPY package*.json ./
 RUN npm ci --no-audit --no-fund
 COPY . .
+ARG SITE_URL
 RUN npm run build
 
 FROM nginx:1.31.10
