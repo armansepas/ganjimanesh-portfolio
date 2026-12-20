@@ -33,6 +33,11 @@ Review [model permissions](public/brain-atlas/ATTRIBUTION.md) before redistribut
   Double-click or press R to reset.
 - Open «نمایش و برش» for region colors, the default tissue rendering, the original
   pencil shading, separation, opacity, and sagittal, horizontal or coronal cuts.
+- Expand «لایه‌های آناتومی» to combine surface veins, arteries, ventricular
+  fluid spaces, cranial nerves and cranial bones. All start off. Adjust skull
+  opacity separately. The intact cortex fades to expose deeper layers.
+  The skull and schematic veins stay in the intact brain frame and disappear
+  during separation or focused reading. The tissue light slider also adjusts cuts.
 - Select a structure to read an overview, expand «بیشتر بخوانید» or isolate it.
   The URL fragment identifies the structure for sharing.
 - «موضوع‌ها» opens a bottom sheet with everyday examples. Drag the heading down to close it.
@@ -78,7 +83,19 @@ The atlas is static and has no runtime environment variables.
 
 The web-ready GLBs and `atlas.json` are committed. The page loads the surface
 pack (~668 KB) first and fetches the internal pack (~2.2 MB) only when the
-visitor selects an internal structure, opens a topic, slices, separates or fades the surface.
+visitor selects an internal structure, enables a deep layer, opens a topic,
+slices, separates or fades the surface. The skull and veins load independently
+on first use. To rebuild these optional assets, install numpy, scipy, trimesh,
+embreex and the gltfpack executable, then run
+
+```sh
+node scripts/surface.mjs | python scripts/veins.py
+python scripts/cranium.py
+```
+
+The second command downloads the STL sources pinned in the script. The
+adapted skull is released under CC BY-SA 2.1 Japan. See the
+[asset credits](public/brain-atlas/ATTRIBUTION.md).
 
 The 3D region meshes and base hierarchy come from the **Neurotorium 3D Brain
 Atlas** (Lundbeck Foundation), extracted for a research prototype. Read
@@ -94,7 +111,7 @@ expanded paragraphs (`detail` and `explore`), and a related structure code
 (`next`). Add topics to `layers` with an id, label, everyday example, note and
 region codes. The sheet reads the entire list.
 
-The tissue finish uses illustrative vessel patterns and a precomputed byte of
+The tissue finish uses a precomputed byte of
 ambient visibility per original surface vertex. After changing `surface.glb`,
 regenerate the committed `folds.bin` from the project root with Node dependencies
 installed and Python with numpy and embreex. This step is offline and optional

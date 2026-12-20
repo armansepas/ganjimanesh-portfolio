@@ -584,6 +584,14 @@ const {
     color: var(--color-blue-pen, #2f4f8f);
   }
 
+  .ba-control[hidden] { display: none; }
+  .ba-anatomy summary { cursor: pointer; font-size: 14px; color: var(--green); font-weight: 620; }
+  .ba-anatomy summary b { margin-inline-start: 6px; }
+  .ba-layer-choice { display: flex; align-items: center; gap: 10px; padding: 7px 0; font-size: 13px; cursor: pointer; }
+  .ba-layer-choice:first-of-type { margin-top: 8px; }
+  .ba-layer-choice input { width: 16px; height: 16px; accent-color: var(--green); margin: 0; }
+  .ba-anatomy .ba-control { padding: 8px 0; border: 0; }
+  .ba-anatomy small:not([hidden]) { display: block; line-height: 1.85; }
   .ba-control {
     display: block;
     padding: 14px 0 16px;

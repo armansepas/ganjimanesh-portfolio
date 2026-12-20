@@ -107,6 +107,7 @@ export class Sections {
     meshes: THREE.Mesh[],
     tissue: boolean,
     spread: number,
+    lightLevel: number,
   ) {
     this.useVolume = tissue && !!this.volume;
     // With no separation every region samples the same volume coordinates.
@@ -145,6 +146,7 @@ export class Sections {
       cap.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), this.plane.normal);
       const uniforms = cap.material.uniforms;
       uniforms.base.value.copy(material.color).multiplyScalar(0.84);
+      uniforms.lightLevel.value = tissue ? lightLevel : 1;
       uniforms.useVolume.value = this.useVolume;
       uniforms.volume.value = this.volume ?? null;
       uniforms.highlight.value = material.userData.highlight;

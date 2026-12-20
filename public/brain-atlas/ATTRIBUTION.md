@@ -15,8 +15,23 @@ an openly licensed atlas (for example, an Allen Human Brain Atlas-derived mesh
 or a FreeSurfer/MNI surface released under a compatible licence).
 
 The atlas applies local fold smoothing, precomputed ambient visibility and
-procedural tissue shading. The small surface vessels are illustrative and
-do not represent a measured vascular map.
+procedural tissue shading.
+
+## Cranial bones
+
+[cranium.glb](cranium.glb) adapts **BodyParts3D, © The Database Center for
+Life Science**, licensed under [CC Attribution-ShareAlike 2.1 Japan](https://creativecommons.org/licenses/by-sa/2.1/jp/).
+The adapted GLB is distributed under that same license. Eight cranial bones
+from the [BodyParts3D v3.0 STL mirror](https://github.com/Kevin-Mattheus-Moerman/BodyParts3D/tree/2c83c698788cff57f6317bddcf712e7acfbea7d8)
+were fitted approximately to the atlas, shaded, simplified and compressed.
+See the [original archive](https://doi.org/10.18908/lsdba.nbdc00837-000)
+and [Mitsuhashi et al.](https://doi.org/10.1093/nar/gkn613).
+
+## Surface veins
+
+The paths in [veins.glb](veins.glb) are a schematic illustration projected onto
+the cortical envelope. They do not represent a measured vascular map.
+See [Cerebral circulation, part 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC8446242/).
 
 ## Specimen reference
 

@@ -1,3 +1,4 @@
+import { anatomy, Overlays, regionLayer, tissueColor, type Layer } from './layers';
 import { Tissue } from './tissue';
 // Interactive brain atlas for the portfolio.
 // Geometry: merged + meshopt-compressed region meshes in public/brain-atlas.
@@ -256,6 +257,11 @@ class BrainAtlas {
   sections = new Sections(this.plane);
   appearance = 'tissue';
   tissue = new Tissue();
+  overlays: Overlays;
+  enabled = new Set<Layer>();
+  boneOpacity = 0.58;
+  private ambient = new THREE.HemisphereLight(0xfff8ee, 0xffe1d7, 1.55);
+  private keyLight = new THREE.DirectionalLight(0xfff6ec, 2.05);
   spread = 0;
   isolated = false;
   frame = 0;
@@ -299,6 +305,10 @@ class BrainAtlas {
 
     this.loader = new GLTFLoader();
     this.loader.setMeshoptDecoder(MeshoptDecoder);
+    this.overlays = new Overlays(this.loader, this.modelRoot, this.clippingPlanes);
+    this.camera.add(this.ambient, this.keyLight, this.keyLight.target);
+    this.keyLight.position.set(-3, 4, 5);
+    this.scene.add(this.camera);
 
     this.matcap = createMatcap();
     this.matcap.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
@@ -448,6 +458,7 @@ class BrainAtlas {
         clipIntersection: false,
       });
       mesh.material = material;
+      if (!surface) this.tissue.prepare(mesh);
 
       const root = this.findRegionRoot(mesh, object, code);
       if (root) {
@@ -495,7 +506,18 @@ class BrainAtlas {
     const widthRadius = 1.35 / (tan * Math.max(aspect, 0.35));
     const radius = Math.max((aspect < 0.85 ? 1.06 : 1) * heightRadius, widthRadius, 3.3);
     this.home.target.set(0, 0, 0);
-    this.home.radius = clamp(radius, 3.3, 12);
+    this.home.radius = clamp(
+      radius *
+        (this.enabled.has('nerves')
+          ? 1.45
+          : this.enabled.has('arteries')
+            ? 1.35
+            : this.enabled.has('cranium')
+              ? 1.23
+              : 1),
+      3.3,
+      13,
+    );
     this.home.theta = 1.29;
     this.home.phi = 1.16;
     if (!this.hasInteracted) {
@@ -571,6 +593,7 @@ class BrainAtlas {
         this.pickables,
         this.appearance === 'tissue',
         this.spread,
+        this.tissue.light.value,
       );
     }
     this.renderer.render(this.scene, this.camera);
@@ -591,6 +614,12 @@ class BrainAtlas {
       });
     }
     this.updateSectionNote();
+    this.overlays.update(
+      this.enabled,
+      this.boneOpacity,
+      this.isolated || !!this.activeLayer || this.spread > 0 || !!this.selected,
+    );
+    const revealLayer = this.revealLayer && !this.selected && !this.activeLayer;
     this.tissue.setExposure(this.isolated ? 1 : this.spread, this.surfaceOpacity);
     const inside = this.surfaceOpacity < 1 || this.sliceValue < 1 || this.spread > 0;
     const layerSet = this.activeLayer ? new Set(this.activeLayer.codes) : null;
@@ -606,30 +635,30 @@ class BrainAtlas {
       const selected = this.selected?.code === code;
       const inLayer = layerSet?.has(code);
       const cortical = lobes[code.split('.').slice(0, 3).join('.')];
-      let color = groupColor(code);
-      if (region.surface) {
-        if (this.appearance === 'paper') color = PALETTE.surface;
-        else if (this.appearance === 'tissue') color = region.id === 50 ? '#ffe1bd' : '#efaf96';
-        else color = cortical || color;
+      const tissue = this.appearance === 'tissue';
+      const overlay = regionLayer(region);
+      let color = tissue ? tissueColor(region) : groupColor(code);
+      if (!tissue && region.surface) {
+        color = this.appearance === 'paper' ? PALETTE.surface : cortical || color;
       }
       let opacity = region.surface
         ? this.surfaceOpacity
         : inside && !region.external && !region.invisible
           ? 1
           : 0;
+      if (revealLayer) opacity = SHELL_CODES.has(code) ? this.surfaceOpacity * 0.061 : 0;
+      if (overlay) opacity = this.enabled.has(overlay) ? 1 : 0;
       if (this.sections.open && this.sliceValue < 1 && region.id === 50) opacity = 0;
       if (this.isolated) opacity = selected ? 1 : 0;
       else if (layerSet || (this.selected && !this.selected.surface && this.sliceValue === 1)) {
         opacity = SHELL_CODES.has(code) ? 0.065 : 0;
       }
       if (selected || inLayer) {
-        color = '#c44232';
+        if (!tissue) color = '#c44232';
         opacity = 1;
-      } else if (this.hoveredCode === code && opacity > 0.1)
-        color = this.appearance === 'tissue' ? '#ff9382' : '#4389ad';
+      } else if (this.hoveredCode === code && opacity > 0.1) color = tissue ? color : '#4389ad';
 
       materials.forEach((material) => {
-        const tissue = region.surface && this.appearance === 'tissue';
         if (material.userData.tissue !== tissue) {
           material.userData.tissue = tissue;
           material.needsUpdate = true;
@@ -642,6 +671,11 @@ class BrainAtlas {
         }
         material.userData.highlight = selected || this.hoveredCode === code;
         material.color.set(color);
+        // Use only changes in luminance for focus in tissue mode.
+        if (tissue && !this.isolated) {
+          if (selected || this.hoveredCode === code) material.color.multiplyScalar(1.22);
+          else if (this.selected?.surface) material.color.multiplyScalar(0.68);
+        }
         material.opacity = opacity;
         material.transparent = opacity < 1;
         material.depthWrite = opacity === 1;
@@ -1150,11 +1184,48 @@ class BrainAtlas {
         <a class="ba-text-button" href="mailto:${this.esc(email)}">ایمیل</a>
         <button class="ba-text-button" data-ba-display type="button">تنظیم نمایش</button>
       </div>
-      <p class="ba-desc">این اطلس آموزشی است. نواحی رنگی نمونه‌هایی از یک شبکه‌اند و برای تشخیص بالینی کاربرد ندارند.</p>
+      <p class="ba-desc">این اطلس آموزشی است. شبکه‌ها و برش‌ها برای تشخیص بالینی کاربرد ندارند.</p>
       <a href="https://www.ncbi.nlm.nih.gov/books/NBK10799/" class="ba-text-button" target="_blank" rel="noopener">مرجع مطالعهٔ علوم اعصاب</a>
       <p class="ba-drawer-foot">مدل‌های سه‌بعدی و داده‌ی پایه: Neurotorium · برای نمونهٔ پژوهشی</p>
     `;
     this.openDrawer(html, 'close');
+  }
+
+  get revealLayer() {
+    return (
+      this.sliceValue === 1 &&
+      !this.spread &&
+      (this.enabled.has('fluid') || this.enabled.has('arteries') || this.enabled.has('nerves'))
+    );
+  }
+
+  private async enableLayer(key: Layer, enabled: boolean): Promise<void> {
+    if (enabled) this.enabled.add(key);
+    else this.enabled.delete(key);
+    if (key !== 'veins' && key !== 'fluid') {
+      const previous = this.home.radius;
+      this.updateHome();
+      if (this.hasInteracted) this.goal.radius *= this.home.radius / previous;
+    }
+    this.applyMaterials();
+    if (!enabled) return;
+    if (key === 'veins' || key === 'cranium') {
+      try {
+        await this.overlays.load(key);
+      } catch (error) {
+        console.warn(error);
+        if (this.enabled.has(key)) {
+          void this.enableLayer(key, false);
+          this.root.querySelector('[data-ba-busy]')!.textContent =
+            'بارگیری لایه ناموفق بود. دوباره تلاش کنید.';
+          this.root.classList.add('load-error');
+          setTimeout(() => this.root.classList.remove('load-error'), 4000);
+        }
+      }
+    } else if (!(await this.ensureInternal())) {
+      return this.enableLayer(key, false);
+    }
+    this.applyMaterials();
   }
 
   openDisplay() {
@@ -1173,6 +1244,27 @@ class BrainAtlas {
         </div>
         <button class="ba-text-button" data-scan>مشاهدهٔ اسکن واقعی مغز ↗</button>
       </div>
+      <details class="ba-control ba-anatomy" ${this.enabled.size ? 'open' : ''}>
+        <summary>لایه‌های آناتومی <b data-count></b></summary>
+        ${Object.entries(anatomy)
+          .map(
+            ([key, label]) =>
+              `<label class="ba-layer-choice"><input type="checkbox" data-anatomy="${key}">${label}</label>`,
+          )
+          .join('')}
+        <label class="ba-control" data-bone-control hidden>
+          <span>کدری جمجمه <b data-bone-value></b></span>
+          <input type="range" min="0.08" max="1" step="0.01" value="${this.boneOpacity}" data-bone>
+          <small>تطبیق جمجمه با مغز تقریبی است. <a href="/brain-atlas/ATTRIBUTION.md" target="_blank" rel="noopener">BodyParts3D</a></small>
+        </label>
+        <small data-fixed-note hidden>جمجمه و وریدها فقط در حالت یکپارچه دیده می‌شوند.</small>
+        <small data-vein-note hidden>مسیر وریدهای سطحی شماتیک است.</small>
+        <small data-fade-note hidden>پوسته برای دیدن لایه‌های درونی کم‌رنگ شده است.</small>
+      </details>
+      <label class="ba-control" data-light-control>
+        <span>نور بافت <b data-light-value></b></span>
+        <input type="range" min="0.55" max="1.45" step="0.01" value="${this.tissue.light.value}" data-light>
+      </label>
       <label class="ba-control">
         <span>فاصلهٔ ساختارها <b data-distance></b></span>
         <input type="range" min="0" max="1" step="0.01" value="${this.spread}" data-spread>
@@ -1212,6 +1304,9 @@ class BrainAtlas {
       dialog.querySelector('[data-scan-frame]')!.replaceChildren(frame);
       dialog.classList.add('playing');
     };
+    const choices = this.root.querySelectorAll<HTMLInputElement>('[data-anatomy]');
+    const bone = input('[data-bone]');
+    const light = input('[data-light]');
     const opacity = input('[data-ba-opacity]');
     const slice = input('[data-ba-slice]');
     const spread = input('[data-spread]');
@@ -1222,6 +1317,19 @@ class BrainAtlas {
     };
     const styles = this.root.querySelectorAll<HTMLButtonElement>('[data-style]');
     const sync = () => {
+      choices.forEach(
+        (choice) => (choice.checked = this.enabled.has(choice.dataset.anatomy as Layer)),
+      );
+      input('[data-count]').textContent = this.enabled.size ? faNum(this.enabled.size) : '';
+      input('[data-bone-control]').hidden = !this.enabled.has('cranium');
+      input('[data-bone-value]').textContent = faNum(Math.round(this.boneOpacity * 100)) + '٪';
+      input('[data-light-control]').hidden = this.appearance !== 'tissue';
+      input('[data-light-value]').textContent =
+        faNum(Math.round(this.tissue.light.value * 100)) + '٪';
+      input('[data-fixed-note]').hidden =
+        !this.spread || !(this.enabled.has('veins') || this.enabled.has('cranium'));
+      input('[data-vein-note]').hidden = !this.enabled.has('veins');
+      input('[data-fade-note]').hidden = !this.revealLayer;
       styles.forEach((button) =>
         button.setAttribute('aria-pressed', String(button.dataset.style === this.appearance)),
       );
@@ -1262,6 +1370,26 @@ class BrainAtlas {
           sync();
         }),
     );
+    choices.forEach((choice) => {
+      choice.onchange = () => {
+        if (this.selected || this.activeLayer) this.clearSelection({ close: false });
+        const loading = this.enableLayer(choice.dataset.anatomy as Layer, choice.checked);
+        sync();
+        loading.then(() => {
+          if (choice.isConnected) sync();
+        });
+      };
+    });
+    bone.oninput = () => {
+      this.boneOpacity = Number(bone.value);
+      this.applyMaterials();
+      sync();
+    };
+    light.oninput = () => {
+      this.tissue.light.value = Number(light.value);
+      this.invalidate();
+      sync();
+    };
     opacity.oninput = () => {
       this.surfaceOpacity = Number(opacity.value);
       update();
@@ -1296,6 +1424,11 @@ class BrainAtlas {
   }
 
   resetAll() {
+    this.enabled.clear();
+    this.sections.open = false;
+    this.boneOpacity = 0.58;
+    this.tissue.light.value = 1;
+    this.updateHome();
     this.sliceAxis = 0;
     this.sliceValue = 1;
     this.spread = 0;
@@ -1435,7 +1568,7 @@ class BrainAtlas {
     this.root.querySelectorAll<HTMLElement>('[data-zoom]').forEach((button) => {
       button.onclick = () => {
         this.hasInteracted = true;
-        this.goal.radius = clamp(this.goal.radius * Number(button.dataset.zoom), 0.4, 14);
+        this.goal.radius = clamp(this.goal.radius * Number(button.dataset.zoom), 0.4, 24);
         this.invalidate();
       };
     });
@@ -1500,6 +1633,7 @@ class BrainAtlas {
       -((clientY - rect.top) / rect.height) * 2 + 1,
     );
     this.raycaster.setFromCamera(this.pointer, this.camera);
+    if (this.overlays.blocksPick(this.raycaster, this.plane)) return null;
     if (this.sliceValue < 1) {
       const cap = this.sections.pick(this.raycaster);
       if (cap) return cap;

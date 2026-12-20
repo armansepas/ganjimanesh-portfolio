@@ -1,123 +1,20 @@
 import * as THREE from 'three';
 
-// A tile of branching superficial vessels. These are illustrative surface
-// detail, separate from the individually mapped arteries in internal.glb.
-function vesselMap() {
-  const size = 1024;
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = size;
-  const ctx = canvas.getContext('2d')!;
-  let seed = 361;
-  function random() {
-    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-    return seed / 4294967296;
-  }
-  ctx.lineCap = 'round';
-  function branch(
-    x: number,
-    y: number,
-    angle: number,
-    width: number,
-    length: number,
-    depth: number,
-  ) {
-    const segments = Math.ceil(length / 7);
-    let drift = 0;
-    for (let i = 0; i < segments; i++) {
-      const t = i / segments;
-      const radius = width * (1 - t * 0.87);
-      drift = 0.75 * drift + (random() - 0.5) * 0.26;
-      angle += drift;
-      const dx = Math.cos(angle) * 7,
-        dy = Math.sin(angle) * 7;
-      x = (x + size) % size;
-      y = (y + size) % size;
-      ctx.beginPath();
-      const sx = x < 12 ? size : x > size - 12 ? -size : 0;
-      const sy = y < 12 ? size : y > size - 12 ? -size : 0;
-      for (const ox of sx ? [0, sx] : [0]) {
-        for (const oy of sy ? [0, sy] : [0]) {
-          ctx.moveTo(x + ox, y + oy);
-          ctx.lineTo(x + ox + dx, y + oy + dy);
-        }
-      }
-      ctx.lineWidth = radius + 2;
-      ctx.strokeStyle = 'rgba(255,255,255,.13)';
-      ctx.stroke();
-      ctx.lineWidth = radius;
-      ctx.strokeStyle = 'rgba(255,255,255,.8)';
-      ctx.stroke();
-      if (depth && i > 1 && random() < 0.13) {
-        branch(
-          x,
-          y,
-          angle + (random() < 0.5 ? -1 : 1) * (0.4 + random() * 0.65),
-          radius * 0.56,
-          length * (0.18 + random() * 0.3),
-          depth - 1,
-        );
-      }
-      x += dx;
-      y += dy;
-    }
-  }
-  for (let i = 0; i < 32; i++) {
-    const thick = i < 7;
-    branch(
-      random() * size,
-      random() * size,
-      random() * Math.PI * 2,
-      thick ? 4 + random() * 3 : 2,
-      thick ? 500 : 210,
-      thick ? 3 : 2,
-    );
-  }
-  const pixels = ctx.getImageData(0, 0, size, size);
-  // Independently packed vessel coverage, fine grain and diffuse mottling.
-  const data = new Uint8Array(size * size * 4);
-  for (let i = 0; i < size * size; i++) {
-    data[4 * i] = pixels.data[4 * i + 3];
-    data[4 * i + 1] = random() * 255;
-    data[4 * i + 2] = random() * 255;
-    data[4 * i + 3] = 255;
-  }
-  const map = new THREE.DataTexture(data, size, size);
-  map.wrapS = map.wrapT = THREE.RepeatWrapping;
-  map.magFilter = THREE.LinearFilter;
-  map.minFilter = THREE.LinearMipmapLinearFilter;
-  map.generateMipmaps = true;
-  map.needsUpdate = true;
-  return map;
-}
-
+// No drawn vessels, hatching or normal-map stripes. Broad camera-relative
+// lighting keeps small internal structures legible while rotating the model.
 const shading = /* glsl */ `
-  // Project in rest space so the surface travels with the separated region.
-  vec3 w = pow(abs(restNormal), vec3(3.));
-  w /= max(dot(w, vec3(1.)), .001);
-  vec3 p = restPosition * .57;
-  p += .004 * sin(p.yzx * 76.) + .009 * sin(p.zxy * 25.);
-  vec3 tissue = texture2D(surfaceMap, p.yz).rgb * w.x
-              + texture2D(surfaceMap, p.zx).rgb * w.y
-              + texture2D(surfaceMap, p.xy).rgb * w.z;
-  vec2 grain = tissue.gb - .5;
-  vec3 n = normalize(normal + vec3(grain * .18, 0.));
-  vec3 key = normalize(vec3(-.5,.8,.65));
-  float light = max(0., (dot(key,n) + .45) / 1.45);
-  float rim = pow(1. - max(dot(viewDir,n),0.), 3.);
-  float exposure = mix(1., fold, shadowStrength);
-  vec3 ambient = mix(vec3(.19,.046,.035), vec3(1.), exposure);
-  float stipple = texture2D(surfaceMap, (p.xy+p.z*.63)*.021).b - .5;
-  vec3 flesh = diffuseColor.rgb * (1.+grain.x*.19+stipple*.22);
-  flesh = mix(flesh, vec3(.35,.035,.026), tissue.r * .76);
-  // The cerebellar surface has finer transverse folds than the cerebrum.
-  float folia = sin(245. * (restPosition.y + .18*restPosition.z + .11*restPosition.x*restPosition.x)
-                    + 1.8*sin(restPosition.z*15.));
-  flesh *= 1. - cerebellum * .27 * pow(.5 + .5 * folia, 3.);
-  vec3 outgoingLight = flesh * ambient * (.26 + .78*light);
-  vec3 halfVec = normalize(key + viewDir);
-  float h = clamp(dot(n,halfVec), 0., 1.);
-  float sheen = .11 * pow(h,14.) + .44 * pow(h,105.);
-  outgoingLight += (sheen + .13 * rim) * vec3(1.,.91,.85) * exposure;
+  vec3 key = normalize(vec3(-.52, .78, .71));
+  vec3 fill = normalize(vec3(.76, -.15, .5));
+  float diffuseKey = clamp((dot(normal,key) + .52) / 1.52, 0., 1.);
+  float diffuseFill = clamp((dot(normal,fill) + .45) / 1.45, 0., 1.);
+  float exposure = mix(1., smoothstep(.0,1.,fold), shadowStrength);
+  vec3 occlusion = mix(vec3(.32,.21,.18), vec3(1.), exposure);
+  vec3 irradiance = vec3(.32,.29,.28)
+    + vec3(.53,.54,.53) * diffuseKey + .16 * diffuseFill;
+  float sheen = pow(max(0.,dot(normal,normalize(key+viewDir))), 18.);
+  float rim = pow(1. - clamp(dot(normal,viewDir),0.,1.), 3.);
+  vec3 outgoingLight = lightLevel * (diffuseColor.rgb * occlusion * irradiance
+    + (.054*sheen + .027*rim) * exposure);
 `;
 
 // Subdivide the prominent outer folds once. Project each shared midpoint
@@ -184,48 +81,36 @@ function roundFolds(geometry: THREE.BufferGeometry, folds: Uint8Array) {
 }
 
 export class Tissue {
-  private map = vesselMap();
   private shadows = { value: 1 };
+  light = { value: 1 };
 
   setExposure(spread: number, opacity: number) {
-    this.shadows.value = (0.38 + 0.62 * Math.exp(-spread * 6)) * opacity;
+    this.shadows.value = (0.32 + 0.68 * Math.exp(-spread * 6)) * opacity;
   }
 
-  prepare(mesh: THREE.Mesh, folds: Uint8Array) {
+  prepare(mesh: THREE.Mesh, baked?: Uint8Array) {
     const geometry = mesh.geometry;
-    if (/^(1\.1\.[1234]\.|2\.[13]\.)/.test(mesh.userData.code)) {
+    let folds = baked ?? new Uint8Array(geometry.attributes.position.count).fill(255);
+    if (baked && /^(1\.1\.[1234]\.|2\.[13]\.)/.test(mesh.userData.code)) {
       folds = roundFolds(geometry, folds);
     }
     geometry.setAttribute('visibility', new THREE.BufferAttribute(folds, 1, true));
     const material = mesh.material as THREE.MeshMatcapMaterial;
-    const rest = mesh.matrixWorld.clone();
-    const shared = 'varying vec3 restPosition, restNormal; varying float fold;\n';
     material.onBeforeCompile = (shader) => {
       if (!material.userData.tissue) return;
-      shader.uniforms.cerebellum = { value: mesh.userData.code.startsWith('2.') ? 1 : 0 };
-      shader.uniforms.surfaceMap = { value: this.map };
       shader.uniforms.shadowStrength = this.shadows;
-      shader.uniforms.rest = { value: rest };
-      shader.uniforms.orientation = { value: new THREE.Matrix3().getNormalMatrix(rest) };
+      shader.uniforms.lightLevel = this.light;
       shader.vertexShader =
-        shared +
-        `
-        attribute float visibility;
-        uniform mat4 rest;
-        uniform mat3 orientation;
-      ` +
+        'attribute float visibility; varying float fold;\n' +
         shader.vertexShader.replace(
           '#include <begin_vertex>',
           `
-        #include <begin_vertex>
-        restPosition = (rest * vec4(position, 1.)).xyz;
-        restNormal = normalize(orientation * normal);
-        fold = visibility;
-      `,
+          #include <begin_vertex>
+          fold = visibility;
+        `,
         );
       shader.fragmentShader =
-        shared +
-        'uniform sampler2D surfaceMap; uniform float shadowStrength, cerebellum;\n' +
+        'varying float fold; uniform float shadowStrength, lightLevel;\n' +
         shader.fragmentShader.replace(
           'vec3 outgoingLight = diffuseColor.rgb * matcapColor.rgb;',
           shading,

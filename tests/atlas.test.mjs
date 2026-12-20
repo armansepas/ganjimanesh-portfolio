@@ -74,3 +74,23 @@ test('the cut volume contains its license and changing T1 signal on all three ax
     assert.ok(Math.max(...samples) > 190);
   }
 });
+
+for (const pack of ['veins', 'cranium']) {
+  test(pack + ' decodes with normals for surface lighting', async () => {
+    const bytes = await asset(pack + '.glb');
+    const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+    const { scene } = await loader.parseAsync(
+      bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length),
+      '',
+    );
+    let vertices = 0;
+    scene.traverse((node) => {
+      if (!node.isMesh) return;
+      const { position, normal, color } = node.geometry.attributes;
+      assert.equal(normal?.count, position.count);
+      if (pack === 'cranium') assert.equal(color?.count, position.count);
+      vertices += position.count;
+    });
+    assert.ok(vertices > 0);
+  });
+}

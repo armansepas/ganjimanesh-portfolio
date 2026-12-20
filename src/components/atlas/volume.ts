@@ -51,6 +51,7 @@ export function sectionMaterial() {
     stencilZFail: THREE.ZeroStencilOp,
     stencilZPass: THREE.ZeroStencilOp,
     uniforms: {
+      lightLevel: { value: 1 },
       scaleMM: { value: scale },
       origin: { value: origin },
       base: { value: new THREE.Color() },
@@ -71,6 +72,7 @@ export function sectionMaterial() {
     fragmentShader: /* glsl */ `
       uniform highp sampler3D volume;
       uniform vec3 base, scaleMM, origin;
+      uniform float lightLevel;
       uniform bool useVolume, highlight;
       varying vec3 atlasPosition;
 
@@ -116,7 +118,7 @@ export function sectionMaterial() {
           if (slice.a < ${maskThreshold}) discard;
           if (highlight) color = mix(color, base, .53);
         }
-        gl_FragColor = vec4(color, 1.);
+        gl_FragColor = vec4(color * lightLevel, 1.);
         #include <colorspace_fragment>
       }
     `,
