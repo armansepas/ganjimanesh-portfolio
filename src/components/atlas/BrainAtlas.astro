@@ -11,9 +11,14 @@ const {
   lead = 'روان‌شناس شناختی',
   location = 'تهران',
 } = Astro.props;
+
+// One set of strokes for the hero and its animated loading mark.
+const outline = 'M16 6C15 1 8 2 8 7C4 7 2 12 4 15C0 18 3 23 6 23C6 29 14 31 16 26';
+const folds = 'M8 7Q8 11 11 11M4 15Q9 14 9 19M6 23Q10 24 12 21M16 14Q12 14 12 17';
+const mirror = 'translate(32 0) scale(-1 1)';
 ---
 
-<div
+<main
   class="ba"
   data-brain-atlas
   data-ba-name={name}
@@ -34,10 +39,10 @@ const {
 
   <header class="ba-head">
     <p class="ba-kicker"><svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true">
-      <path id="half" d="M16 6C15 1 8 2 8 7C4 7 2 12 4 15C0 18 3 23 6 23C6 29 14 31 16 26ZM8 7Q8 11 11 11M4 15Q9 14 9 19M6 23Q10 24 12 21M16 14Q12 14 12 17"/>
-      <use href="#half" transform="translate(32 0) scale(-1 1)"/>
+      <path id="half" d={outline + "Z" + folds}/>
+      <use href="#half" transform={mirror}/>
     </svg> اطلس سه‌بعدی مغز</p>
-    <h1>مغز، از نزدیک</h1>
+    <h1>از مغز تا رفتار</h1>
     <p class="ba-sub"><button type="button" data-ba-about aria-controls="atlas-panel">{name}</button> · {lead}</p>
   </header>
 
@@ -63,9 +68,10 @@ const {
     <button data-zoom="1.2" aria-label="کوچک‌نمایی">−</button>
   </div>
   <p class="ba-credit">
-    مدل پایه:
+    <a href="/guide/">راهنمای متنی</a>
+    <span> · مدل پایه:
     <a href="https://neurotorium.org/tool/brain-atlas/" target="_blank" rel="noopener">Neurotorium</a> ·
-    <a href="/brain-atlas/ATTRIBUTION.md" target="_blank" rel="noopener">Colin 27</a>
+    <a href="/brain-atlas/ATTRIBUTION.md" target="_blank" rel="noopener">Colin 27</a></span>
   </p>
 
   <button class="ba-topics" data-topics aria-expanded="false" aria-controls="atlas-panel">
@@ -95,10 +101,23 @@ const {
 
   <p class="ba-busy" data-ba-busy>در حال باز کردن درون مغز…</p>
 
-  <div class="ba-loading" data-ba-loading>
-    <p class="ba-loading-mark">مغز</p>
-    <span class="ba-loading-line" aria-hidden="true"></span>
+  <div class="ba-loading" data-ba-loading role="status">
+    <svg class="ba-loading-mark" viewBox="0 0 32 32" width="82" height="82"
+      fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true">
+      {[undefined, mirror].map(transform => (
+        <g transform={transform}>
+          <path class="ba-outline" pathLength="1" d={outline} />
+          <path class="ba-folds" pathLength="1" d={folds} />
+          <g class="ba-tip" style={`offset-path:path('${outline}')`}>
+            <circle r="1.18" fill="currentColor" stroke="none" />
+            <path d="M-1 -1L2 0L-1 1Z" fill="currentColor" stroke="none" />
+          </g>
+        </g>
+      ))}
+      <path class="ba-midline" pathLength="1" d="M16 26V6" />
+    </svg>
     <p class="ba-loading-text" data-ba-loading-text>در حال آماده‌سازی اطلس…</p>
+    <a href="/guide/">مطالعهٔ راهنمای متنی</a>
   </div>
 
   <p class="ba-live sr-only" aria-live="polite" data-ba-live></p>
@@ -109,11 +128,12 @@ const {
 
   <noscript>
     <div class="ba-noscript">
+      <a href="/guide/">مطالعهٔ راهنمای مغز و روان‌شناسی شناختی</a>
       <p>برای دیدن اطلس سه‌بعدی به جاوااسکریپت نیاز است.</p>
       <p><a href={`mailto:${email}`}>{email}</a></p>
     </div>
   </noscript>
-</div>
+</main>
 
 <script>
   const root = document.querySelector<HTMLElement>('[data-brain-atlas]');
@@ -137,7 +157,7 @@ const {
     --color-ink-soft: #596961;
     --color-red-pen: #a73f2b;
     --color-blue-pen: #35736b;
-    background: #f9f6ee;
+    background: var(--color-paper);
     color: var(--color-ink);
     position: relative;
     height: 100dvh;
@@ -150,12 +170,19 @@ const {
     inset: 0;
     pointer-events: none;
   }
-  .ba-paper {
+  .ba-loading::before, .ba-loading::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .ba-paper, .ba-loading::before {
     background: radial-gradient(ellipse at center, #fffef9 0%, transparent 75%),
       url('/paper/fiber.png');
     opacity: .47;
   }
-  .ba-grain {
+  .ba-grain, .ba-loading::after {
     background: radial-gradient(#715f482e .8px, transparent 1px) center/18px 18px;
     mask-image: radial-gradient(ellipse 55% 54%, black 25%, transparent);
   }
@@ -182,6 +209,10 @@ const {
     z-index: 2;
   }
   .ba-head { top: 5%; right: var(--edge); pointer-events: none; }
+  .ba.is-magnified :is(.ba-head,.ba-actions,.ba-tools,.ba-topics) {
+    text-shadow: 0 0 4px #f9f6ee, 0 0 10px #f9f6ee;
+  }
+  .ba.is-magnified .ba-grain { opacity: 0; }
   .ba-head p, .ba-head h1 { margin: 0; }
   .ba-kicker { display: flex; align-items: center; gap: 9px; color: var(--color-red-pen); font-size: 14px; font-weight: 650; }
   .ba-head h1 { font-size: clamp(34px, 4vw, 66px); font-weight: 850; letter-spacing: -.045em; line-height: 1.65; }
@@ -823,60 +854,54 @@ const {
     place-content: center;
     justify-items: center;
     gap: 10px;
-    background: #efe6d2;
-    transition:
-      opacity 620ms ease,
-      visibility 0s linear 620ms;
+    background: var(--color-paper);
+    isolation: isolate;
   }
 
-  .ba.is-ready .ba-loading {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-  }
+  .ba.is-ready .ba-loading { display: none; }
 
   .ba-loading-mark {
-    margin: 0;
-    font-family: inherit;
-    font-size: 58px;
-    line-height: 1;
-    color: var(--color-ink, #2a241c);
+    color: var(--color-red-pen);
+    --trace: 320ms;
   }
 
-  .ba-loading-line {
-    display: block;
-    width: 88px;
-    height: 1px;
-    background: rgba(42, 36, 28, 0.25);
-    position: relative;
-    overflow: hidden;
+  .ba-tip { opacity: 0; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ba:not(.is-failed) .ba-loading-mark {
+      animation: ba-breathe 1.2s 480ms ease-in-out infinite alternate;
+    }
+    .ba:not(.is-failed) .ba-loading-mark :is(.ba-outline,.ba-midline,.ba-folds) {
+      stroke-dasharray: 1;
+      animation: ba-trace var(--trace) linear backwards;
+    }
+    .ba:not(.is-failed) .ba-loading-mark .ba-midline {
+      animation-duration: 120ms;
+      animation-delay: var(--trace);
+    }
+    .ba:not(.is-failed) .ba-loading-mark .ba-folds {
+      animation-duration: 160ms;
+      animation-delay: 250ms;
+    }
+    @supports (offset-path: path('M0 0L1 1')) {
+      .ba:not(.is-failed) .ba-tip {
+        animation: ba-follow var(--trace) linear;
+      }
+    }
   }
 
-  .ba-loading-line::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: var(--color-red-pen, #b23a2b);
-    transform-origin: right;
-    animation: ba-draw 1.8s cubic-bezier(0.63, 0, 0.3, 1) infinite;
+  @keyframes ba-trace {
+    0% { stroke-dashoffset: 1; opacity: 0; }
+    3% { opacity: 1; }
+    100% { stroke-dashoffset: 0; }
   }
-
-  @keyframes ba-draw {
-    0% {
-      transform: scaleX(0);
-    }
-    45% {
-      transform: scaleX(1);
-      transform-origin: right;
-    }
-    55% {
-      transform: scaleX(1);
-      transform-origin: left;
-    }
-    100% {
-      transform: scaleX(0);
-      transform-origin: left;
-    }
+  @keyframes ba-follow {
+    from { offset-distance: 0%; opacity: 1; }
+    90% { opacity: 1; }
+    to { offset-distance: 100%; opacity: 0; }
+  }
+  @keyframes ba-breathe {
+    to { opacity: .72; transform: scale(.96); }
   }
 
   .ba-loading-text {
@@ -885,9 +910,8 @@ const {
     color: var(--color-ink-soft, #6f6353);
   }
 
-  .ba.is-failed .ba-loading-line {
-    display: none;
-  }
+  .ba:not(.is-failed) .ba-loading a { display: none; }
+
 
   .ba-noscript {
     position: absolute;
@@ -897,12 +921,12 @@ const {
     place-content: center;
     gap: 8px;
     text-align: center;
-    background: #efe6d2;
+    background: var(--color-paper);
     font-size: 14px;
   }
 
   @media (max-width: 1100px) {
-    .ba-credit { display: none; }
+    .ba-credit span { display: none; }
   }
   @media (max-width: 800px) {
     .ba-head { top: 18px; }

@@ -1,0 +1,93 @@
+---
+import Base from '../../layouts/Base.astro';
+import { education, experience, profile } from '../../data/facts';
+import { anatomy, entries, overview, topics } from '../../data/guide';
+import { cases } from '../../components/atlas/eeg/recordings';
+
+export function getStaticPaths() {
+  return [undefined, ...entries.map(entry => entry.slug)].map(slug => ({ params: { slug } }));
+}
+
+const entry = entries.find(item => item.slug === Astro.params.slug);
+const title = entry?.title ?? 'راهنمای مغز و روان‌شناسی شناختی';
+const description = entry?.description ?? 'ساختارهای مغز، موضوع‌های روان‌شناسی شناختی و نمونه‌های ثبت نوار مغز را بخوانید و هر ساختار را در اطلس سه‌بعدی ببینید.';
+const about = entry?.slug === 'about';
+const sections = [
+  { heading: 'معرفی و ارزیابی', items: overview },
+  { heading: 'ساختارهای مغز', items: anatomy },
+  ...Array.from(new Set(topics.map(t => t.topic.group)), heading => ({
+    heading, items: topics.filter(t => t.topic.group === heading),
+  })),
+];
+---
+
+<Base title={about ? `${title} | روانشناس شناختی` : `${title} | ${profile.name}`}
+  description={description} pageType={about ? 'ProfilePage' : entry ? 'WebPage' : 'CollectionPage'}>
+  <main>
+    <nav aria-label="مسیر صفحه">
+      <a href="/"><img src="/favicon.svg" alt="" width="36" height="36" />اطلس سه‌بعدی مغز</a>
+      {entry && <a href="/guide/">فهرست راهنما</a>}
+    </nav>
+    <h1>{title}</h1>
+    {(entry?.kind !== 'anatomy' || entry.regions.length > 1) && <p class="lead">{description}</p>}
+    {!entry && sections.map(({ heading, items }) => (
+      <section>
+        <h2>{heading}</h2>
+        <ul>{items.map(item => <li><a href={`/guide/${item.slug}/`}>{item.title}</a></li>)}</ul>
+      </section>
+    ))}
+    {about && <>
+      <h2>فعالیت حرفه‌ای</h2>
+      {experience.filter(job => job.current).map(job => <p>{job.role} در {job.org} · {job.focus}</p>)}
+      <p>زمینه‌های کاری من شامل تحلیل کمی نوار مغز (QEEG)، نوروفیدبک، تحریک الکتریکی مغز (tDCS) و ارزیابی شناختی است.</p>
+      <a href="/guide/eeg/">آشنایی با ثبت و تحلیل نوار مغز</a>
+      <h2>تحصیلات</h2>
+      {education.map(item => <p>{item.degree} {item.field} · {item.org}</p>)}
+      <a href={`mailto:${profile.email}`} dir="ltr">{profile.email}</a>
+    </>}
+    {entry?.slug === 'eeg' && cases.map(record => (
+      <section>
+        <h2>{record.title} · {record.event}</h2>
+        <p>{record.context}</p>
+        <p>{record.why}</p>
+      </section>
+    ))}
+    {entry?.kind === 'topic' && <>
+      <p lang="en" dir="ltr">{entry.topic.english}</p>
+      <p>{entry.topic.note}</p>
+      <p>{entry.topic.detail}</p>
+      <h2>ساختارهای مرتبط</h2>
+      <ul>{entry.related.map(link => <li><a href={link.href}>{link.title}</a></li>)}</ul>
+      {entry.topic.source && <a href={entry.topic.source}>منبع برای مطالعهٔ بیشتر</a>}
+    </>}
+    {entry?.kind === 'anatomy' && entry.regions.map(region => (
+      <section id={`r-${region.code}`}>
+        {entry.regions.length > 1 && <h2>{region.fa}</h2>}
+        <p lang="en" dir="ltr">{region.name}</p>
+        <p>{region.description} {region.detail}</p>
+        <p>{region.explore}</p>
+        <a href={`/#${region.code}`}>مشاهدهٔ {region.fa} در مدل سه‌بعدی</a>
+      </section>
+    ))}
+    <footer>
+      <p>این راهنما آموزشی است و برای تشخیص فردی کاربرد ندارد.</p>
+      <a href={entry ? '/guide/' : '/'}>{entry ? 'همهٔ موضوع‌ها و ساختارها' : 'بازگشت به اطلس سه‌بعدی'}</a>
+    </footer>
+  </main>
+</Base>
+
+<style>
+  :global(body) { background: #f9f6ee; color: #253d38; }
+  main { max-width: 48rem; margin: auto; padding: 2rem 5vw 5rem; line-height: 2; }
+  nav, nav a, ul { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+  nav { justify-content: space-between; margin-bottom: 3rem; }
+  a { color: #205c53; text-underline-offset: .36em; text-decoration-color: #88a59b; }
+  a:hover, h2, :target a { color: #a73f2b; }
+  h1 { font-size: clamp(1.7rem, 4vw, 2.5rem); line-height: 1.5; }
+  h2 { font-size: 1.25rem; margin: 2rem 0 .5rem; }
+  .lead { font-size: 1.17rem; }
+  [lang=en] { text-align: right; color: #675b4a; }
+  ul { padding: 0; list-style: none; column-gap: 1.5rem; }
+  section { scroll-margin-top: 2rem; }
+  footer { margin-top: 3rem; border-top: 1px solid #d8d2c3; font-size: .92rem; }
+</style>
