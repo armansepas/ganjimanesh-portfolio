@@ -14,6 +14,9 @@ importers:
       astro:
         specifier: ^7.4.2
         version: 7.5.2(@types/node@22.20.8)(yaml@2.9.1)
+      meshoptimizer:
+        specifier: 0.22.0
+        version: 0.22.0
       three:
         specifier: ^0.180.0
         version: 0.180.0

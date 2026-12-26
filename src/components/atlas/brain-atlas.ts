@@ -593,7 +593,67 @@ export class BrainAtlas {
     this.hasInteracted = true;
   }
 
+  private get grinderDistance() {
+    // Match the projected width of the brain to the 1.44-unit hopper.
+    return (
+      Math.max(3.04, 2.73 / this.camera.aspect) /
+      (0.64 * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)))
+    );
+  }
+
+  private get canRevealGrinder() {
+    return (
+      !this.lab &&
+      !this.finale &&
+      !this.selected &&
+      !this.activeLayer &&
+      !this.enabled.size &&
+      !this.spread &&
+      this.surfaceOpacity === 1 &&
+      this.sliceValue === 1 &&
+      this.root.classList.contains('is-ready') &&
+      !this.root.classList.contains('has-panel')
+    );
+  }
+
+  private loadingGrinder = false;
+  private grinderModule?: Promise<typeof import('./grinder')>;
+
+  private preloadGrinder() {
+    if (!this.grinderModule) {
+      this.grinderModule = import('./grinder');
+      this.grinderModule.catch(() => {
+        this.grinderModule = undefined;
+      });
+    }
+    return this.grinderModule;
+  }
+
+  private async revealGrinder() {
+    if (this.loadingGrinder) return;
+    this.loadingGrinder = true;
+    try {
+      const { grinder, ready } = await this.preloadGrinder();
+      await ready;
+      if (
+        !this.canRevealGrinder ||
+        this.goal.radius < this.grinderDistance - 0.01 ||
+        this.pointers.size
+      )
+        return;
+      this.hideHover();
+      grinder(this, this.callout, true);
+    } catch (error) {
+      console.error(error);
+      this.resetCamera();
+      this.announce('بارگیری چرخ گوشت ناموفق بود.');
+    } finally {
+      this.loadingGrinder = false;
+    }
+  }
+
   private get maxZoomDistance() {
+    if (this.canRevealGrinder) return this.grinderDistance;
     return this.showingHead ? Math.max(24, this.home.radius * 4.5) : 14;
   }
 
@@ -763,6 +823,23 @@ export class BrainAtlas {
       );
     });
     if (remaining > 0.0001) this.invalidate();
+    if (
+      this.canRevealGrinder &&
+      !this.loadingGrinder &&
+      this.goal.radius >= this.grinderDistance - 0.01 &&
+      this.cam.radius < this.grinderDistance - 0.04
+    ) {
+      this.preloadGrinder();
+    }
+    if (
+      this.canRevealGrinder &&
+      this.hasInteracted &&
+      !this.pointers.size &&
+      this.goal.radius >= this.grinderDistance - 0.01 &&
+      this.cam.radius >= this.grinderDistance - 0.04
+    ) {
+      void this.revealGrinder();
+    }
   };
 
   applyMaterials() {
@@ -1617,10 +1694,11 @@ export class BrainAtlas {
     play.onclick = async () => {
       play.disabled = true;
       try {
-        const { grinder } = await import('./grinder');
+        const { grinder, ready } = await this.preloadGrinder();
+        await ready;
         if (!play.isConnected || !this.root.classList.contains('has-panel')) return;
         this.closeDrawer();
-        grinder(this);
+        grinder(this, this.callout);
       } catch (error) {
         console.error(error);
         play.textContent = 'تلاش دوباره';
@@ -1867,6 +1945,19 @@ export class BrainAtlas {
   // ——— pointer + keyboard ———————————————————————————————
   bindEvents() {
     const canvas = this.canvas;
+    // Once ground, the hero navigation works as usual. Restore the anatomical
+    // specimen before opening any section that depends on it.
+    this.root.addEventListener(
+      'click',
+      (event) => {
+        if (
+          this.root.classList.contains('is-ground') &&
+          (event.target as Element).closest('.ba-actions,[data-ba-reset-button],.ba-topics,.ba-sub')
+        )
+          this.finale?.close();
+      },
+      true,
+    );
     const launch = this.root.querySelector<HTMLButtonElement>('[data-eeg]')!;
     launch.onclick = async () => {
       if (this.lab || !this.root.classList.contains('is-ready')) return;
@@ -1994,6 +2085,7 @@ export class BrainAtlas {
       'wheel',
       (event) => {
         event.preventDefault();
+        if (!this.callout.pinned) this.hideHover();
         this.invalidate();
         this.goal.radius = clamp(
           this.goal.radius * Math.exp(event.deltaY * 0.0011),
@@ -2018,11 +2110,12 @@ export class BrainAtlas {
       ?.addEventListener('click', () => this.openDisplay());
     this.root.querySelectorAll<HTMLElement>('[data-zoom]').forEach((button) => {
       button.onclick = () => {
+        if (this.finale) return;
         this.hasInteracted = true;
         this.goal.radius = clamp(
           this.goal.radius * Number(button.dataset.zoom),
           this.minZoomDistance,
-          Math.max(24, this.maxZoomDistance),
+          this.canRevealGrinder ? this.maxZoomDistance : Math.max(24, this.maxZoomDistance),
         );
         this.invalidate();
       };
@@ -2033,7 +2126,10 @@ export class BrainAtlas {
 
     window.addEventListener('keydown', (event) => {
       if (this.finale) {
-        if (event.key === 'Escape') this.finale.close();
+        if (event.key === 'Escape') {
+          if (this.callout.pinned) this.callout.hide();
+          else this.finale.close();
+        }
         return;
       }
       if (event.key === 'Escape' && this.callout.pinned) {

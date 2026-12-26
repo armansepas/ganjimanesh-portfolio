@@ -89,12 +89,13 @@ const mirror = 'translate(32 0) scale(-1 1)';
   </dialog>
 
   <div class="ba-english-tip" data-english-tip id="ba-translation" role="tooltip" lang="en" dir="ltr" hidden></div>
+  <div class="ba-grind-surface" data-grind-surface></div>
   <button class="ba-crank" data-crank aria-label="چرخاندن دسته با کشیدن یا کلید فاصله" hidden></button>
   <div class="ba-finale">
     <div class="ba-grind-guide">
       <strong data-grind-status role="status"></strong>
       <progress data-grind-progress aria-label="پیشرفت چرخ کردن" max="1" value="0"></progress>
-      <small>با لمس، ماوس یا نگه‌داشتن کلید فاصله</small>
+      <small>برای چرخاندن ضربه بزنید یا کلید فاصله را نگه دارید</small>
     </div>
     <button class="ba-action" data-exit-grinder>بازگشت به اطلس ×</button>
     <button class="ba-action" data-replay hidden>از نو ↺</button>
@@ -364,13 +365,35 @@ const mirror = 'translate(32 0) scale(-1 1)';
   .ba-reading p { margin-top: 12px; }
   .ba-control small { color: var(--color-ink-soft); font-size: 11px; }
   .ba.load-error .ba-busy { opacity: 1; z-index: 25; }
-  .ba-finale [hidden], .ba-finale, .ba.is-grinding :is(.ba-tools,.ba-actions,.ba-topics,.ba-sub) { display: none; }
+  .ba-finale [hidden], .ba-finale, .ba.is-grinding:not(.is-ground) :is(.ba-tools,.ba-actions,.ba-topics,.ba-sub) { display: none; }
   .ba.is-grinding .ba-vignette { bottom: var(--grind-shadow, 19%); }
-  .ba .ba-crank { display: none; }
+  .ba-grind-surface, .ba .ba-crank { display:none; }
+  .ba.is-grinding .ba-grind-surface {
+    display:block;
+    position:absolute;
+    inset:0;
+    z-index:2;
+    touch-action:none;
+    user-select:none;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .ba.is-ground :is(.ba-head,.ba-tools,.ba-actions,.ba-topics) { z-index:3; }
+  .ba.is-ground .ba-grind-guide { display:none; }
+  .ba.is-grinding.is-ground .ba-finale {
+    bottom:max(9%,62px);
+    pointer-events:none;
+  }
+  .ba.is-ground:has(.ba-hover.is-pinned:not([hidden])) .ba-finale { visibility:hidden; }
+  .ba .ba-mix-list { max-height: 18dvh; overflow:auto; margin:8px 0 0; padding:0 18px 0 0; font-size:13px; }
+  .ba-grind-guide small { line-height:1.6; }
+  .ba.is-grinding .ba-crank { will-change:transform; }
+  .ba.is-grinding .ba-finale { pointer-events:none; }
+  .ba.is-grinding .ba-finale button { pointer-events:auto; }
   .ba.is-grinding .ba-crank:not([hidden]) {
     display: block;
     position: absolute;
     z-index: 9;
+    top:0; left:0;
     aspect-ratio: 1;
     translate: -50% -50%;
     border-radius: 50%;

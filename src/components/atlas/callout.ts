@@ -213,7 +213,33 @@ export class Callout {
         height: height + 'px',
       });
     }
-    const point = this.anchor.clone().addScaledVector(offset, lift).project(atlas.camera);
+    this.place(this.anchor.clone().addScaledVector(offset, lift).project(atlas.camera));
+  }
+
+  showMixture(point: THREE.Vector3, pin: boolean) {
+    const { card, atlas } = this;
+    if (card.hidden || this.pinned !== pin) {
+      this.pinned = pin;
+      card.hidden = false;
+      card.classList.toggle('is-pinned', pin);
+      card.style.visibility = 'hidden';
+      const names = atlas.meshRegions.map((region) => atlas.esc(region.fa));
+      card.innerHTML = `
+        ${pin ? '<button class="ba-close" aria-label="بستن کارت" data-dismiss>×</button>' : ''}
+        <small>اطلس مغز · نسخهٔ چرخ‌شده</small>
+        <strong>همه‌چیز!</strong>
+        <p>حافظه، توجه، تصمیم‌گیری… حالا همه با هم‌اند.</p>
+        ${pin ? `<small>مواد تشکیل‌دهنده</small><ul class="ba-mix-list">${names.map((name) => `<li>${name}</li>`).join('')}</ul>` : '<small>برای دیدن ترکیبات ضربه بزنید</small>'}`;
+      card.querySelector('[data-dismiss]')?.addEventListener('click', () => this.hide());
+    }
+    this.map.left = atlas.width * 0.29;
+    this.map.right = atlas.width * 0.71;
+    this.place(point);
+  }
+
+  private place(point: THREE.Vector3) {
+    const { atlas, card } = this;
+    const { width, height, canvas } = atlas;
     const x = ((point.x + 1) * width) / 2,
       y = ((1 - point.y) * height) / 2;
     const w = card.offsetWidth,
