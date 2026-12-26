@@ -1,3 +1,4 @@
+import { RegionLift } from './focus';
 import { Callout } from './callout';
 import { annotateReadings, englishName, EnglishTooltip } from './glossary';
 import { anatomy, headLayers, Overlays, regionLayer, tissueColor, type Layer } from './layers';
@@ -293,6 +294,9 @@ export class BrainAtlas {
   drag: { x: number; y: number; moved: boolean; id: number } | null = null;
   pinchDistance = 0;
   private callout: Callout;
+  private lift = new RegionLift();
+  private liftVector = new THREE.Vector3();
+  private hoverTimer = 0;
   hitPoint = new THREE.Vector3();
   hoverRaf = 0;
   hoverPoint: { x: number; y: number } | null = null;
@@ -733,8 +737,31 @@ export class BrainAtlas {
         !this.isolated && !this.activeLayer && this.surfaceOpacity === 1,
       );
     }
-    this.renderer.render(this.scene, this.camera);
-    this.callout.position(remaining > 0.0001);
+    // Keep the MRI plane registered with its stencil and leave isolated
+    // specimens centered. Both still get a visible selection contour.
+    const canLift = !this.isolated && this.sliceValue === 1 && !this.lab;
+    const selected = this.selected?.code ?? null;
+    const moving = this.lift.update(
+      canLift ? this.hoveredCode : null,
+      canLift ? selected : null,
+      dt,
+      reduceMotion || !canLift,
+    );
+    if (moving) this.invalidate();
+    const pixel =
+      (2 * this.cam.radius * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2))) / this.height;
+    this.liftVector
+      .setFromMatrixColumn(this.camera.matrixWorld, 1)
+      .multiplyScalar(Math.min(0.036, pixel * 5));
+    this.modelRoot.updateMatrixWorld();
+    this.lift.render(this.pickables, this.liftVector, this.renderer, this.camera, () => {
+      this.renderer.render(this.scene, this.camera);
+      this.callout.render(
+        remaining > 0.0001,
+        this.liftVector,
+        this.lift.amount(this.hoveredCode || ''),
+      );
+    });
     if (remaining > 0.0001) this.invalidate();
   };
 
@@ -2095,6 +2122,7 @@ export class BrainAtlas {
       else if (this.selected || this.activeLayer) this.clearSelection();
       return;
     }
+    clearTimeout(this.hoverTimer);
     this.hoverPoint = null;
     this.hoveredCode = hit;
     this.applyMaterials();
@@ -2142,16 +2170,39 @@ export class BrainAtlas {
 
   updateHover(clientX: number, clientY: number) {
     const code = this.raycast(clientX, clientY);
-    if (code === this.hoveredCode) return;
-    const region = code && this.byCode.get(code);
-    if (!region) return this.hideHover();
-    this.hoveredCode = code;
-    this.applyMaterials();
-    this.callout.show(region, false);
-    this.canvas.style.cursor = 'pointer';
+    if (code === this.hoveredCode) {
+      clearTimeout(this.hoverTimer);
+      this.hoverTimer = 0;
+      this.pendingHover = null;
+      return;
+    }
+    if (this.hoverTimer && this.pendingHover === code) return;
+    clearTimeout(this.hoverTimer);
+    this.pendingHover = code;
+    // Ignore tiny seams crossed while moving between folds. Clicking always
+    // bypasses this delay, including when the pointer has just entered.
+    this.hoverTimer = window.setTimeout(
+      () => {
+        this.hoverTimer = 0;
+        this.pendingHover = null;
+        if (this.callout.pinned) return;
+        const region = code && this.byCode.get(code);
+        if (!region) return this.hideHover();
+        this.hoveredCode = code;
+        this.applyMaterials();
+        this.callout.show(region, false);
+        this.canvas.style.cursor = 'pointer';
+      },
+      code ? 45 : 75,
+    );
   }
 
+  private pendingHover: string | null = null;
+
   hideHover() {
+    clearTimeout(this.hoverTimer);
+    this.hoverTimer = 0;
+    this.pendingHover = null;
     this.hoverPoint = null;
     if (!this.hoveredCode) return;
     this.hoveredCode = null;
