@@ -1578,22 +1578,22 @@ export class BrainAtlas {
       </div>
       <div class="ba-return"><button class="ba-text-button" data-ba-reset>بازنشانی نمایش</button></div>
       <details class="ba-control ba-anatomy">
-        <summary>پایان سوررئال · مغز در مخلوط‌کن</summary>
+        <summary>پایان سوررئال · چرخ گوشت دستی</summary>
         <small>این نمایش تخیلی شامل تصاویر دلخراش از خرد شدن بافت مغز است و جنبهٔ آموزشی ندارد.</small>
-        <button class="ba-text-button" data-blend>${reduceMotion ? 'دیدن تصویر پایانی' : 'پخش انیمیشن'}</button>
+        <button class="ba-text-button" data-grind>شروع چرخ کردن</button>
       </details>
     `,
       'close',
     );
     const input = (selector: string) => this.root.querySelector<HTMLInputElement>(selector)!;
-    const play = input('[data-blend]');
+    const play = input('[data-grind]');
     play.onclick = async () => {
       play.disabled = true;
       try {
-        const { blender } = await import('./blender');
+        const { grinder } = await import('./grinder');
         if (!play.isConnected || !this.root.classList.contains('has-panel')) return;
         this.closeDrawer();
-        blender(this);
+        grinder(this);
       } catch (error) {
         console.error(error);
         play.textContent = 'تلاش دوباره';

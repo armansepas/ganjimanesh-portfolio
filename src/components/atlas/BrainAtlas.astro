@@ -89,9 +89,15 @@ const mirror = 'translate(32 0) scale(-1 1)';
   </dialog>
 
   <div class="ba-english-tip" data-english-tip id="ba-translation" role="tooltip" lang="en" dir="ltr" hidden></div>
+  <button class="ba-crank" data-crank aria-label="چرخاندن دسته با کشیدن یا کلید فاصله" hidden></button>
   <div class="ba-finale">
-    <button class="ba-action" data-exit-blender>بازگشت به اطلس ×</button>
-    <button class="ba-action" data-replay hidden>پخش دوباره ↺</button>
+    <div class="ba-grind-guide">
+      <strong data-grind-status role="status"></strong>
+      <progress data-grind-progress aria-label="پیشرفت چرخ کردن" max="1" value="0"></progress>
+      <small>با لمس، ماوس یا نگه‌داشتن کلید فاصله</small>
+    </div>
+    <button class="ba-action" data-exit-grinder>بازگشت به اطلس ×</button>
+    <button class="ba-action" data-replay hidden>از نو ↺</button>
   </div>
   <div data-markers hidden aria-hidden="true"></div>
   <svg class="ba-leader" style="display:none" aria-hidden="true">
@@ -285,7 +291,7 @@ const mirror = 'translate(32 0) scale(-1 1)';
     overflow: hidden;
     display: block;
   }
-  .ba .ba-resume[hidden], .ba:is(.has-panel,.has-lab,.is-blending) .ba-resume { display: none; }
+  .ba .ba-resume[hidden], .ba:is(.has-panel,.has-lab,.is-grinding) .ba-resume { display: none; }
   .ba.has-panel :is(.ba-actions,.ba-topics,.ba-vignette),
   .ba.has-topics .ba-tools { display: none; }
   .ba.has-panel .ba-head { opacity: .6; }
@@ -358,17 +364,40 @@ const mirror = 'translate(32 0) scale(-1 1)';
   .ba-reading p { margin-top: 12px; }
   .ba-control small { color: var(--color-ink-soft); font-size: 11px; }
   .ba.load-error .ba-busy { opacity: 1; z-index: 25; }
-  .ba-finale [hidden], .ba-finale, .ba.is-blending :is(.ba-tools,.ba-actions,.ba-topics,.ba-sub) { display: none; }
-  .ba.is-blending .ba-vignette { bottom: 13%; }
-  .ba.is-blending .ba-canvas { pointer-events: none; }
-  .ba.is-blending .ba-finale {
+  .ba-finale [hidden], .ba-finale, .ba.is-grinding :is(.ba-tools,.ba-actions,.ba-topics,.ba-sub) { display: none; }
+  .ba.is-grinding .ba-vignette { bottom: var(--grind-shadow, 19%); }
+  .ba .ba-crank { display: none; }
+  .ba.is-grinding .ba-crank:not([hidden]) {
+    display: block;
+    position: absolute;
+    z-index: 9;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border-radius: 50%;
+    border: 1.5px dashed #cf5d30;
+    box-shadow: 0 0 0 5px #cf5d3014;
+    background: transparent;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+  .ba.is-grinding .ba-crank:active { cursor: grabbing; border-style: solid; }
+  .ba-grind-guide { display: grid; justify-items: center; gap: 4px; color: var(--green); font-size: 15px; flex-basis: 100%; }
+  .ba-grind-guide progress { height: 6px; accent-color: var(--color-red-pen); width: 184px; direction: rtl; }
+  .ba-grind-guide small { color: var(--color-ink-soft); }
+  .ba-finale:has([data-replay]:not([hidden])) :is(progress,small) { display: none; }
+  .ba.is-grinding .ba-canvas { pointer-events: none; transition: none !important; }
+  .ba.is-grinding .ba-finale {
     display: flex;
     position: absolute;
     z-index: 10;
-    bottom: 5%;
+    bottom: max(2%,env(safe-area-inset-bottom));
     left: 50%;
     translate: -50% 0;
-    gap: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: min(95%,420px);
+    gap: 5px 16px;
     white-space: nowrap;
   }
   .ba [data-markers], .ba-leader, .ba-hover {
