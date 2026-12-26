@@ -94,6 +94,7 @@ const breadcrumbs = [
             {entry.topic.source && <a href={entry.topic.source}>مطالعهٔ بیشتر دربارهٔ {title} در <bdi>{new URL(entry.topic.source).hostname}</bdi></a>}
             <section>
               <h2>ساختارهای مغز در ارتباط با {title}</h2>
+              <a href={`/#topic-${entry.topic.id}`}>مشاهدهٔ شبکهٔ {title} در مدل سه‌بعدی</a>
               {entry.related.map(({href, title, region}) => <p><a href={href}>{title}</a> · {region.description}</p>)}
             </section>
           </>}
