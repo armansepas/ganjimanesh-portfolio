@@ -69,6 +69,7 @@ const mirror = 'translate(32 0) scale(-1 1)';
     <button data-zoom="1.2" aria-label="کوچک‌نمایی">−</button>
   </div>
 
+  <button class="ba-action ba-resume" data-resume hidden aria-controls="atlas-panel"></button>
   <button class="ba-topics" data-topics aria-expanded="false" aria-controls="atlas-panel">
     <svg viewBox="0 0 20 12" width="14" height="9" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m3 10 7-7 7 7"/></svg>
     <span>موضوع‌ها</span>
@@ -88,7 +89,16 @@ const mirror = 'translate(32 0) scale(-1 1)';
   </dialog>
 
   <div class="ba-english-tip" data-english-tip id="ba-translation" role="tooltip" lang="en" dir="ltr" hidden></div>
-  <div class="ba-hover" data-ba-hover hidden></div>
+  <div class="ba-finale">
+    <button class="ba-action" data-exit-blender>بازگشت به اطلس ×</button>
+    <button class="ba-action" data-replay hidden>پخش دوباره ↺</button>
+  </div>
+  <div data-markers hidden aria-hidden="true"></div>
+  <svg class="ba-leader" style="display:none" aria-hidden="true">
+    <path data-leader pathLength="1" stroke-dasharray="1" fill="none"/>
+    <circle r="4"/>
+  </svg>
+  <article class="ba-hover" data-ba-hover hidden></article>
 
   <aside id="atlas-panel" class="ba-drawer" data-ba-drawer aria-label="اطلس مغز" hidden>
     <div class="ba-drawer-inner" data-ba-drawer-body></div>
@@ -264,6 +274,18 @@ const mirror = 'translate(32 0) scale(-1 1)';
     gap: 9px;
     font-weight: 650;
   }
+  .ba .ba-resume {
+    position: absolute;
+    bottom: max(3%, env(safe-area-inset-bottom));
+    left: var(--edge);
+    z-index: 3;
+    max-width: min(34vw, 320px);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+    display: block;
+  }
+  .ba .ba-resume[hidden], .ba:is(.has-panel,.has-lab,.is-blending) .ba-resume { display: none; }
   .ba.has-panel :is(.ba-actions,.ba-topics,.ba-vignette),
   .ba.has-topics .ba-tools { display: none; }
   .ba.has-panel .ba-head { opacity: .6; }
@@ -336,32 +358,72 @@ const mirror = 'translate(32 0) scale(-1 1)';
   .ba-reading p { margin-top: 12px; }
   .ba-control small { color: var(--color-ink-soft); font-size: 11px; }
   .ba.load-error .ba-busy { opacity: 1; z-index: 25; }
-  .ba-hover {
+  .ba-finale [hidden], .ba-finale, .ba.is-blending :is(.ba-tools,.ba-actions,.ba-topics,.ba-sub) { display: none; }
+  .ba.is-blending .ba-vignette { bottom: 13%; }
+  .ba.is-blending .ba-canvas { pointer-events: none; }
+  .ba.is-blending .ba-finale {
+    display: flex;
     position: absolute;
-    z-index: 9;
+    z-index: 10;
+    bottom: 5%;
+    left: 50%;
+    translate: -50% 0;
+    gap: 16px;
+    white-space: nowrap;
+  }
+  .ba [data-markers], .ba-leader, .ba-hover {
+    position: absolute;
+    z-index: 8;
     top: 0;
     left: 0;
-    padding: 6px 10px 7px;
-    background: rgba(42, 36, 28, 0.93);
-    color: #f4ecda;
     pointer-events: none;
-    box-shadow: 0 6px 18px rgba(42, 36, 28, 0.16);
-    border-radius: 2px 3px 2px 4px;
-    max-width: 240px;
   }
-
-  .ba-hover-fa {
-    display: block;
-    font-size: 12px;
-    line-height: 1.6;
+  .ba [data-markers] i, .ba-leader circle {
+    background: #ed733e;
+    fill: #ed733e;
+    stroke: #fff9ec;
   }
-
-  .ba-hover-la {
-    display: block;
-    font-family: inherit;
-    font-size: 15px;
-    line-height: 1.15;
-    opacity: 0.68;
+  .ba [data-markers] i {
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    transform: translate(-50%,-50%);
+    box-shadow: 0 0 0 1px #fff9ecad, 0 0 5px #853d20a6;
+    opacity: .83;
+  }
+  .ba-leader { width: 100%; height: 100%; stroke: #d95926; stroke-width: 1.5; }
+  .ba-hover {
+    width: min(213px, 85vw);
+    padding: 12px 16px;
+    background: #fcf9f1fa;
+    border: 1px solid #d6cbb6;
+    box-shadow: 0 9px 32px #453d2a20;
+    border-radius: 15px;
+    overflow-wrap: anywhere;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+  .ba-hover.is-pinned {
+    pointer-events: auto;
+    width: min(292px, 90vw);
+    max-height: min(43dvh, 380px);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .ba.has-panel .ba-hover.is-pinned { max-height: 38dvh; }
+  .ba-hover .ba-close { float: left; }
+  .ba-hover :is(strong,bdi,small) { display: block; }
+  .ba-hover strong { font-size: 17px; color: var(--green); }
+  .ba-hover bdi { font-size: 12px; text-align: right; color: var(--color-ink-soft); }
+  .ba-hover small { color: var(--color-red-pen); }
+  .ba-hover p { margin: 9px 0; }
+  .ba-hover [data-full] { margin-top: 8px; font-weight: 700; }
+  @media (prefers-reduced-motion: no-preference) {
+    .ba-drawer-inner > :is(.ba-detail-title,.ba-sheet-content,.ba-topics-grid) {
+      animation: ba-arrive .32s ease-out;
+    }
+    @keyframes ba-arrive { from { opacity: 0; translate: 0 8px; } }
   }
 
   .ba-drawer-head {
