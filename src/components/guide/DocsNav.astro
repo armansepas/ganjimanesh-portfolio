@@ -1,0 +1,58 @@
+---
+import '../../styles/docs.css';
+import { navigation } from '../../data/guide-navigation';
+import Icon from '../Icon.astro';
+const path = Astro.url.pathname;
+const home = '/encyclopedia/';
+const url = (href:string) => href.startsWith('#') ? (path===home?'':home)+href : href;
+---
+<div class="docs-rail">
+  <div class="rail-actions">
+    <button data-expand aria-label="نمایش فهرست دانشنامه" aria-controls="docs-tree" data-tip="فهرست دانشنامه"><Icon name="panel"/></button>
+    <button data-search aria-label="جست‌وجوی دانشنامه" data-tip="جست‌وجو"><Icon name="search"/></button>
+  </div>
+  <nav id="docs-tree" aria-label="فصل‌های دانشنامه">
+    <div class="tree-title">
+      <a href={home} aria-current={path===home?'page':undefined}>دانشنامه</a>
+      <button data-collapse aria-label="بستن فهرست" data-tip="بستن فهرست"><Icon name="panel" size={20}/></button>
+    </div>
+    <button class="tree-search" data-search aria-keyshortcuts="Control+k Meta+k">
+      <Icon name="search" size={17}/>جست‌وجو<kbd dir="ltr">Ctrl K</kbd>
+    </button>
+    <div class="tree-jumps">
+      {navigation.map(section=>{
+        const active = section.groups.some(group=>group.pages.some(item=>item.href.split('#')[0]===path));
+        const title = section.href==='#handbook'?'راهنما':section.href==='#topics'?'موضوع‌ها':section.title;
+        return <a href={url(section.href)} aria-current={active?'location':undefined}><Icon name={section.icon} size={16}/>{title}</a>
+      })}
+    </div>
+    <div class="tree-scroll">
+      {navigation.map(section=><div class="tree-group">
+        <a class="group-name" href={url(section.href)}><Icon name={section.icon} size={17}/>{section.title}</a>
+        {section.groups.map(group=>{
+          const active = group.pages.some(item=>item.href.split('#')[0]===path);
+          return <details open={active} data-key={group.href}>
+            <summary class:list={[{active}]}>{group.title}<Icon name="next" size={15}/></summary>
+            <div>
+              {!group.href.startsWith('#') && <a href={group.href} aria-current={path===group.href?'page':undefined}>معرفی فصل</a>}
+              {group.pages.map(item=><a href={item.href} aria-current={path===item.href?'page':undefined}>{item.title}</a>)}
+            </div>
+          </details>
+        })}
+      </div>)}
+    </div>
+  </nav>
+</div>
+<dialog class="tree-drawer" aria-label="فهرست دانشنامه"></dialog>
+<dialog class="docs-search" aria-label="جست‌وجوی دانشنامه">
+  <div class="query">
+    <Icon name="search"/>
+    <input type="search" placeholder="جست‌وجو در همهٔ فصل‌ها…" aria-label="جست‌وجوی دانشنامه" dir="auto" autofocus autocomplete="off"/>
+    <button aria-label="بستن جست‌وجو"><Icon name="close" size={18}/></button>
+  </div>
+  <div role="status"></div>
+  <nav aria-label="نتیجه‌های جست‌وجو"></nav>
+</dialog>
+<script>
+  import './docs';
+</script>

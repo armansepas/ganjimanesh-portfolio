@@ -40,6 +40,8 @@ export function regionLayer(region: Region): Layer | undefined {
     return 'fluid';
 }
 
+export const cortexColor = '#e8ae98';
+
 export function tissueColor(region: Region) {
   const layer = regionLayer(region);
   if (layer === 'arteries') return '#983d34';
@@ -47,7 +49,7 @@ export function tissueColor(region: Region) {
   if (layer === 'nerves') return '#efdbb8';
   if (region.code?.startsWith('1.1.5.')) return '#f1d3b3';
   if (region.code?.startsWith('2.')) return '#dba18c';
-  return region.surface ? '#e8ae98' : '#d99884';
+  return region.surface ? cortexColor : '#d99884';
 }
 
 // The separate GLBs are baked into the same local frame as surface.glb.

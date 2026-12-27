@@ -26,6 +26,10 @@ and the [copyright and permission notice](COLIN27-LICENSE.txt) included in the G
 The surface is fitted to the atlas envelope, shaded, simplified and split
 using approximate labels transferred from the base meshes. Those labels
 are illustrative and subject to the base atlas restrictions above.
+The offline bake regularizes low-confidence label edges along nearby folds.
+The narrow rounded returns are illustrative, not measured cortical thickness.
+Red vertex values encode occlusion and green values encode distance-based
+lift weights. Neither channel encodes measured brain activity.
 The cerebellum and brainstem retain their atlas geometry. Tissue colouring,
 fine texture, highlights and cerebellar folia are simulated.
 
@@ -117,3 +121,45 @@ Landmarker. The hair uses layered curves, a generated strand texture and procedu
 The cervical cord, roots, carotid and jugular paths are schematic.
 Internal anatomy and EEG recordings do not describe the person portrayed.
 The face and neck are surface models. Only the brain uses MRI slice data.
+
+## Functional networks
+
+left.bin and right.bin contain quantized fsaverage5 pial vertices and faces from
+[Nilearn](https://github.com/nilearn/nilearn/tree/main/nilearn/datasets/data/fsaverage5)
+([license](NILEARN-LICENSE.txt)), with the 100-parcel, 7-network annotations
+and original identifiers in left.json and right.json from
+[CBIG](https://github.com/ThomasYeoLab/CBIG/tree/master/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal)
+([license](CBIG-LICENSE.txt)). See [Schaefer et al.](https://doi.org/10.1093/cercor/bhx179)
+and [Yeo et al.](https://doi.org/10.1152/jn.00338.2011).
+Colours are adapted for this interface. These functional groupings do not map individual axons.
+
+## Individual MRI reference and teaching-board thumbnails
+
+[Colin 27 Average Brain 1998](https://nist.mni.mcgill.ca/colin-27-average-brain/),
+Holmes et al., McGill MNI. See COLIN-LICENSE.txt (also embedded in colin.bin.gz).
+For scripts/references.py, extract colin27_t1_tal_lin.nii and its _mask.nii
+from [the NIfTI release](https://packages.bic.mni.mcgill.ca/mni-models/colin27/mni_colin27_1998_nifti.zip).
+The display averages 27 scans of one volunteer. Masked, cropped in RAS+
+to the viewer grid and quantized to 8 bits, retaining both hemispheres.
+This reference and the symmetric group template have different registrations
+and intensity scales. Neither represents a participant from the EEG lessons.
+
+parts.webp is rendered from the board's existing meshes (see mesh credits and
+restrictions above) by scripts/part-previews.cjs. The normalized sizes and
+oblique view are intended for shape recognition only.
+
+medial-temporal.jpg — McKeith IG, Boeve BF, Dickson DW, et al.
+[Diagnosis and management of dementia with Lewy bodies: Fourth consensus
+report of the DLB Consortium](https://doi.org/10.1212/WNL.0000000000004058).
+Neurology 2017;89:88–100. [Edited by Lukelahood on Wikimedia Commons](https://commons.wikimedia.org/wiki/File:MRI_Alzheimer_Disease_and_Dementia_with_Lewy_Bodies.jpg),
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). No further changes.
+
+## Solid teaching pieces
+
+[solid.glb](solid.glb) derives from the registered Colin 27 pial surface and
+transferred atlas labels described above, with the same [Colin 27 permission
+notice](COLIN27-LICENSE.txt) embedded in the file. The board interpolates the
+surface labels inward and rounds the resulting cuts. The pale interior and
+the partition boundaries are illustrative. They do not measure white matter
+or cortical thickness. The separately movable deep structures use the base
+atlas meshes.

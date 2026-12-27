@@ -1,0 +1,521 @@
+---
+import Lab from '../layouts/Lab.astro';
+const landmarks = [
+  {
+    name: 'جسم پینه‌ای',
+    point: [0, -12, 25],
+    code: '1.1.5.1.0',
+    tip: 'در نمای سهمی، قوس روشنِ وسط مغز را دنبال کنید. این دسته از رشته‌های عصبی دو نیمکره را به هم وصل می‌کند. در نمای تاجی ببینید چطور به دو سو باز می‌شود.',
+  },
+  {
+    name: 'بطن جانبی',
+    point: [6, 6, 18],
+    code: '5.2.0.0.0',
+    tip: 'در نمای تاجی دو فضای تیره و قرینه را پیدا کنید. نشانگر در بطن جانبی راست است. این فضاها خالی نیستند و مایع مغزی‌نخاعی در آن‌ها جریان دارد.',
+  },
+  {
+    name: 'مخچه',
+    point: [24, -62, -31],
+    code: '2.1.0.0.0',
+    tip: 'در نمای سهمی به پشت و پایین مغز نگاه کنید. چین‌های ظریف مخچه را با چین‌های درشت‌تر بالای تصویر مقایسه کنید. مخچه به هماهنگی و تنظیم حرکت کمک می‌کند.',
+  },
+];
+const tools = [
+  [
+    'cross',
+    'نمایش نشانگر',
+    'M9 12h6m-3-3v6M12 2v3m0 14v3M2 12h3m14 0h3M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0',
+  ],
+  ['reset', 'بازنشانی تصویر', 'M4 4v6h6M4.5 9a8 8 0 1 1 .5 7'],
+];
+---
+<Lab title="برش‌های هم‌زمان MRI" description="ساختار مغز را از سه جهت ببینید و با دنبال کردن یک نقطه در تصاویر MRI، جسم پینه‌ای، بطن‌ها و مخچه را پیدا کنید.">
+<main class="lab">
+  <h1>یک نقطه، سه برش <bdi>MRI</bdi></h1>
+  <p>روی یکی از تصویرها بکشید. محل تقاطع دو خط، همان نقطه از مغز را در هر سه نما نشان می‌دهد.</p>
+  <div class="controls sources">
+    <button data-scan="atlas" aria-pressed="true">میانگین گروه</button>
+    <button data-scan="single" aria-pressed="false">مرجع یک نفر</button>
+    <button data-scan="both" aria-pressed="false">مقایسهٔ هم‌زمان</button>
+    <a href="/clinical/">نقش تصویر در تشخیص</a>
+  </div>
+  <p id="scan-info" hidden>مرجع فردی میانگین ۲۷ اسکن از یک داوطلب است. به تفاوت چین‌ها و تقارن دو نیمکره نگاه کنید. مختصات یکی است، اما شکل مغز و شیوهٔ هم‌تراز کردن تصاویر فرق دارد. تفاوت روشنایی یا شکل به‌تنهایی نشانهٔ بیماری نیست.</p>
+  <p id="scan-error" role="alert" hidden>مرجع فردی باز نشد. برای تلاش دوباره آن را انتخاب کنید.</p>
+  <div id="scans">
+  <div class="views" aria-label="میانگین گروه">
+    <strong hidden>میانگین متقارن گروه · <bdi>ICBM 152</bdi></strong>
+    {['سهمی','تاجی','محوری'].map((name,i)=><section>
+      <header><strong>{name} <small>{['چپ و راست','جلو و عقب','بالا و پایین'][i]}</small></strong><output dir="ltr"></output></header>
+      <div><canvas aria-label={name}></canvas></div>
+      <input type="range" dir="ltr" aria-label={'برش '+name} min={[-75,-110,-72][i]} max={[75,77,83][i]} />
+    </section>)}
+  </div>
+  </div>
+  <div class="controls settings">
+    <div class="tools">
+      {tools.map(([id,label,path])=><button id={id} data-tip={label} aria-label={label} aria-pressed={id==='cross' ? 'true':undefined}>
+        <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d={path}/></svg>
+      </button>)}
+    </div>
+    <label>
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor"/></svg>
+      <input type="range" aria-label="کنتراست تصویر" data-tip="کنتراست تصویر" min="25" max="400" value="170" dir="ltr" id="width"/>
+    </label>
+    <label>
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"/></svg>
+      <input type="range" aria-label="روشنایی تصویر" data-tip="روشنایی تصویر" min="0" max="255" value="127" dir="ltr" id="level"/>
+    </label>
+    <span role="status">در حال خواندن تصویر…</span>
+  </div>
+  <div class="reading">
+    <section>
+      <h2>ساختارها را پیدا کنید</h2>
+      <div class="controls landmarks">
+        {landmarks.map(({name,point})=><button data-point={point.join(',')} aria-pressed="false">{name}</button>)}
+      </div>
+      <div aria-live="polite">
+        <p data-intro>یکی از سه ساختار را انتخاب کنید تا نشانگر روی نمونه‌ای از آن قرار بگیرد. سپس با لغزندهٔ زیر تصویر، برش‌های کناری را ببینید.</p>
+        {landmarks.map(({name,tip,code})=><p data-guide hidden>{tip} <a href={'/#'+code}>{name} در اطلس سه‌بعدی</a></p>)}
+      </div>
+    </section>
+    <section>
+      <h2>روش خواندن تصویر</h2>
+      <p>در این نوع تصویر <bdi>T1</bdi>، مادهٔ سفید معمولاً از قشر خاکستری روشن‌تر است و مایع بطن‌ها تیره دیده می‌شود. عدد زیر تصویر شدت نسبی سیگنال است و میزان فعالیت مغز را نشان نمی‌دهد.</p>
+      <details>
+        <summary>حروف و مختصات چه معنایی دارند؟</summary>
+        <p>حروف جهت را در بدن نشان می‌دهند. <bdi>R</bdi> راست، <bdi>L</bdi> چپ، <bdi>S</bdi> بالا، <bdi>I</bdi> پایین، <bdi>A</bdi> جلو و <bdi>P</bdi> عقب است. در برش‌های تاجی و محوری، راستِ مغز در سمت راست تصویر است.</p>
+        <p>هر گامِ لغزنده یک میلی‌متر است. مختصات از مبدأ الگوی <bdi>MNI</bdi> اندازه‌گیری می‌شوند. با افزایش <bdi>X</bdi> به راست، با افزایش <bdi>Y</bdi> به جلو و با افزایش <bdi>Z</bdi> به بالا می‌روید.</p>
+      </details>
+    </section>
+  </div>
+  <h2>از تصویر مرجع تا نمونهٔ بالینی</h2>
+  <p>برای مقایسهٔ حجم بافت در لوب گیجگاهی، <a href="/encyclopedia/alzheimer/#temporal">برش‌های واقعی یک فرد سالم و دو فرد مبتلا به دمانس</a> را کنار هم ببینید. برای آشنایی با تفاوت اندازه‌های گروهی، <a href="/encyclopedia/adhd/#assessment">پژوهش تصویربرداری در بیش‌فعالی</a> را بخوانید.</p>
+  <p class="source">هر دو تصویر آموزشی بدون جمجمه نمایش داده می‌شوند. مرزهای آن‌ها با مدل سه‌بعدی تطبیق تقریبی دارند. برای مقایسه، <a href="/networks/">نقشهٔ شبکه‌های عملکردی مغز</a> را ببینید.</p>
+  <nav class="references" aria-label="منابع تصویر و راهنمای MRI">
+    <a href="https://nist.mni.mcgill.ca/icbm-152-nonlinear-atlases-2009/">الگوی <bdi>ICBM 152 · 2009a</bdi> دانشگاه مک‌گیل</a>
+    <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8423895/">شدت سیگنال در تصاویر <bdi>T1</bdi></a>
+    <a href="/brain-atlas/MNI-LICENSE.txt">مجوز الگوی گروهی</a>
+    <a href="https://nist.mni.mcgill.ca/colin-27-average-brain/">مرجع فردی <bdi>Colin 27</bdi></a>
+    <a href="/brain-atlas/COLIN-LICENSE.txt">مجوز مرجع فردی</a>
+  </nav>
+</main>
+</Lab>
+<script>
+  import { loadVoxels } from '../components/lab/voxels';
+  const status = document.querySelector('[role=status]')!;
+  loadVoxels()
+    .then((data) => {
+      const min = [-75, -110, -72],
+        size = [151, 188, 156];
+      const query = new URLSearchParams(location.search);
+      const origin = [0, -18, 14];
+      let cursor = origin.map((fallback, i) => {
+        const v = query.get('xyz'[i]),
+          n = Number(v);
+        return v !== null && Number.isInteger(n) && n >= min[i] && n < min[i] + size[i]
+          ? n
+          : fallback;
+      });
+      // Larger slider values increase contrast and brightness, while the raw T1 readout stays unchanged.
+      const width = document.querySelector<HTMLInputElement>('#width')!,
+        level = document.querySelector<HTMLInputElement>('#level')!,
+        cross = document.querySelector<HTMLButtonElement>('#cross')!;
+      const landmarks = document.querySelectorAll<HTMLButtonElement>('[data-point]');
+      const guides = document.querySelectorAll<HTMLElement>('[data-guide]');
+      const intro = document.querySelector<HTMLElement>('[data-intro]')!;
+      function remember() {
+        const url = new URL(location.href);
+        cursor.forEach((x, i) => url.searchParams.set('xyz'[i], String(x)));
+        history.replaceState(history.state, '', url);
+      }
+      const atlas = document.querySelector<HTMLElement>('.views')!;
+      const sample = (values: Uint8Array, p: number[]) => {
+        const row = p[1] + 110 + 188 * (p[2] + 72);
+        return values === data ? values[Math.abs(p[0]) + 76 * row] : values[p[0] + 75 + 151 * row];
+      };
+      function planes(root: HTMLElement, values: Uint8Array) {
+        return Array.from(root.querySelectorAll('section'), (section, a) => {
+          const [u, v] = [
+              [1, 2],
+              [0, 2],
+              [0, 1],
+            ][a],
+            w = size[u],
+            h = size[v];
+          const canvas = section.querySelector('canvas')!,
+            ctx = canvas.getContext('2d')!;
+          const raw = document.createElement('canvas');
+          raw.width = w;
+          raw.height = h;
+          const buffer = raw.getContext('2d')!,
+            frame = buffer.createImageData(w, h);
+          canvas.width = w * 4;
+          canvas.height = h * 4;
+          const slider = section.querySelector('input')!;
+          slider.oninput = () => {
+            cursor[a] = slider.valueAsNumber;
+            queue();
+          };
+          slider.onchange = remember;
+          function move(e: PointerEvent) {
+            const box = canvas.getBoundingClientRect();
+            cursor[u] =
+              min[u] +
+              Math.max(0, Math.min(w - 1, Math.floor(((e.clientX - box.left) * w) / box.width)));
+            cursor[v] =
+              min[v] +
+              h -
+              1 -
+              Math.max(0, Math.min(h - 1, Math.floor(((e.clientY - box.top) * h) / box.height)));
+            queue();
+          }
+          canvas.onpointerdown = (e) => {
+            canvas.setPointerCapture(e.pointerId);
+            move(e);
+          };
+          canvas.onpointermove = (e) => {
+            if (canvas.hasPointerCapture(e.pointerId)) move(e);
+          };
+          canvas.onlostpointercapture = remember;
+          let last = '';
+          return () => {
+            if (root.hidden) return;
+            slider.value = String(cursor[a]);
+            section.querySelector('output')!.textContent = 'XYZ'[a] + ' = ' + cursor[a] + ' mm';
+            const key = [cursor[a], width.value, level.value].join();
+            if (last !== key) {
+              last = key;
+              const p = cursor.slice(),
+                gain = 255 / (425 - width.valueAsNumber),
+                mid = 255 - level.valueAsNumber;
+              for (let j = 0, k = 0; j < h; j++) {
+                p[v] = min[v] + h - 1 - j;
+                for (let i = 0; i < w; i++) {
+                  p[u] = min[u] + i;
+                  const t = sample(values, p);
+                  const val = t === 0 ? 0 : (t - mid) * gain + 128;
+                  frame.data[k++] = val;
+                  frame.data[k++] = val;
+                  frame.data[k++] = val;
+                  frame.data[k++] = 255;
+                }
+              }
+              buffer.putImageData(frame, 0, 0);
+            }
+            const W = canvas.width,
+              H = canvas.height;
+            ctx.drawImage(raw, 0, 0, W, H);
+            if (cross.ariaPressed === 'true') {
+              const x = (cursor[u] - min[u] + 0.5) * 4,
+                y = (h - 0.5 - cursor[v] + min[v]) * 4;
+              ctx.fillStyle = '#6be4d0ba';
+              ctx.fillRect(x - 1, 0, 2, y - 7);
+              ctx.fillRect(x - 1, y + 7, 2, H - y - 7);
+              ctx.fillRect(0, y - 1, x - 7, 2);
+              ctx.fillRect(x + 7, y - 1, W - x - 7, 2);
+            }
+            const [l, r, t, b] = ['PASI', 'LRSI', 'LRAP'][a];
+            ctx.textAlign = 'center';
+            ctx.font = 'bold 24px monospace';
+            ctx.fillStyle = '#fff3cf';
+            ctx.fillText(l, 17, H / 2);
+            ctx.fillText(r, W - 17, H / 2);
+            ctx.fillText(t, W / 2, 26);
+            ctx.fillText(b, W / 2, H - 10);
+          };
+        });
+      }
+      let frameId = 0;
+      function queue() {
+        if (!frameId) frameId = requestAnimationFrame(draw);
+      }
+      const views = planes(atlas, data);
+      let single: HTMLElement | undefined;
+      let individual: Uint8Array | undefined;
+      const buttons = document.querySelectorAll<HTMLButtonElement>('[data-scan]');
+      async function switchScan(mode: string) {
+        const error = document.getElementById('scan-error')!;
+        error.hidden = true;
+        if (mode !== 'atlas' && !single) {
+          buttons.forEach((b) => (b.disabled = true));
+          try {
+            individual = await loadVoxels(true);
+            single = atlas.cloneNode(true) as HTMLElement;
+            single.setAttribute('aria-label', 'مرجع فردی');
+            single.querySelector('strong')!.textContent = 'مرجع فردی · Colin 27';
+            single
+              .querySelectorAll('[aria-label]')
+              .forEach((el) =>
+                el.setAttribute('aria-label', 'مرجع فردی · ' + el.getAttribute('aria-label')),
+              );
+            atlas.after(single);
+            views.push(...planes(single, individual));
+          } catch {
+            error.hidden = false;
+            return;
+          } finally {
+            buttons.forEach((b) => (b.disabled = false));
+          }
+        }
+        document.getElementById('scans')!.classList.toggle('compare', mode === 'both');
+        atlas.hidden = mode === 'single';
+        atlas.querySelector('strong')!.hidden = mode !== 'both';
+        if (single) {
+          single.hidden = mode === 'atlas';
+          single.querySelector('strong')!.hidden = mode !== 'both';
+        }
+        document.getElementById('scan-info')!.hidden = mode === 'atlas';
+        buttons.forEach((b) => (b.ariaPressed = String(b.dataset.scan === mode)));
+        const url = new URL(location.href);
+        if (mode === 'atlas') url.searchParams.delete('scan');
+        else url.searchParams.set('scan', mode);
+        history.replaceState(history.state, '', url);
+        queue();
+      }
+      buttons.forEach((b) => (b.onclick = () => void switchScan(b.dataset.scan!)));
+      const initial = query.get('scan');
+      if (initial === 'single' || initial === 'both') void switchScan(initial);
+      function draw() {
+        frameId = 0;
+        views.forEach((render) => render());
+        const key = cursor.join(',');
+        intro.hidden = false;
+        landmarks.forEach((button, i) => {
+          const on = button.dataset.point === key;
+          button.setAttribute('aria-pressed', String(on));
+          guides[i].hidden = !on;
+          if (on) intro.hidden = true;
+        });
+        const intensity = (values: Uint8Array) => sample(values, cursor).toLocaleString('fa-IR');
+        status.textContent =
+          'شدت نسبی از ۲۵۵ · ' +
+          [
+            !atlas.hidden && 'گروه ' + intensity(data),
+            single && !single.hidden && individual && 'فرد ' + intensity(individual),
+          ]
+            .filter(Boolean)
+            .join(' · ');
+      }
+      landmarks.forEach(
+        (button) =>
+          (button.onclick = () => {
+            cursor = button.dataset.point!.split(',').map(Number);
+            cross.ariaPressed = 'true';
+            remember();
+            queue();
+          }),
+      );
+      width.oninput = level.oninput = queue;
+      cross.onclick = () => {
+        cross.ariaPressed = String(cross.ariaPressed !== 'true');
+        queue();
+      };
+      document.querySelector<HTMLButtonElement>('#reset')!.onclick = () => {
+        cursor = origin.slice();
+        width.value = '170';
+        level.value = '127';
+        cross.ariaPressed = 'true';
+        remember();
+        queue();
+      };
+      draw();
+    })
+    .catch(() => (status.textContent = 'تصویر MRI باز نشد. صفحه را دوباره بارگیری کنید.'));
+</script>
+<style>
+  .sources {
+    margin-bottom: 12px;
+    font-size: 14px;
+  }
+  .sources a {
+    margin-inline-start: auto;
+  }
+  .compare {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    background: #000;
+  }
+  .compare .views {
+    padding: 10px 1vw;
+    gap: 10px;
+    align-items: start;
+  }
+  .compare header small {
+    display: none;
+  }
+  .compare header {
+    font-size: 13px;
+    flex-wrap: wrap;
+  }
+  .compare output {
+    font-size: 11px;
+  }
+  @media (max-width: 1000px) {
+    #scans.compare .views {
+      grid-template-columns: 1fr;
+    }
+    #scans.compare .views section:last-child {
+      width: 100%;
+      grid-column: auto;
+    }
+    #scans.compare .views > strong {
+      font-size: 12px;
+      min-height: 3.8em;
+    }
+    .compare header {
+      justify-content: center;
+      gap: 6px;
+    }
+  }
+  .views[hidden] {
+    display: none;
+  }
+  .views > strong {
+    grid-column: 1/-1;
+    direction: rtl;
+    font-size: 14px;
+  }
+  .views {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2vw;
+    direction: ltr;
+    background: black;
+    color: #cde9e5;
+    padding: 14px 2vw 8px;
+  }
+  .views section {
+    direction: rtl;
+    min-width: 0;
+  }
+  .views section div {
+    display: grid;
+    place-items: center;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    aspect-ratio: 1;
+  }
+  canvas {
+    max-width: 100%;
+    width: auto;
+    height: auto;
+    max-height: 100%;
+    cursor: crosshair;
+    touch-action: none;
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 4px;
+  }
+  header small {
+    font-weight: 400;
+    color: #a5b6b3;
+    margin-inline-start: 0.25rem;
+  }
+  output {
+    font:
+      12px ui-monospace,
+      monospace;
+  }
+  .views input {
+    width: 100%;
+    margin: 0;
+    height: 30px;
+    --slider-ink: #8dd4c6;
+    --slider-rail: #344540;
+  }
+  .settings,
+  .tools,
+  label,
+  .references {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .settings {
+    margin-block: 12px 22px;
+  }
+  .settings span {
+    margin-inline-start: auto;
+    font-size: 13px;
+    color: #50655f;
+  }
+  .settings button {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+  }
+  .settings input {
+    width: clamp(85px, 11vw, 160px);
+  }
+  .reading {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6vw;
+  }
+  .reading h2 {
+    font-size: 1.3rem;
+    margin: 0;
+  }
+  .reading p {
+    margin: 0.6em 0;
+  }
+  .landmarks {
+    margin-top: 6px;
+    gap: 6px;
+  }
+  .landmarks button {
+    font-size: 14px;
+  }
+  summary {
+    cursor: pointer;
+    color: var(--pine);
+  }
+  .references {
+    font-size: 13px;
+    gap: 8px 24px;
+  }
+  @media (max-width: 760px) {
+    .views {
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 14px;
+      padding: 10px;
+    }
+    .views section:last-child {
+      grid-column: span 2;
+      width: 55%;
+      margin: auto;
+    }
+    header {
+      font-size: 12px;
+    }
+    header small {
+      display: none;
+    }
+    output {
+      font-size: 11px;
+    }
+    .reading {
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+    .tools,
+    .settings,
+    label {
+      gap: 5px;
+    }
+    .settings input {
+      width: 18vw;
+    }
+    .settings span {
+      margin: 0;
+    }
+    .landmarks button {
+      font-size: 13px;
+    }
+  }
+</style>

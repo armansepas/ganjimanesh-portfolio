@@ -1,0 +1,52 @@
+---
+import Icon from './Icon.astro';
+---
+<dialog class="reading-preview" aria-labelledby="preview-title">
+  <header>
+    <strong id="preview-title"></strong>
+    <button aria-label="بستن پیش‌نمایش" autofocus><Icon name="close" size={18}/></button>
+  </header>
+  <div tabindex="0"></div>
+  <a>خواندن صفحهٔ کامل <Icon name="next" size={16}/></a>
+</dialog>
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('.reading-preview')!;
+  const body = dialog.querySelector('div')!;
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('a[data-preview]')) {
+    const template = document.getElementById(link.dataset.preview!) as HTMLTemplateElement;
+    if (!template) continue;
+    link.setAttribute('aria-haspopup', 'dialog');
+    link.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      dialog.querySelector('strong')!.textContent = template.dataset.title!;
+      dialog.querySelector('a')!.href = link.href;
+      body.replaceChildren(template.content.cloneNode(true));
+      dialog.showModal();
+      body.scrollTop = 0;
+    });
+  }
+  dialog.querySelector('button')!.onclick = () => dialog.close();
+  dialog.onclick = event => {
+    if (event.target !== dialog) return;
+    const box = dialog.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right ||
+        event.clientY < box.top || event.clientY > box.bottom) dialog.close();
+  };
+</script>
+<style>
+  :global(html:has(.reading-preview[open])) {overflow:hidden}
+  .reading-preview {width:min(570px,92vw);max-height:84dvh;border:none;border-radius:22px;padding:0;
+    background:#fffcf6;color:#24463f; box-shadow:0 20px 80px #112c2530;line-height:2}
+  .reading-preview[open] {display:flex;flex-direction:column}
+  .reading-preview::backdrop {background:#142e284d}
+  header, .reading-preview>a {display:flex;align-items:center;gap:10px;padding:16px 24px;flex:none}
+  header {justify-content:space-between;font-size:19px}
+  .reading-preview button {display:grid;place-items:center; border:0;background:#eceee6;color:inherit;
+    width:36px;height:36px;border-radius:50%;padding:0;cursor:pointer}
+  .reading-preview>div {overflow:auto;overscroll-behavior:contain;padding:0 24px}
+  .reading-preview>a {align-self:start;text-decoration:none;color:#983e29;font-weight:650;font-size:15px}
+  .reading-preview :global(p) {margin:0 0 .85rem}
+  .reading-preview :global(h3) {font-size:1rem;margin:1rem 0 .2rem;color:#963e2c}
+  .reading-preview :global(small) {display:block;margin-bottom:.7rem;color:#526960}
+</style>
