@@ -709,6 +709,10 @@ const mirror = 'translate(32 0) scale(-1 1)';
     font-weight: 400;
   }
 
+  .ba-location:not([hidden]) {display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;margin:10px 0 16px;font-size:13px}
+  .ba-location span {display:inline-flex;align-items:center;gap:7px}
+  .ba-location span::before {content:'';width:10px;height:10px;border-radius:50%;background:var(--selection)}
+  .ba-location .ba-text-button {margin:0;padding:3px 0}
   .ba-latin {
     margin: 2px 0 20px;
     font-family: inherit;

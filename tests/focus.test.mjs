@@ -1,7 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import { RegionLift } from '../src/components/atlas/focus.ts';
+import {
+  RegionLift,
+  needsReveal,
+  focusScale,
+  selectionIncludes,
+} from '../src/components/atlas/focus.ts';
 
 test('lifting a region preserves projected size and restores the picking matrix', () => {
   const lift = new RegionLift();
@@ -54,4 +59,37 @@ test('cortical lift uses a shared shader offset without translating the picking 
     assert.ok(mesh.userData.rise.equals(up));
   });
   assert.equal(mesh.userData.rise.length(), 0);
+});
+
+test('medial patches use a translucent context even when bundled with the outer cortex', () => {
+  assert.equal(needsReveal('1.1.1.1.3', true), true);
+  assert.equal(needsReveal('1.1.1.1.1', true), true);
+  assert.equal(needsReveal('1.1.5.0.0', true), true);
+  assert.equal(needsReveal('1.1.4.3.3', false), true);
+  assert.equal(needsReveal('1.1.1.3.0', true), false);
+  assert.equal(needsReveal('1.1.2.0.0', true), false);
+});
+
+test('whole structures include their segmented tissue without selecting unrelated meshes', () => {
+  const cortex = '0.0.0.0.0';
+  const stem = '4.0.0.0.0';
+  assert.ok(selectionIncludes(cortex, '1.1.1.1.3', true));
+  assert.ok(selectionIncludes(cortex, '1.1.2.0.0', true));
+  assert.ok(!selectionIncludes(cortex, '1.1.4.5.1', true));
+  assert.ok(!selectionIncludes(cortex, '1.1.4.3.3', false));
+  assert.ok(!selectionIncludes(cortex, '1.1.5.0.0', true));
+  for (const code of [stem, '4.1.0.0.0', '4.3.0.0.0']) {
+    assert.ok(needsReveal(code, true));
+    assert.ok(selectionIncludes(stem, code, true));
+  }
+  assert.ok(selectionIncludes(stem, '4.2.0.0.0', false));
+  assert.ok(!selectionIncludes('4.3.0.0.0', stem, true));
+  assert.ok(!selectionIncludes(null, stem, true));
+});
+
+test('focus magnifies small nuclei and makes room for long nerves', () => {
+  assert.ok(focusScale(0.01) > 0);
+  assert.ok(focusScale(0.01) < focusScale(0.1));
+  assert.equal(focusScale(0.5), 1);
+  assert.ok(focusScale(1.67) > 1.4);
 });

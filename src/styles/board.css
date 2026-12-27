@@ -190,6 +190,9 @@
   scrollbar-width: thin;
   caret-color: #963b29;
 }
+#board #ink .note-field:placeholder-shown {
+  direction: rtl;
+}
 #board .note-actions {
   display: flex;
   position: absolute;

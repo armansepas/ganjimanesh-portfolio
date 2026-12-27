@@ -1,5 +1,13 @@
 import { icon, iconButton } from './icons';
-import { RegionLift, bindLift } from './focus';
+import {
+  RegionLift,
+  bindLift,
+  brainstemCode,
+  focusScale,
+  selectionIncludes,
+  needsReveal,
+  selectionColor,
+} from './focus';
 import { Callout } from './callout';
 import { annotateReadings, englishName, EnglishTooltip } from './glossary';
 import { anatomy, headLayers, Overlays, regionLayer, tissueColor, type Layer } from './layers';
@@ -282,6 +290,7 @@ export class BrainAtlas {
   private keyLight = new THREE.DirectionalLight(0xfff6ec, 2.05);
   spread = 0;
   isolated = false;
+  private revealSelection = false;
   frame = 0;
   sliceAxis = 0;
   sliceValue = 1;
@@ -740,9 +749,10 @@ export class BrainAtlas {
     this.camera.aspect = aspect;
     this.camera.fov = aspect < 0.8 ? 48 : 34;
     this.camera.updateProjectionMatrix();
-    const previous = this.home.radius;
+    const previous = this.selected ? this.fitRadius : this.home.radius;
     this.updateHome();
-    if (this.hasInteracted) this.goal.radius *= this.home.radius / previous;
+    if (this.hasInteracted)
+      this.goal.radius *= (this.selected ? this.fitRadius : this.home.radius) / previous;
     this.invalidate();
   }
 
@@ -874,7 +884,12 @@ export class BrainAtlas {
     this.tissue.setVessels(
       this.enabled.has('microvessels') ? (this.overlays.opacity.get('microvessels') ?? 1) : 0,
     );
-    this.tissue.setExposure(this.isolated ? 1 : this.spread, this.surfaceOpacity);
+    const revealSelection =
+      !!this.selected && this.revealSelection && !this.isolated && this.sliceValue === 1;
+    this.tissue.setExposure(
+      this.isolated || revealSelection ? 1 : this.spread,
+      this.surfaceOpacity,
+    );
     const inside = this.surfaceOpacity < 1 || this.sliceValue < 1 || this.spread > 0;
     // The reconstructed sheet covers the assembled cortex. Use the closed
     // atlas meshes for independent pieces, isolation and guided networks.
@@ -885,6 +900,7 @@ export class BrainAtlas {
       !this.activeLayer &&
       !revealLayer &&
       this.surfaceOpacity === 1 &&
+      !revealSelection &&
       (!this.selected || this.selected.surface) &&
       this.detailedCodes.size > 0;
     const layerSet = this.activeLayer ? new Set(this.activeLayer.codes) : null;
@@ -897,7 +913,7 @@ export class BrainAtlas {
     this.byCode.forEach((region, code) => {
       const materials = this.regionMaterials.get(code);
       if (!materials) return;
-      const selected = this.selected?.code === code;
+      const selected = selectionIncludes(this.selected?.code, code, region.surface);
       const inLayer = layerSet?.has(code);
       const cortical = lobes[code.split('.').slice(0, 3).join('.')];
       const tissue = this.appearance === 'tissue';
@@ -915,11 +931,12 @@ export class BrainAtlas {
       if (overlay) opacity = this.enabled.has(overlay) ? 1 : 0;
       if (this.sections.open && this.sliceValue < 1 && region.id === 50) opacity = 0;
       if (this.isolated) opacity = selected ? 1 : 0;
-      else if (layerSet || (this.selected && !this.selected.surface && this.sliceValue === 1)) {
+      else if (layerSet || revealSelection) {
         opacity = SHELL_CODES.has(code) ? 0.065 : 0;
       }
       if (selected || inLayer) {
-        if (!tissue) color = '#c44232';
+        if (selected && !this.isolated) color = selectionColor;
+        else if (!tissue) color = '#c44232';
         opacity = 1;
       } else if (this.hoveredCode === code && opacity > 0.1) color = tissue ? color : '#4389ad';
 
@@ -937,7 +954,7 @@ export class BrainAtlas {
         }
         material.userData.highlight = selected || this.hoveredCode === code;
         material.color.set(color);
-        // Use only changes in luminance for focus in tissue mode.
+        // Keep hover subtle so it cannot be confused with the current selection.
         if (tissue && !this.isolated) {
           if (selected || this.hoveredCode === code) material.color.multiplyScalar(1.22);
           else if (this.selected?.surface) material.color.multiplyScalar(0.68);
@@ -976,12 +993,13 @@ export class BrainAtlas {
     this.activeLayer = null;
     this.isolated = false;
     this.selected = region;
+    this.revealSelection = needsReveal(region.code, region.surface);
     this.hideHover();
     this.applyMaterials();
     this.updateUrl(region.code);
     this.openDetail(region, this.originTopic);
     this.announce(region.fa);
-    if (!region.surface && !this.internalLoaded) {
+    if ((!region.surface || region.code === brainstemCode) && !this.internalLoaded) {
       this.ensureInternal().then(() => {
         if (this.selected === region) this.focusRegion(region);
       });
@@ -990,27 +1008,34 @@ export class BrainAtlas {
 
   focusRegion(region: Region) {
     if (!region.code) return;
-    if (region.surface && !this.isolated) {
-      // Keep a lateral reading view for cortical patches; flying into the
-      // medial surface would put the camera inside the cortex.
+    if (this.width / this.height !== this.camera.aspect) this.resize();
+    if (region.surface && !this.isolated && region.code !== '1.1.4.5.1') {
+      // Face the medial wall side-on, preserving the current hemisphere.
+      if (this.sliceValue === 1 && !this.spread) {
+        const side = Math.sin(this.goal.theta) < 0 ? -1 : 1;
+        this.goal.theta = side * (this.revealSelection ? Math.PI / 2 : this.home.theta);
+        this.goal.phi = this.revealSelection ? Math.PI / 2 : this.home.phi;
+      }
       this.goal.target.set(0, 0, 0);
       this.goal.radius = this.fitRadius * (0.97 + this.spread * 1.57);
       this.hasInteracted = true;
       this.invalidate();
       return;
     }
-    const object = this.regionObjects.get(region.code);
-    if (!object) return;
     this.modelRoot.updateMatrixWorld(true);
-    const box = new THREE.Box3().setFromObject(object);
+    const box = new THREE.Box3();
+    for (const [code, object] of this.regionObjects) {
+      if (selectionIncludes(region.code, code, !!this.byCode.get(code)?.surface)) {
+        box.expandByObject(object, true);
+      }
+    }
     if (box.isEmpty()) return;
     const sphere = box.getBoundingSphere(new THREE.Sphere());
-    const target = sphere.center.clone().lerp(this.home.target, 0.3);
-    this.goal.target.copy(this.isolated ? sphere.center : target);
+    const scale = this.isolated ? sphere.radius : focusScale(sphere.radius);
+    this.goal.target.copy(sphere.center);
+    if (!this.isolated && scale === 1) this.goal.target.lerp(this.home.target, 0.3);
+    this.goal.radius = clamp(scale * this.fitRadius, this.minZoomDistance, 13);
     this.invalidate();
-    this.goal.radius = this.isolated
-      ? clamp(sphere.radius * this.fitRadius, 0.45, 9)
-      : this.fitRadius;
     this.hasInteracted = true;
   }
 
@@ -1183,7 +1208,10 @@ export class BrainAtlas {
     body.innerHTML = html;
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       body.animate(
-        [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }],
+        [
+          { opacity: 0, transform: 'translateY(16px)' },
+          { opacity: 1, transform: 'none' },
+        ],
         { duration: 280, easing: 'cubic-bezier(.2,.75,.25,1)' },
       );
     }
@@ -1490,12 +1518,17 @@ export class BrainAtlas {
     const layers = this.layers.filter((item) => item.codes.includes(region.code || ''));
     const path = this.displayPath(region);
     const related = this.byCode.get(region.next);
+    const medial = region.code === '1.1.1.1.3' || region.code === '1.1.1.1.1';
     const html = `
       <div class="ba-drawer-head">
       ${topic ? `<button class="ba-text-button" data-return-topic data-topic="${topic.id}">بازگشت به ${this.esc(topic.label)}</button>` : '<p class="ba-eyebrow">' + this.esc(path.slice(-2).join(' · ') || 'ساختار') + '</p>'}
         ${iconButton('close', 'بستن', 'class="ba-close" data-ba-close')}
       </div>
       <h2 class="ba-detail-title">${this.esc(region.fa)} ${this.englishMarker(englishName(region))}</h2>
+      <div class="ba-location" data-location>
+        <span style="--selection:${selectionColor}">${medial ? 'سطح داخلی نیمکره‌ها' : 'ناحیهٔ انتخاب‌شده'}</span>
+        ${region.surface && this.sliceValue === 1 ? '<button class="ba-text-button" data-reveal></button>' : ''}
+      </div>
       ${region.latin ? `<p class="ba-latin" dir="ltr">${this.esc(region.latin)}</p>` : ''}
       <p class="ba-desc">${this.esc(region.description)}</p>
       <details class="ba-reading"><summary>بیشتر بخوانید</summary>
@@ -1519,12 +1552,28 @@ export class BrainAtlas {
         <button class="ba-text-button" data-ba-clear type="button">بازگشت به مغز</button>
         ${iconButton('link', 'کپی پیوند', 'class="ba-text-button" data-ba-copy')}
       </div>
-      <p class="ba-drawer-foot">${region.surface ? 'ساختار سطحی' : 'ساختار درونی'} · مدل: Neurotorium</p>
+      <p class="ba-drawer-foot">مدل: Neurotorium</p>
     `;
     this.openDrawer(html, 'close');
     const isolate = this.root.querySelector<HTMLButtonElement>('[data-isolate]')!;
+    const key = this.root.querySelector<HTMLElement>('[data-location]')!;
+    const reveal = key.querySelector<HTMLButtonElement>('[data-reveal]');
+    const updateKey = () => {
+      key.hidden = this.isolated;
+      if (reveal) {
+        reveal.textContent = this.revealSelection ? 'نمای بیرونی مغز' : 'نمای شفاف مغز';
+      }
+    };
+    updateKey();
+    if (reveal)
+      reveal.onclick = () => {
+        this.revealSelection = !this.revealSelection;
+        this.applyMaterials();
+        updateKey();
+      };
     isolate.onclick = () => {
       this.isolated = !this.isolated;
+      updateKey();
       this.applyMaterials();
       this.focusRegion(region);
       isolate.textContent = this.isolated ? 'نمایش در مغز' : 'فقط این ساختار';
@@ -1619,9 +1668,10 @@ export class BrainAtlas {
       return;
     }
     if (key !== 'veins' && key !== 'fluid') {
-      const previous = this.home.radius;
+      const previous = this.selected ? this.fitRadius : this.home.radius;
       this.updateHome();
-      if (this.hasInteracted) this.goal.radius *= this.home.radius / previous;
+      if (this.hasInteracted)
+        this.goal.radius *= (this.selected ? this.fitRadius : this.home.radius) / previous;
     }
     if (wasHead !== this.showingHead) {
       copyCam(this.home, this.goal);
