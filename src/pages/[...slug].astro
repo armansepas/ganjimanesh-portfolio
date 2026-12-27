@@ -1,6 +1,17 @@
 ---
+import { insights } from '../data/topic-insights';
+import Handbook from '../components/guide/Handbook.astro';
+import Companions from '../components/guide/Companions.astro';
+import { chapters, handbook } from '../data/handbook';
+import StudyNav from '../components/StudyNav.astro';
+import ReadingPreview from '../components/ReadingPreview.astro';
 import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { conditions } from '../data/clinical';
+import { mriLandmarks } from '../data/readings';
+import DocsNav from '../components/guide/DocsNav.astro';
 import Directory from '../components/guide/Directory.astro';
+import Clinical from '../components/guide/Clinical.astro';
 import EegExamples from '../components/guide/EegExamples.astro';
 import { certifications, education, experience, profile, thesis } from '../data/facts';
 import { entries, structuresIndex, topics, pagePath } from '../data/guide';
@@ -29,31 +40,60 @@ const metaDescription = entry?.kind === 'topic'
   ? `${title} در روان‌شناسی شناختی. ${description} ساختارهای مرتبط را در اطلس سه‌بعدی مغز ببینید.`
   : description;
 const next = entry?.kind === 'topic' && topics.find(t => t.slug === entry.reading[2]);
-const contents = entry?.kind === 'anatomy' ? entry.regions.map(r => ({href:'#r-' + r.code, name:r.fa}))
-  : entry?.slug === 'eeg' ? cases.map(c => ({href:'#' + c.id, name:c.title})) : [];
+const sequence = entry?.kind === 'handbook' ? handbook.filter(item=>item.group===entry.group) : [];
+const position = sequence.findIndex(item=>item.slug===entry?.slug);
+const previousPage=sequence[position-1], nextPage=sequence[position+1];
+const hasCompanions = entry?.kind === 'handbook' || (entry?.kind === 'topic' && handbook.some(h=>h.links.includes(entry.slug)));
+const contents = about ? [
+    {href:'#assessment', name:'ارزیابی شناختی'},
+    {href:'#eeg', name:'کار من با نوار مغز'},
+    {href:'#research', name:'تحصیل و پژوهش'},
+    {href:'#experience', name:'همکاری‌های حرفه‌ای'},
+    {href:'#courses', name:'دوره‌ها و آموزش‌ها'},
+    {href:'#contact', name:'ارتباط با من'},
+  ] : entry?.kind === 'handbook' ? [
+    ...entry.reading.map(section=>({href:'#'+section.id,name:section.title})),
+    {href:'#example',name:'مثال'},
+    {href:'#sources',name:'منابع'},
+    {href:'#related-reading',name:'موضوع‌های مکمل'},
+  ] : entry?.kind === 'anatomy' ? entry.regions.map(r => ({href:'#r-' + r.code, name:r.fa}))
+  : entry?.slug === 'eeg' ? cases.map(c => ({href:'#' + c.id, name:c.title}))
+  : entry?.kind === 'topic' ? [
+    ...insights[entry.slug].map(item=>({href:'#'+item.id,name:item.title})),
+    {href:'#example', name:entry.reading[0]},
+    ...(conditions.some(c=>c.id===entry.slug) ? [{href:'#assessment',name:'ارزیابی بالینی، نوار مغز و تصویر'}] : []),
+    {href:'#practice', name:'خودتان بررسی کنید'},
+    {href:'#structures', name:'ساختارهای مرتبط'},
+    ...(hasCompanions ? [{href:'#related-reading',name:'موضوع‌های مکمل'}] : []),
+  ] : [];
 const breadcrumbs = [
   { name:'اطلس سه‌بعدی مغز', path:'/' },
   ...(about ? [] : [{ name:'دانشنامه مغز', path:'/encyclopedia/' }]),
+  ...(entry?.kind==='handbook' ? [{name:chapters[entry.group],path:'/encyclopedia/#chapter-'+entry.group}] : []),
   ...(entry ? [{name:title, path:pagePath(entry.slug)}] : []),
 ];
 ---
 <Base title={pageTitle} description={metaDescription}
-  article={entry && !about ? { headline: title, section: entry.kind === 'topic' ? entry.topic.group : entry.kind === 'anatomy' ? 'ساختارهای مغز' : 'نوار مغز' } : undefined}
+  article={entry && !about ? { headline: title, section: entry.kind === 'handbook' ? chapters[entry.group] : entry.kind === 'topic' ? entry.topic.group : entry.kind === 'anatomy' ? 'ساختارهای مغز' : 'نوار مغز' } : undefined}
   directory={!entry ? entries.filter(item => item.slug !== 'about').map(item => ({name:item.title, path:pagePath(item.slug)})) : undefined}
   breadcrumbs={breadcrumbs} pageType={about ? 'ProfilePage' : entry ? 'WebPage' : 'CollectionPage'}>
+  <StudyNav/>
+  <div class:list={[!about && 'docs-layout']}>
+  {!about && <DocsNav/>}
   <main>
-    <header class="guide-head">
+    {entry && <header class="guide-head">
     <nav class="trail" aria-label="مسیر صفحه">
-      <img src="/favicon.svg" alt="" width="32" height="32" />
+
       {breadcrumbs.map((item,i) => i === breadcrumbs.length - 1 ?
-        <span aria-current="page">{item.name}</span> : <a href={item.path}>{item.name}</a>)}
+        <span aria-current="page">{item.name}</span> : <a href={item.path}>{item.name}<Icon name="next" size={13}/></a>)}
     </nav>
-    <a class="profile-link" href={about ? `mailto:${profile.email}` : '/about/'}>{about ? 'تماس با من' : 'درباره من'}</a>
-    </header>
+
+    </header>}
     {!entry ? <Directory /> :
       <div class="columns article">
         <article>
           {entry.kind === 'topic' && <small>{entry.topic.group} · <bdi lang="en">{entry.topic.english}</bdi></small>}
+          {entry.kind==='handbook' && <small>راهنمای روان‌شناسی و مغز · <bdi lang="en">{entry.english}</bdi></small>}
           {about && <small>درباره من</small>}
           <h1>{about ? profile.name : title}</h1>
           <p class="lead">{about ? `${profile.lead} · ${profile.location}` : description}</p>
@@ -63,44 +103,77 @@ const breadcrumbs = [
           </details>}
           {about && <>
             <p>من مهدیه گنجی‌منش هستم. کارم از سنجش توجه و حافظه تا تحلیل کمی امواج مغز و مدیریت پروژه‌های آموزشی و درمانی را در بر می‌گیرد. اینجا می‌توانید با نمونه‌هایی از پرسش‌هایی که در ارزیابی شناختی مطرح می‌شوند آشنا شوید.</p>
-            <h2>از یک پرسش روزمره تا ارزیابی شناختی</h2>
+            <h2 id="assessment">از یک پرسش روزمره تا ارزیابی شناختی</h2>
             <p>فرض کنید وسط خواندن یک متن، صدای پیامی تمرکزتان را به هم می‌زند. وقتی به متن برمی‌گردید، پیدا کردن سطر قبلی سخت است یا به یاد آوردن آنچه تا آن لحظه خوانده‌اید؟ در گفت‌وگوی روزمره شاید هر دو را «حواس‌پرتی» بنامیم. در ارزیابی، تفاوت این دو تجربه به انتخاب پرسش بعدی کمک می‌کند.</p>
             <p>در دانشنامه می‌توانید همین مثال را از دو مسیر <a href="/encyclopedia/attention/">توجه</a> و <a href="/encyclopedia/working-memory/">حافظهٔ کاری</a> دنبال کنید و ساختارهای مرتبط را در مدل سه‌بعدی ببینید.</p>
-            <h2>کار من با نوار مغز</h2>
+            <h2 id="eeg">کار من با نوار مغز</h2>
             <p>در انستیتو مغز ایماژ با تیم ارزیابی منابع انسانی سازمان‌ها همکاری می‌کنم. بخشی از کارم ارزیابی الکتروفیزیولوژیک و ثبت و تحلیل کمی فعالیت الکتریکی مغز (QEEG) است. برای آشنایی با این فرایند، در بخش EEG می‌توانید ببینید هنگام بستن چشم‌ها یا انجام یک محاسبهٔ ذهنی چه تغییری در نمونهٔ ثبت‌شده رخ می‌دهد.</p>
             <a href="/encyclopedia/eeg/">مقایسهٔ نمونه‌های واقعی نوار مغز</a>
-            <h2>مسیر تحصیلی و پژوهش من</h2>
+            <h2 id="research">مسیر تحصیلی و پژوهش من</h2>
             {education.map(item => <p><strong>{item.degree} {item.field && `· گرایش ${item.field}`}</strong><br/>{item.org}</p>)}
             <p>در پایان‌نامهٔ کارشناسی ارشدم این پرسش را بررسی کردم که تمرکز روی یاد گرفتن یک مهارت یا نشان دادن توانایی خود به دیگران، چه ارتباطی با شیوهٔ حل مسئله دارد. یک بار مسئله پیدا کردن چند کاربرد متفاوت برای یک وسیله است و بار دیگر پیدا کردن پاسخی واحد از میان چند گزینه. در این پژوهش نقش گشودگی به تجربه را هم بررسی کردم.</p>
             <p class="prompt"><strong>{thesis.status}</strong><br/>{thesis.title}</p>
-            <h2>همکاری‌های حرفه‌ای</h2>
+            <h2 id="experience">همکاری‌های حرفه‌ای</h2>
             {experience.filter(job => job.current).map(job => <p><strong>{job.org}</strong> · {job.role}<br/>{job.focus}</p>)}
             <details>
               <summary>سوابق پیشین</summary>
               {experience.filter(job => !job.current).map(job => <p>{job.role} در {job.org}<br/><small>{job.period}</small></p>)}
             </details>
-            <h2>دوره‌ها و آموزش‌ها</h2>
+            <h2 id="courses">دوره‌ها و آموزش‌ها</h2>
             <ul>{certifications.map(course => <li>{course}</li>)}</ul>
-            <h2>ارتباط با من</h2>
+            <h2 id="contact">ارتباط با من</h2>
             <p>برای گفت‌وگو دربارهٔ ارزیابی شناختی، همکاری پژوهشی یا پروژه‌های آموزشی به من ایمیل بزنید.</p>
             <a href={`mailto:${profile.email}`} dir="ltr">{profile.email}</a>
           </>}
+          {entry.kind==='handbook' && <Handbook entry={entry}/>}
+          {entry.slug==='ptsd' && <a class="with-icon" data-preview="related-ptg" href="/encyclopedia/ptg/"><Icon name="encyclopedia" size={18}/>رشد پس از سانحه (PTG) چه نسبتی با PTSD دارد؟</a>}
           {entry.slug === 'eeg' && <EegExamples />}
           {entry.kind === 'topic' && <>
             <p>{entry.topic.note}</p>
             <p>{entry.topic.detail}</p>
-            <h2>{entry.reading[0]}</h2>
+            {insights[entry.slug].map(item=><div>
+              <h2 id={item.id}>{item.title}</h2>
+              <p>{item.text}</p>
+              {item.source && <a class="with-icon insight-source" target="_blank" rel="noopener" href={item.source}>
+                <Icon name="arrow" size={14}/>منبع این بخش <bdi dir="ltr">{new URL(item.source).hostname.replace('www.','')}</bdi>
+              </a>}
+            </div>)}
+            <h2 id="example">{entry.reading[0]}</h2>
             <p>{entry.reading[1]}</p>
-            {entry.topic.source && <a href={entry.topic.source}>مطالعهٔ بیشتر دربارهٔ {title} در <bdi>{new URL(entry.topic.source).hostname}</bdi></a>}
-            <section>
-              <h2>ساختارهای مغز در ارتباط با {title}</h2>
-              <a href={`/#topic-${entry.topic.id}`}>مشاهدهٔ شبکهٔ {title} در مدل سه‌بعدی</a>
-              {entry.related.map(({href, title, region}) => <p><a href={href}>{title}</a> · {region.description}</p>)}
+            <details class="prompt">
+              <summary>{entry.topic.question}</summary>
+              <p>{entry.topic.answer}</p>
+            </details>
+            <Clinical id={entry.slug}/>
+            {entry.slug==='add' && <a href="/encyclopedia/adhd/#assessment">آیا نوار یا تصویر مغز به تشخیص نقص توجه کمک می‌کند؟</a>}
+            <section class="activity" id="practice">
+              <h2>خودتان بررسی کنید</h2>
+              <p>{entry.activity[2]}</p>
+              <a href={entry.activity[1]}>{entry.activity[0]} <Icon name="next" size={16}/></a>
             </section>
+            <section id="structures">
+              <h2>ساختارهای مرتبط با {title}</h2>
+              <a href={`/#topic-${entry.topic.id}`} class="with-icon"><Icon name="brain"/>دیدن ساختارها با هم در مدل سه‌بعدی</a>
+              {entry.related.map(({href, title, region}) => <div>
+                <p><a data-preview={'peek-'+region.code} href={href.replace('#', '?from='+entry.slug+'#')}>{title}</a> · {region.description}</p>
+                <template id={'peek-'+region.code} data-title={title}>
+                  <small lang="en" dir="ltr">{region.name}</small>
+                  <p>{region.description} {region.detail}</p><p>{region.explore}</p>
+                  <a class="with-icon" href={'/#'+region.code}><Icon name="brain" size={17}/>دیدن در اطلس سه‌بعدی</a>
+                </template>
+              </div>)}
+            </section>
+            <a href={entry.topic.source} class="with-icon" target="_blank" rel="noopener">
+              <Icon name="arrow" size={16}/>منبع علمی دربارهٔ {title} <bdi>{new URL(entry.topic.source).hostname}</bdi>
+            </a>
           </>}
           {entry.kind === 'anatomy' && <>
+            <a data-reading-return hidden aria-label="بازگشت به موضوع" data-tip="بازگشت به موضوع">
+              <Icon name="prev" size={18}/>بازگشت به موضوع
+            </a>
             <p class="prompt">{entry.prompt}</p>
             {entry.regions.map(region => {
+              const landmark = region.code && mriLandmarks[region.code];
               const related = topics.filter(t => region.code && t.topic.codes.includes(region.code));
               const adjacent = structuresIndex.find(s => s.region.code === region.next);
               return <section id={`r-${region.code}`}>
@@ -108,68 +181,194 @@ const breadcrumbs = [
                 <small lang="en" dir="ltr">{region.name}</small>
                 <p>{region.description} {region.detail}</p>
                 <p>{region.explore}</p>
-                <a href={`/#${region.code}`}>مشاهدهٔ {region.fa} در مدل سه‌بعدی</a>
+                <details class="prompt">
+                  <summary>یک نکته دربارهٔ {region.fa}</summary>
+                  <p>{region.lesson}</p>
+                  <a href={region.reference} target="_blank" rel="noopener" class="with-icon">
+                    <Icon name="arrow" size={15}/>منبع علمی دربارهٔ {region.fa} در <bdi>NCBI</bdi>
+                  </a>
+                </details>
                 <div class="links">
-                  {adjacent && <a href={adjacent.href}>{adjacent.title}</a>}
+                  <a href={`/#${region.code}`} class="with-icon" aria-label={`دیدن ${region.fa} در مدل سه‌بعدی`}>
+                    <Icon name="brain"/>مدل سه‌بعدی
+                  </a>
+                  <a href={'/board/?part='+region.code} class="with-icon" aria-label={`افزودن ${region.fa} به تختهٔ آموزش`} data-tip="افزودن به تختهٔ آموزش">
+                    <Icon name="board"/>تختهٔ آموزش
+                  </a>
+                  {landmark && <a class="with-icon" href={landmark[1]}><Icon name="mri"/>{landmark[0]}</a>}
+                </div>
+                <div class="links related">
+                  {adjacent && <a href={adjacent.href}>ادامه در {adjacent.title}</a>}
                   {related.slice(0,3).map(t => <a href={pagePath(t.slug)}>{t.title}</a>)}
                 </div>
               </section>
             })}
             <a href="https://www.hopkinsmedicine.org/health/conditions-and-diseases/anatomy-of-the-brain">راهنمای آناتومی مغز جانز هاپکینز</a>
           </>}
+          {hasCompanions && <Companions slug={entry.slug}/>}
+          {entry.kind==='handbook' && <nav class="chapter-pages" aria-label="مطالعهٔ فصل">
+            {previousPage && <a rel="prev" href={pagePath(previousPage.slug)}>
+              <small><Icon name="prev" size={14}/>قبلی</small>{previousPage.title}
+            </a>}
+            {nextPage && <a rel="next" href={pagePath(nextPage.slug)}>
+              <small>بعدی<Icon name="next" size={14}/></small>{nextPage.title}
+            </a>}
+          </nav>}
         </article>
         <aside>
+          {(entry.kind==='anatomy' || entry.slug==='eeg') && <div class="section-context" hidden>
+            <small>در حال مطالعه</small>
+            <h2></h2>
+            <div></div>
+          </div>}
           {contents.length > 1 && <nav aria-label="فهرست فصل">
             <h2>در این صفحه</h2>
             {contents.map(c => <a href={c.href}>{c.name}</a>)}
           </nav>}
           {next && <section><h2>برای ادامهٔ مطالعه</h2><a href={pagePath(next.slug)}><strong>{next.title}</strong><br/>{next.description}</a></section>}
-          <a href="/encyclopedia/#topics">موضوع‌های شناختی</a>
-          <a href="/encyclopedia/#anatomy">ساختارهای مغز</a>
-          {entry.slug !== 'eeg' && <a href="/encyclopedia/eeg/">نمونه‌های نوار مغز</a>}
+          {entry.kind==='handbook' && <a href={'/encyclopedia/#chapter-'+entry.group}>فصل {chapters[entry.group]}</a>}
+
         </aside>
       </div>}
-    <footer>
+    {!about && <footer>
       <a href="/about/">{profile.name} · {profile.lead}</a>
       <span>این دانشنامه آموزشی است و برای تشخیص فردی کاربرد ندارد.</span>
       <a href={entry ? '/encyclopedia/' : '/'}>{entry ? 'دانشنامه مغز' : 'بازگشت به اطلس'}</a>
-    </footer>
+    </footer>}
   </main>
+  </div>
+  {(entry?.kind==='topic' || entry?.kind==='handbook') && <ReadingPreview/>}
 </Base>
 
+<script>
+  const outline = document.querySelector<HTMLElement>('.article aside nav');
+  const context = document.querySelector<HTMLElement>('.section-context');
+  if (outline) {
+    const links = Array.from(outline.querySelectorAll('a'));
+    const targets = links.map(link => document.getElementById(link.hash.slice(1)));
+    let current = -1;
+    function highlight() {
+      const index = targets.findLastIndex(target => target && target.getBoundingClientRect().top <= 115);
+      if (current === index) return;
+      links[current]?.removeAttribute('aria-current');
+      const active = links[index];
+      active?.setAttribute('aria-current','location');
+      if(context) {
+        const target=targets[index];
+        context.hidden=!target;
+        if(target){
+          context.querySelector('h2')!.textContent=active.textContent;
+          const actions=Array.from(target.querySelectorAll<HTMLAnchorElement>(':scope > a, .links a'));
+          context.querySelector('div')!.replaceChildren(...actions.map(a=>a.cloneNode(true)));
+        }
+      }
+      const pane = active?.closest('aside');
+      if (active && pane && pane.clientHeight && active.offsetHeight) {
+        const item = active.getBoundingClientRect();
+        const box = pane.getBoundingClientRect();
+        if (item.top < box.top || item.bottom > box.bottom)
+          pane.scrollTop += item.top - box.top - pane.clientHeight / 3;
+      }
+      document.dispatchEvent(new CustomEvent('guide-section',{detail:active?.hash || ''}));
+      current = index;
+    }
+    window.addEventListener('scroll', highlight, {passive:true});
+    window.addEventListener('pageshow',highlight);
+    window.addEventListener('resize',highlight);
+    highlight();
+  }
+  const back = document.querySelector<HTMLAnchorElement>('[data-reading-return]');
+  const from = new URLSearchParams(location.search).get('from');
+  if (back && from && /^[a-z-]+$/.test(from)) {
+    const path = '/encyclopedia/' + from + '/';
+    back.href = path;
+    back.hidden = false;
+    if (document.referrer && new URL(document.referrer).origin === location.origin &&
+        new URL(document.referrer).pathname === path) {
+      back.onclick = event => {
+        if (history.length > 1 && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+          event.preventDefault();
+          history.back();
+        }
+      };
+    }
+  }
+</script>
 <style is:global>
+  [data-reading-return]:not([hidden]) { position:fixed; bottom:16px; left:4vw; z-index:5; display:inline-flex; align-items:center; gap:.4rem; color:#184e47; background:var(--color-paper); text-decoration:none; padding:.45rem .75rem; border-radius:2rem; font-size:14px }
+  details.prompt { margin:1rem 0; padding:.25rem 0; font-size:1rem }
+  .with-icon, .activity a { display:inline-flex; align-items:center; gap:.5rem; flex-wrap:wrap }
+  .insight-source {font-size:.86rem;text-decoration:none}
+  .activity a { font-weight:650; text-decoration:none }
+  .activity p { margin-block:.45rem }
+  .related { color:var(--color-ink-soft); font-size:.875rem }
+  .related a { color:inherit }
+  details.prompt a { font-size:.9rem }
   body { color:#233d39 }
   main { max-width:76rem; margin:auto; padding:1.6rem 5vw 4rem; line-height:2.1; overflow-wrap:anywhere }
+  .docs-layout main {width:100%;min-width:0;max-width:none;margin:0;padding:1.6rem clamp(28px,4vw,90px) 5rem;container-type:inline-size}
+  .chapter-pages {display:flex;justify-content:space-between;gap:2rem;margin-top:2rem}
+  .chapter-pages a {max-width:48%;font-size:1rem;font-weight:650;text-decoration:none}
+  .chapter-pages small {display:flex;align-items:center;gap:.4rem;font-weight:450}
+  .chapter-pages [rel=next] {margin-inline-start:auto;text-align:end}
+  .chapter-pages [rel=next] small {justify-content:flex-end}
   .trail, footer, .links { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem 1rem; font-size:.92rem }
-  .guide-head { display:flex; align-items:flex-start; justify-content:space-between; gap:.75rem; padding-bottom:1rem; border-bottom:1px solid #d8d8cb }
-  .profile-link { white-space:nowrap; font-weight:750; text-decoration:none }
+  .guide-head { display:flex; align-items:flex-start; justify-content:space-between; gap:.75rem; padding-bottom:1rem }
+
   article summary { cursor:pointer; color:#205c53; font-weight:650 }
   .trail a, aside a, .links a { text-decoration:none }
-  .trail a { display:inline-flex; align-items:center }
-  .trail a::after {
-    content:''; width:.42em; height:.42em; margin-inline-start:1rem;
-    border:solid #86938a; border-width:0 0 1.5px 1.5px; transform:rotate(45deg);
-  }
+  .trail a { display:inline-flex; align-items:center; gap:1rem }
+  .trail a svg { color:#71837e }
   a { color:#205c53; text-underline-offset:.36em; text-decoration-color:#88a59b }
   @media (hover:hover) { a:hover, a:hover strong { color:#a73f2b; text-decoration-color:currentColor } }
   h1 { font-size:clamp(2rem,4vw,3rem); margin:0; line-height:1.5; letter-spacing:-.025em }
   h2 { font-size:1.35rem; margin:1.7rem 0 .6rem; line-height:1.65; color:#a73f2b }
   .lead { font-size:clamp(1.08rem,1.8vw,1.25rem); line-height:1.95; color:#425b54 }
   .columns { display:grid; grid-template-columns:minmax(0,2.25fr) minmax(14rem,1fr); gap:7%; align-items:start }
-  section { scroll-margin-top:1rem; padding:1.65rem 0; border-top:1px solid #d8d8cb }
+  section { scroll-margin-top:1rem; padding:1.65rem 0 }
   section h2, aside h2 { margin-top:0 }
-  .article { padding-top:3rem }
+  .article { padding-top:2.5rem }
+  .docs-layout .article {grid-template-columns:minmax(0,1fr) clamp(185px,16vw,290px);gap:clamp(32px,5vw,110px)}
+  .docs-layout article {font-size:clamp(1.06rem,1.14vw,1.25rem);min-width:0;max-width:52em;width:100%;justify-self:center}
+  .docs-layout article p {margin-block:1.1em}
+  .docs-layout .article aside {font-size:.92rem;padding:0;overscroll-behavior:contain}
+  .docs-layout .article aside h2 {font-size:1rem;color:#52685f}
+  .docs-layout .article aside a {padding:.32rem 0;line-height:1.85}
+  .docs-layout .article aside nav {margin-bottom:2rem}
+  .section-context {display:none}
+  @media(min-width:961px) {
+    @container (min-width:756px) {
+      .docs-layout:has(.docs-rail:not(.mini)) .section-context:not([hidden]) {display:block}
+      .docs-layout:has(.docs-rail:not(.mini)) .section-context:not([hidden]) + nav {display:none}
+      .docs-layout .article aside .section-context h2 {color:#973e28;margin:.4rem 0 1rem;font-size:1.12rem}
+      .docs-layout .article aside .section-context a {display:flex;gap:.5rem;align-items:center}
+    }
+  }
+  .docs-layout .article aside section {margin:0 0 1.25rem;padding:0}
+  .docs-layout .article aside section a {font-size:.88rem}
+  @container (max-width: 755px) {
+    .docs-layout .article {display:block;padding-top:1.3rem}
+    .docs-layout .article aside {position:static;max-height:none;margin-top:2em}
+    .docs-layout .article aside nav {display:none}
+    .docs-layout .mobile-contents, .docs-layout .mobile-contents a {display:block}
+    .docs-layout .mobile-contents {font-size:1rem;margin-bottom:1.5rem}
+  }
+  @media(max-width:960px){
+    .docs-layout main {padding:1rem 5vw 4rem}
+  }
   article { font-size:1.08rem }
-  article section { margin-top:1.6rem; padding-bottom:1rem }
+  article section { margin-top:1.4rem; padding-block:.85rem }
   small, .trail span { color:#6c6055 }
-  .prompt { background:#edece2; padding:1rem 1.4rem; border-radius:1rem }
+  p.prompt { color:#465f59; font-weight:500 }
   .links { margin-top:.7rem }
-  .article aside { position:sticky; top:1rem; max-height:90dvh; overflow:auto; padding-inline-start:1.3rem; border-inline-start:1px solid #d8d8cb }
+  .article aside { position:sticky; top:76px; max-height:calc(100dvh - 95px); overflow:auto; padding-inline-start:1.3rem }
   .article aside a { display:block; padding:.18rem 0 }
-  .article aside section { border:0; padding-top:0 }
+  .article aside section { padding-top:0 }
   .article aside nav { margin-bottom:1rem }
+  .article aside nav [aria-current] {color:#9c3927;font-weight:750}
+  #example {scroll-margin-top:1rem}
   :target > h2 { text-decoration:underline; text-underline-offset:.4em; text-decoration-color:#d9b69e }
-  footer { padding-top:1.5rem; margin-top:3rem; border-top:1px solid #d8d8cb; justify-content:space-between }
+  footer { padding-top:1.5rem; margin-top:3rem; justify-content:space-between }
   .mobile-contents { display:none }
   @media(max-width:760px) {
     .article aside nav { display:none }
@@ -177,8 +376,8 @@ const breadcrumbs = [
     .mobile-contents { font-size:1rem; margin-bottom:1.5rem }
     .columns { display:block }
     .article { padding-top:1.6rem }
-    .article aside { position:static; max-height:none; padding:1rem 0; margin-top:2rem; border:0 }
+    .article aside { position:static; max-height:none; padding:1rem 0; margin-top:2rem }
     .trail { gap:.4rem }
-    .trail a::after { margin-inline-start:.4rem }
+    .trail a { gap:.4rem }
   }
 </style>

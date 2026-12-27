@@ -40,3 +40,18 @@ test('selection stays raised while hover changes and settles on dismissal', () =
   lift.update(null, null, 0, true);
   assert.equal(lift.amount('a'), 0);
 });
+
+test('cortical lift uses a shared shader offset without translating the picking surface', () => {
+  const lift = new RegionLift();
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(), new THREE.MeshBasicMaterial());
+  mesh.userData.code = 'cortex';
+  mesh.userData.rise = new THREE.Vector3();
+  const up = new THREE.Vector3(0, 0.02, 0);
+  lift.update('cortex', null, 0.016, true);
+  const rest = mesh.matrixWorld.clone();
+  lift.render([mesh], up, null, null, () => {
+    assert.ok(mesh.matrixWorld.equals(rest));
+    assert.ok(mesh.userData.rise.equals(up));
+  });
+  assert.equal(mesh.userData.rise.length(), 0);
+});

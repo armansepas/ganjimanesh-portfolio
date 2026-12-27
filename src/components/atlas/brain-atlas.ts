@@ -1,4 +1,5 @@
-import { RegionLift } from './focus';
+import { icon, iconButton } from './icons';
+import { RegionLift, bindLift } from './focus';
 import { Callout } from './callout';
 import { annotateReadings, englishName, EnglishTooltip } from './glossary';
 import { anatomy, headLayers, Overlays, regionLayer, tissueColor, type Layer } from './layers';
@@ -28,6 +29,8 @@ export type Region = {
   description: string;
   detail: string;
   explore: string;
+  lesson: string;
+  reference: string;
   next: string;
   path: string[];
   children: Region[];
@@ -43,7 +46,9 @@ type ReadingLayer = {
   detail: string;
   group: string;
   aliases?: string;
-  source?: string;
+  source: string;
+  question: string;
+  answer: string;
   codes: string[];
 };
 
@@ -427,7 +432,7 @@ export class BrainAtlas {
       fetch('/brain-atlas/folds.bin')
         .then((r) => (r.ok ? r.arrayBuffer() : null))
         .catch(() => null),
-      this.loader.loadAsync('/brain-atlas/cortex.glb').catch((error) => {
+      this.loader.loadAsync('/brain-atlas/cortex.glb?v=2').catch((error) => {
         console.warn('Using base cortical surface', error);
         return null;
       }),
@@ -539,6 +544,14 @@ export class BrainAtlas {
       }
       if (!surface || detailed) this.tissue.prepare(mesh);
 
+      if (detailed) {
+        const colors = mesh.geometry.getAttribute('color');
+        const weights = new Uint8Array(colors.count);
+        for (let i = 0; i < weights.length; i++) weights[i] = Math.round(255 * colors.getY(i));
+        mesh.geometry.setAttribute('liftWeight', new THREE.BufferAttribute(weights, 1, true));
+        mesh.userData.rise = new THREE.Vector3();
+        bindLift(material, mesh.userData.rise);
+      }
       const root = this.findRegionRoot(mesh, object, code);
       if (root && !detailed) {
         this.regionObjects.set(code, root);
@@ -812,7 +825,7 @@ export class BrainAtlas {
       (2 * this.cam.radius * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2))) / this.height;
     this.liftVector
       .setFromMatrixColumn(this.camera.matrixWorld, 1)
-      .multiplyScalar(Math.min(0.036, pixel * 5));
+      .multiplyScalar(Math.min(0.057, pixel * (this.callout.pinned || selected ? 6 : 3.5)));
     this.modelRoot.updateMatrixWorld();
     this.lift.render(this.pickables, this.liftVector, this.renderer, this.camera, () => {
       this.renderer.render(this.scene, this.camera);
@@ -928,6 +941,12 @@ export class BrainAtlas {
         if (tissue && !this.isolated) {
           if (selected || this.hoveredCode === code) material.color.multiplyScalar(1.22);
           else if (this.selected?.surface) material.color.multiplyScalar(0.68);
+        }
+        if (material.userData.pial) {
+          // Match the resting luminance at shared edges even during focus.
+          material.userData.edgeLight.value = material.userData.highlight
+            ? (this.selected?.surface ? 0.68 : 1) / 1.22
+            : 1;
         }
         material.opacity = opacity;
         material.transparent = opacity < 1;
@@ -1093,7 +1112,7 @@ export class BrainAtlas {
     this.openDrawer(
       `
       <div class="ba-drawer-head"><h2 class="ba-drawer-title">مغز در زندگی روزمره</h2>
-      <button class="ba-close" data-ba-close aria-label="بستن">×</button></div>
+      ${iconButton('close', 'بستن', 'class="ba-close" data-ba-close')}</div>
       <label class="ba-search">
         <span class="sr-only">جست‌وجوی موضوع یا ساختار</span>
         <input type="search" data-topic-search placeholder="موضوع یا ساختار، مثلاً ADHD یا هیپوکامپ" autocomplete="off">
@@ -1160,7 +1179,14 @@ export class BrainAtlas {
     drawer.classList.toggle('ba-sheet', sheet);
     this.root.classList.toggle('has-topics', sheet);
     this.root.querySelector('[data-topics]')?.setAttribute('aria-expanded', String(sheet));
+    drawer.hidden = false;
     body.innerHTML = html;
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      body.animate(
+        [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }],
+        { duration: 280, easing: 'cubic-bezier(.2,.75,.25,1)' },
+      );
+    }
     if (body.querySelector('[data-english]')) this.annotate?.(body);
     this.english.bind(body);
     if (sheet) {
@@ -1192,12 +1218,17 @@ export class BrainAtlas {
       button.onclick = () => {
         const layer = this.layers.find((item) => item.id === button.dataset.topic);
         if (layer) {
-          if (this.activeLayer === layer) this.openLayer(layer);
+          if (
+            button.hasAttribute('data-return-topic') &&
+            history.state?.from === '#topic-' + layer.id
+          )
+            history.back();
+          else if (this.activeLayer === layer && location.hash === '#topic-' + layer.id)
+            this.openLayer(layer);
           else this.selectLayer(layer);
         }
       };
     });
-    drawer.hidden = false;
     requestAnimationFrame(() => {
       if (this.root.classList.contains('has-panel')) drawer.classList.add('is-open');
     });
@@ -1234,6 +1265,7 @@ export class BrainAtlas {
   }
 
   closeDrawer() {
+    if (!this.restoring) this.saveReading();
     this.english.hide();
     const resume = this.root.querySelector<HTMLButtonElement>('[data-resume]')!;
     const label = this.selected?.fa ?? this.activeLayer?.label;
@@ -1270,7 +1302,7 @@ export class BrainAtlas {
           <p class="ba-eyebrow">فهرست ساختارها</p>
           <h2 class="ba-drawer-title">کجای مغز؟</h2>
         </div>
-        <button class="ba-close" data-ba-close type="button" aria-label="بستن">×</button>
+        ${iconButton('close', 'بستن', 'class="ba-close" data-ba-close')}
       </div>
       <label class="ba-search">
         <span class="sr-only">جست‌وجوی ساختار</span>
@@ -1367,8 +1399,7 @@ export class BrainAtlas {
             toggle.type = 'button';
             toggle.className = 'ba-tree-toggle';
             toggle.setAttribute('aria-expanded', 'false');
-            toggle.setAttribute('aria-label', `باز کردن ${region.fa}`);
-            toggle.textContent = '‹';
+            toggle.innerHTML = icon('chevron', 14);
             row.appendChild(toggle);
 
             const children = document.createElement('div');
@@ -1381,6 +1412,9 @@ export class BrainAtlas {
               else this.expanded.delete(region.id);
               toggle.setAttribute('aria-expanded', String(open));
               toggle.classList.toggle('is-open', open);
+              const label = (open ? 'بستن ' : 'باز کردن ') + region.fa;
+              toggle.setAttribute('aria-label', label);
+              toggle.dataset.tip = label;
               children.hidden = !open;
               groupLabel?.setAttribute('aria-expanded', String(open));
             };
@@ -1458,16 +1492,17 @@ export class BrainAtlas {
     const related = this.byCode.get(region.next);
     const html = `
       <div class="ba-drawer-head">
-        <p class="ba-eyebrow">${this.esc(path.slice(-2).join(' · ') || 'ساختار')}</p>
-        <button class="ba-close" data-ba-close type="button" aria-label="بستن">×</button>
+      ${topic ? `<button class="ba-text-button" data-return-topic data-topic="${topic.id}">بازگشت به ${this.esc(topic.label)}</button>` : '<p class="ba-eyebrow">' + this.esc(path.slice(-2).join(' · ') || 'ساختار') + '</p>'}
+        ${iconButton('close', 'بستن', 'class="ba-close" data-ba-close')}
       </div>
-      ${topic ? `<button class="ba-text-button" data-topic="${topic.id}">بازگشت به ${this.esc(topic.label)}</button>` : ''}
       <h2 class="ba-detail-title">${this.esc(region.fa)} ${this.englishMarker(englishName(region))}</h2>
       ${region.latin ? `<p class="ba-latin" dir="ltr">${this.esc(region.latin)}</p>` : ''}
       <p class="ba-desc">${this.esc(region.description)}</p>
       <details class="ba-reading"><summary>بیشتر بخوانید</summary>
         <p class="ba-desc">${this.esc(region.detail)}</p>
         <p class="ba-desc">${this.esc(region.explore)}</p>
+        <p class="ba-example">${this.esc(region.lesson)}</p>
+        <a class="ba-text-button" href="${region.reference}" target="_blank" rel="noopener">مرجع آناتومی · NCBI ↗</a>
         ${
           related
             ? `<button class="ba-text-button" data-ba-pick="${related.code}">
@@ -1477,11 +1512,12 @@ export class BrainAtlas {
         ${layers.length ? '<p class="ba-list-label">موضوع‌های مرتبط</p>' : ''}
         <div class="ba-chips">${layers.map((layer) => `<button class="ba-chip" data-topic="${layer.id}">${this.esc(layer.label)}</button>`).join('')}</div>
       </details>
+      <a class="ba-text-button" href="/board/?part=${region.code}">${icon('board', 16)}افزودن به تختهٔ آموزش</a>
       <button class="ba-primary" data-isolate>${this.isolated ? 'نمایش در مغز' : 'فقط این ساختار'}</button>
       <div class="ba-return">
         <button class="ba-text-button" data-ba-back>فهرست</button>
         <button class="ba-text-button" data-ba-clear type="button">بازگشت به مغز</button>
-        <button class="ba-text-button" data-ba-copy type="button">کپی پیوند</button>
+        ${iconButton('link', 'کپی پیوند', 'class="ba-text-button" data-ba-copy')}
       </div>
       <p class="ba-drawer-foot">${region.surface ? 'ساختار سطحی' : 'ساختار درونی'} · مدل: Neurotorium</p>
     `;
@@ -1505,7 +1541,7 @@ export class BrainAtlas {
           <button class="ba-text-button" data-all>همهٔ موضوع‌ها</button>
           <h2 class="ba-drawer-title">${this.esc(layer.label)} ${this.englishMarker(layer.english, layer.exampleEn)}</h2>
         </div>
-        <button class="ba-close" data-ba-close type="button" aria-label="بستن">×</button>
+        ${iconButton('close', 'بستن', 'class="ba-close" data-ba-close')}
       </div>
       <div class="ba-sheet-content">
       <strong class="ba-example">${this.esc(layer.example)}</strong>
@@ -1513,6 +1549,8 @@ export class BrainAtlas {
       <p class="ba-desc">${this.esc(layer.note)}</p>
       <details class="ba-reading"><summary>بیشتر بخوانید</summary>
         <p class="ba-desc">${this.esc(layer.detail)}</p>
+        <strong class="ba-example">${this.esc(layer.question)}</strong>
+        <p class="ba-desc">${this.esc(layer.answer)}</p>
         <a class="ba-text-button" href="/encyclopedia/${encodeURIComponent(layer.id)}/">ادامه در دانشنامه ←</a>
         ${layer.source ? `<a href="${this.esc(layer.source)}" class="ba-text-button" target="_blank" rel="noopener">مطالعهٔ منبع علمی ↗</a>` : ''}
       </details>
@@ -1547,7 +1585,7 @@ export class BrainAtlas {
           <p class="ba-eyebrow">درباره من</p>
           <h2 class="ba-drawer-title">${this.esc(name)}</h2>
         </div>
-        <button class="ba-close" data-ba-close type="button" aria-label="بستن">×</button>
+        ${iconButton('close', 'بستن', 'class="ba-close" data-ba-close')}
       </div>
       <p class="ba-about-lead">${this.esc(lead)} · ${this.esc(location)}</p>
       <p class="ba-desc">من مهدیه گنجی‌منش هستم. در انستیتو مغز ایماژ با تیم ارزیابی سازمانی روی داده‌های نوار مغز کار می‌کنم و در کلینیک ایماژ مدیریت پروژه‌های آموزشی و درمانی را بر عهده دارم.</p>
@@ -1615,7 +1653,7 @@ export class BrainAtlas {
       `
       <div class="ba-drawer-head">
         <h2 class="ba-drawer-title">تنظیم نمایش</h2>
-        <button class="ba-close" data-ba-close aria-label="بستن">×</button>
+        ${iconButton('close', 'بستن', 'class="ba-close" data-ba-close')}
       </div>
       <div class="ba-control">
         <span>بافت و رنگ</span>
@@ -1678,9 +1716,11 @@ export class BrainAtlas {
         <label class="ba-layer-choice" hidden>
           نمایش کامل ساختارهای درونی<input type="checkbox" role="switch" data-open-cut>
         </label>
+        <label class="ba-layer-choice">شدت اصلی MRI · سیاه و سفید<input type="checkbox" role="switch" data-t1></label>
+        <a class="ba-text-button" data-mri href="/mri/">مقایسهٔ سه برش MRI ←</a>
         <small data-section-note role="status" hidden></small>
       </div>
-      <div class="ba-return"><button class="ba-text-button" data-ba-reset>بازنشانی نمایش</button></div>
+      <div class="ba-return"><button class="ba-text-button" data-ba-reset>${icon('reset', 16)}بازنشانی نمایش</button></div>
       <details class="ba-control ba-anatomy">
         <summary>پایان سوررئال · چرخ گوشت دستی</summary>
         <small>این نمایش تخیلی شامل تصاویر دلخراش از خرد شدن بافت مغز است و جنبهٔ آموزشی ندارد.</small>
@@ -1723,6 +1763,14 @@ export class BrainAtlas {
     const bone = input('[data-bone]');
     const light = input('[data-light]');
     const opacity = input('[data-ba-opacity]');
+    const grayscale = input('[data-t1]');
+    grayscale.checked = this.sections.grayscale;
+    grayscale.onchange = () => {
+      this.sections.grayscale = grayscale.checked;
+      if (this.sliceValue === 1) cut(this.sliceAxis, 0);
+      saveDisplay(this);
+      this.invalidate();
+    };
     const slice = input('[data-ba-slice]');
     const spread = input('[data-spread]');
     const openCut = input('[data-open-cut]');
@@ -1768,7 +1816,21 @@ export class BrainAtlas {
         faNum(Math.round(this.spread * 100)) + '٪';
       this.setOpacityInput(this.surfaceOpacity);
       slice.value = String(this.sliceValue);
+      const mri = this.root.querySelector<HTMLAnchorElement>('[data-mri]')!;
+      // The plane is in atlas XYZ, whereas the volume is RAS (XZY).
+      const axis = [0, 2, 1][this.sliceAxis];
+      const mm = Math.round(this.plane.constant * [77, 70, 68][axis] + [0, -13.5, 3.5][axis]);
+      const linked =
+        this.sliceValue < 1 &&
+        !this.spread &&
+        mm >= [-75, -110, -72][axis] &&
+        mm <= [75, 77, 83][axis];
+      mri.href = linked ? '/mri/?' + 'xyz'[axis] + '=' + mm : '/mri/';
+      mri.textContent = linked
+        ? 'همین برش در MRI · ' + 'XYZ'[axis] + ' = ' + mm + ' mm'
+        : 'مقایسهٔ سه برش MRI ←';
       this.updateSectionNote();
+      grayscale.checked = this.sections.grayscale;
       openCut.checked = this.sections.open;
       openCut.parentElement!.hidden = this.sliceValue === 1;
       this.root
@@ -1860,7 +1922,7 @@ export class BrainAtlas {
   resetAll() {
     this.enabled.clear();
     this.overlays.opacity.clear();
-    this.sections.open = false;
+    this.sections.open = this.sections.grayscale = false;
     this.boneOpacity = 0.58;
     this.tissue.light.value = 1;
     this.updateHome();
@@ -1888,18 +1950,20 @@ export class BrainAtlas {
     if (this.restoring) return;
     const hash = code ? '#' + encodeURIComponent(code) : '';
     if (location.hash === hash) return;
+    this.saveReading();
+    history.pushState({ from: location.hash, topic: this.originTopic?.id }, '', base + hash);
+  }
+
+  private saveReading() {
     const body = this.root.querySelector('[data-ba-drawer-body]');
-    const view = {
-      scroll: body?.scrollTop ?? 0,
-      reading: !!body?.querySelector('.ba-reading[open]'),
-    };
     if (
-      location.hash &&
-      body?.querySelector('.ba-reading, [data-topic-search], [data-ba-search]') &&
-      this.root.classList.contains('has-panel')
-    ) {
-      this.readingPositions.set(location.hash, view);
-    }
+      !location.hash ||
+      !this.root.classList.contains('has-panel') ||
+      !body?.querySelector('.ba-reading, [data-topic-search], [data-ba-search]')
+    )
+      return;
+    const view = { scroll: body.scrollTop, reading: !!body.querySelector('.ba-reading[open]') };
+    this.readingPositions.set(location.hash, view);
     history.replaceState(
       {
         ...history.state,
@@ -1911,7 +1975,6 @@ export class BrainAtlas {
       },
       '',
     );
-    history.pushState({ topic: this.originTopic?.id }, '', base + hash);
   }
 
   readHash() {
@@ -1923,6 +1986,8 @@ export class BrainAtlas {
       this.activeLayer = this.selected = null;
       this.isolated = false;
       this.applyMaterials();
+      this.topicQuery = state.query ?? this.topicQuery;
+      if (state.scroll !== undefined) this.readingPositions.set(location.hash, state);
       const region = this.byCode.get(code);
       const topic = this.layers.find((layer) => 'topic-' + layer.id === code);
       if (region?.model) this.selectRegion(region);
@@ -1936,7 +2001,7 @@ export class BrainAtlas {
       } else if (this.root.classList.contains('is-ready')) this.clearSelection();
       const body = this.root.querySelector<HTMLElement>('[data-ba-drawer-body]')!;
       if (state.reading) body.querySelector('details.ba-reading')?.setAttribute('open', '');
-      body.scrollTop = state.scroll ?? 0;
+      body.scrollTop = state.scroll ?? this.readingPositions.get(location.hash)?.scroll ?? 0;
     } finally {
       this.restoring = false;
     }
@@ -1944,6 +2009,15 @@ export class BrainAtlas {
 
   // ——— pointer + keyboard ———————————————————————————————
   bindEvents() {
+    const panel = this.root.querySelector('[data-ba-drawer-body]')!;
+    let pendingSave = 0;
+    const remember = () => {
+      clearTimeout(pendingSave);
+      pendingSave = window.setTimeout(() => this.saveReading(), 120);
+    };
+    for (const event of ['scroll', 'input', 'toggle', 'click'])
+      panel.addEventListener(event, remember, true);
+    window.addEventListener('pagehide', () => this.saveReading());
     const canvas = this.canvas;
     // Once ground, the hero navigation works as usual. Restore the anatomical
     // specimen before opening any section that depends on it.

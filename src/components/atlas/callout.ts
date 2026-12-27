@@ -1,3 +1,5 @@
+import { bindLift } from './focus';
+import { iconButton } from './icons';
 import * as THREE from 'three';
 import type { BrainAtlas, Region } from './brain-atlas';
 
@@ -36,7 +38,7 @@ class MarkerMap {
           edge+=sampleMask(dir*1.6);
           shadow+=sampleMask(dir*2.8+vec2(0.,2.4));
         }
-        float alpha=(1.-center)*(.56*edge+.28*shadow)/8.;
+        float alpha=(1.-center)*(.25*edge+.20*shadow)/8.;
         gl_FragColor=vec4(.23,.085,.04,alpha);
       }
     `,
@@ -68,6 +70,7 @@ class MarkerMap {
       }
       if (!proxy) {
         proxy = new THREE.Mesh(mesh.geometry, new THREE.MeshBasicMaterial({ toneMapped: false }));
+        if (mesh.userData.rise) bindLift(proxy.material, mesh.userData.rise);
         proxy.matrixAutoUpdate = false;
         this.proxies.set(mesh, proxy);
         this.scene.add(proxy);
@@ -162,20 +165,29 @@ export class Callout {
     card.hidden = false;
     card.scrollTop = 0;
     card.innerHTML = `
-      ${pin ? '<button class="ba-close" aria-label="بستن کارت" data-dismiss>×</button>' : ''}
+      ${pin ? iconButton('close', 'بستن کارت', 'class="ba-close" data-dismiss') : ''}
       <small>${atlas.esc(atlas.displayPath(region).at(-1) || (region.surface ? 'سطح مغز' : 'درون مغز'))}</small>
       <strong>${atlas.esc(region.fa)}</strong>
       <bdi dir="ltr">${atlas.esc(region.latin || region.name)}</bdi>
       ${
         pin
           ? `<p>${atlas.esc(region.description)}</p>
-      <small>${labels.map((t) => atlas.esc(t.label)).join(' · ')}</small>
+      <div class="ba-chips">${labels.map((t) => `<button class="ba-chip" data-related="${t.id}">${atlas.esc(t.label)}</button>`).join('')}</div>
       <button class="ba-text-button" data-full>مشاهدهٔ کامل ساختار ←</button>`
           : ''
       }`;
     card.querySelector('[data-dismiss]')?.addEventListener('click', () => {
       atlas.hideHover();
       atlas.canvas.focus({ preventScroll: true });
+    });
+    card.querySelectorAll<HTMLElement>('[data-related]').forEach((button) => {
+      button.onclick = () => {
+        const layer = labels.find((t) => t.id === button.dataset.related);
+        if (layer) {
+          atlas.hideHover();
+          atlas.selectLayer(layer);
+        }
+      };
     });
     card.querySelector('[data-full]')?.addEventListener('click', () => atlas.selectRegion(region));
     this.line.parentElement!.style.display = 'none';
@@ -225,7 +237,7 @@ export class Callout {
       card.style.visibility = 'hidden';
       const names = atlas.meshRegions.map((region) => atlas.esc(region.fa));
       card.innerHTML = `
-        ${pin ? '<button class="ba-close" aria-label="بستن کارت" data-dismiss>×</button>' : ''}
+        ${pin ? iconButton('close', 'بستن کارت', 'class="ba-close" data-dismiss') : ''}
         <small>اطلس مغز · نسخهٔ چرخ‌شده</small>
         <strong>همه‌چیز!</strong>
         <p>حافظه، توجه، تصمیم‌گیری… حالا همه با هم‌اند.</p>

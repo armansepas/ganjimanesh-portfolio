@@ -1,0 +1,37 @@
+---
+import MemoryMRI from './MemoryMRI.astro';
+import {conditions,effects} from '../../data/clinical';
+const {id} = Astro.props;
+const item = conditions.find(c=>c.id===id);
+---
+{item && <section id="assessment">
+  <h2>{item.question}</h2>
+  <p>{item.assessment}</p>
+  <h3>نوار مغز · <bdi>EEG</bdi></h3>
+  <p>{item.eeg}</p>
+  <a href={id==='epilepsy'?'/clinical/#seizure':id==='alzheimer'?'/clinical/#memory':id==='parkinson'?'/encyclopedia/eeg/#hand':id==='migraine'?'/encyclopedia/eeg/#rest':'/clinical/#memory'}>
+    {id==='epilepsy'?'دو ثبت واقعی پیش از تشنج و هنگام آن':id==='alzheimer'?'مقایسهٔ نوار دو نفر هم‌سن':id==='parkinson'?'تمرین حرکت دست':id==='migraine'?'تمرین بستن چشم‌ها':'دیدن نوار مرجع در حالت استراحت'}
+  </a>
+  <h3>تصویر ساختاری · <bdi>MRI</bdi></h3>
+  <p>{item.mri}</p>
+  {id==='adhd' && <figure>
+    <figcaption>تفاوت میانگین حجم در ۱٬۷۱۳ نفر با تشخیص <bdi>ADHD</bdi> نسبت به ۱٬۵۲۹ نفر در گروه مقایسه</figcaption>
+    {effects.map(([name,code,d])=><div><a href={'/#'+code}>{name}</a><span><i style={{width:Math.abs(d)*100+'%'}}/></span><bdi dir="ltr">{d.toFixed(2)}</bdi></div>)}
+    <small>طول کامل هر خط یک انحراف معیار است. عدد منفی یعنی میانگین گروه اول کمتر بود. مثلاً ‎−۰٫۱۹‎ یعنی اختلافی کمتر از یک‌پنجم انحراف معیار، نه ۱۹ درصد کاهش حجم. نام هر ساختار را برای دیدنش در اطلس انتخاب کنید.</small>
+  </figure>}
+  {id==='alzheimer' && <MemoryMRI/>}
+  <a href="/mri/?scan=both">مقایسهٔ تصویر مرجع یک نفر با میانگین گروه</a>
+  <nav aria-label="منابع ارزیابی">{item.sources.map(([label,url])=><a href={url}>{label}</a>)}</nav>
+  <a href="/clinical/">مقایسهٔ کاربرد این دو روش در پنج وضعیت</a>
+</section>}
+<style>
+  #assessment {scroll-margin-top:2rem;margin:3rem 0}
+  h3 {margin:1.6em 0 0;font-size:1.1em}
+  figure {margin:1.5rem 0;font-size:.92em}
+  figcaption {font-weight:650;margin-bottom:1em}
+  figure div {display:grid;grid-template-columns:8em 1fr 3em;align-items:center;gap:1em;padding:.25em 0}
+  span,i {display:block;height:7px;border-radius:10px;background:#284f4514}
+  i {background:#a84f39}
+  small {display:block;line-height:2;margin-top:1em}
+  nav {display:flex;flex-wrap:wrap;gap:.5em 1.3em;margin:1.6em 0;font-size:.87em}
+</style>

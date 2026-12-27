@@ -364,11 +364,33 @@ export function compare(windows: number[][][], omit = -1) {
 }
 export type Recording = Awaited<ReturnType<typeof recording>>;
 
+// Excerpts are not necessarily contiguous. At the join, read the first
+// sample of the second excerpt, and at 8 s hold the last available sample.
+export function sampleAt(record: Recording, channel: number, seconds: number) {
+  const rows = record.halves[seconds >= 4 ? 1 : 0];
+  const samples = rows[channel];
+  const local = seconds >= 4 ? seconds - 4 : seconds;
+  const index = Math.min(samples.length - 1, Math.floor((Math.max(0, local) * samples.length) / 4));
+  return samples[index];
+}
+
+// A clip never changes while it plays. Build the signal once at device
+// resolution, then reveal only the elapsed interval on each animation frame.
+const traces = new WeakMap<
+  HTMLCanvasElement,
+  {
+    record: Recording;
+    selected: string;
+    image: HTMLCanvasElement;
+  }
+>();
+
 export function trace(
   canvas: HTMLCanvasElement,
   lesson: Lesson,
   record: Recording,
   seconds: number,
+  selected = '',
 ) {
   const w = canvas.clientWidth,
     h = canvas.clientHeight;
@@ -394,24 +416,49 @@ export function trace(
     }
   }
   const limit = lesson.rate === 160 ? 250 : 80;
+  let cache = traces.get(canvas);
+  if (
+    !cache ||
+    cache.record !== record ||
+    cache.selected !== selected ||
+    cache.image.width !== canvas.width ||
+    cache.image.height !== canvas.height
+  ) {
+    const image = document.createElement('canvas');
+    image.width = canvas.width;
+    image.height = canvas.height;
+    const ink = image.getContext('2d')!;
+    ink.setTransform(ratio, 0, 0, ratio, 0, 0);
+    lesson.channels.forEach((name, i) => {
+      const y = 4 + row * (i + 0.5);
+      const active = selected ? name === selected : i === 0;
+      ink.globalAlpha = !selected || active ? 1 : 0.44;
+      ink.strokeStyle = active ? '#ffcd89' : '#8ddfc7';
+      ink.lineWidth = active ? 1.25 : 1;
+      record.halves.forEach((rows, part) => {
+        ink.beginPath();
+        rows[i].forEach((value, j) =>
+          ink.lineTo(x(4 * part + j / lesson.rate), y - (value * row * 0.49) / limit),
+        );
+        ink.stroke();
+      });
+    });
+    cache = { image, record, selected };
+    traces.set(canvas, cache);
+  }
   lesson.channels.forEach((name, i) => {
     const y = 4 + row * (i + 0.5);
     ctx.fillStyle = '#ffffff22';
     ctx.fillRect(34, y, w - 44, 1);
-    ctx.fillStyle = i ? '#b8cbc6' : '#ffd099';
+    ctx.fillStyle = (selected ? name === selected : !i) ? '#ffd099' : '#b8cbc6';
     ctx.fillText(name, 14, y + 4);
-    record.halves.forEach((rows, part) => {
-      const samples = rows[i];
-      const n = Math.min(samples.length, Math.floor((seconds - 4 * part) * lesson.rate));
-      if (n <= 0) return;
-      ctx.strokeStyle = i ? '#8ddfc7' : '#ffcd89';
-      ctx.lineWidth = 1.1;
-      ctx.beginPath();
-      for (let j = 0; j < n; j++)
-        ctx.lineTo(x(4 * part + j / lesson.rate), y - (samples[j] * row * 0.49) / limit);
-      ctx.stroke();
-    });
   });
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, x(seconds), h);
+  ctx.clip();
+  ctx.drawImage(cache.image, 0, 0, w, h);
+  ctx.restore();
   ctx.fillStyle = '#fff';
   ctx.fillRect(x(seconds), 0, 1, h - 21);
 }

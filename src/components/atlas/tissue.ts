@@ -30,7 +30,12 @@ const shading = /* glsl */ `
   float height = .003*broad + .00145*fine + .00042*grain;
   float wet = 0.;
   if (brainTissue) {
-    diffuseColor.rgb *= tissueDetail(samplePoint, specimenNormal, whiteMatter ? .92 : .19, height);
+    float fiberMix = whiteMatter ? .92 : .19;
+    #ifdef SOLID_CORTEX
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.91,.69,.46), interior * .77);
+      fiberMix = mix(.19, .92, interior);
+    #endif
+    diffuseColor.rgb *= tissueDetail(samplePoint, specimenNormal, fiberMix, height);
     if (!vascularSurface) wet = vesselStrength * .38;
   }
   if (vascularSurface && vesselStrength > 0.) {
@@ -82,12 +87,21 @@ const shading = /* glsl */ `
   vec3 irradiance = vec3(.32,.24,.22) + vec3(.74,.8,.82)*diffuseKey + .18*diffuseFill;
   vec3 halfVector = normalize(key+viewDir);
   float h = max(0., dot(normal,halfVector));
-  float sheen = .068*pow(h,19.) + .38*pow(h,125.);
+  // A broad, soft lobe under a broken surface reflection. The same
+  // specimen-space field drives roughness and relief as the view changes.
+  float moisture = clamp(.54 + broad*.68 + fine*.36 + wet*.32, .08, 1.);
+  float sheen = .078*pow(h,16.) + (.13 + .31*moisture)*pow(h,mix(74.,158.,moisture));
   sheen += wet * (.105*pow(h,35.) + .52*pow(h,245.));
   float rim = pow(1. - clamp(dot(normal,viewDir),0.,1.), 3.);
   vec3 tint = vec3(1.) + vec3(.18,.43,.37)*broad + .17*fine + .09*grain;
   vec3 outgoingLight = lightLevel * (diffuseColor.rgb * tint * occlusion * irradiance
     + (sheen + .072*rim) * exposure) * (1.-.23*crevice);
+  if (brainTissue) {
+    // Warm grazing light along the edges of folds, attenuated in sulci.
+    float scatter = smoothstep(-.64,.34,dot(normal,key)) * (1.-diffuseKey);
+    outgoingLight += lightLevel * exposure * diffuseColor.rgb *
+      (vec3(.15,.054,.034)*scatter + vec3(.095,.043,.025)*rim);
+  }
   if(stimulus.w > 0.) {
     float focus = 1. - smoothstep(.08,.52,distance(samplePoint,stimulus.xyz));
     // Keep the indicated cortical patch legible in the translucent view.
@@ -116,7 +130,7 @@ export class Tissue {
     this.shadows.value = (0.32 + 0.68 * Math.exp(-spread * 6)) * opacity;
   }
 
-  prepare(mesh: THREE.Mesh, baked?: Uint8Array) {
+  prepare(mesh: THREE.Mesh, baked?: Uint8Array, specimen?: THREE.Matrix4) {
     const geometry = mesh.geometry;
     if (!geometry.hasAttribute('visibility')) {
       let folds = baked ?? new Uint8Array(geometry.attributes.position.count).fill(255);
@@ -128,6 +142,7 @@ export class Tissue {
     const material = mesh.material as THREE.MeshMatcapMaterial;
     material.onBeforeCompile = (shader) => {
       if (!material.userData.tissue) return;
+      const solid = material.userData.solid;
       shader.uniforms.stimulus = this.stimulus;
       shader.uniforms.vesselMap = this.vesselMap;
       shader.uniforms.vesselStrength = this.vesselStrength;
@@ -137,28 +152,43 @@ export class Tissue {
         value: material.userData.pial || /^(1\.1\.[1234]\.|2\.[13]\.)/.test(mesh.userData.code),
       };
       shader.uniforms.field = { value: this.field };
-      shader.uniforms.rest = { value: mesh.userData.restWorld };
+      // Independent lab models use their original coordinates so texture
+      // stays attached to the anatomy through rotations, resizing and dragging.
+      if (specimen) shader.uniforms.specimen = { value: specimen };
+      else shader.uniforms.rest = { value: mesh.userData.restWorld };
       shader.uniforms.cerebellum = { value: /^2\.[13]\./.test(mesh.userData.code) };
       shader.uniforms.shadowStrength = this.shadows;
       shader.uniforms.lightLevel = this.light;
       shader.vertexShader =
-        'uniform vec3 rest; varying vec3 samplePoint, specimenNormal; attribute float visibility; varying float fold;\n' +
+        (solid ? 'attribute float core; varying float interior;' : '') +
+        (specimen ? 'uniform mat4 specimen;' : 'uniform vec3 rest;') +
+        ' varying vec3 samplePoint, specimenNormal; attribute float visibility; varying float fold;\n' +
         shader.vertexShader.replace(
           '#include <begin_vertex>',
           `
           #include <begin_vertex>
           fold = visibility;
+          ${solid ? 'interior = core;' : ''}
           specimenNormal = normalize(mat3(modelMatrix) * normal);
-          samplePoint = mat3(modelMatrix) * position + rest;
+          samplePoint = ${specimen ? '(specimen * vec4(position, 1.)).xyz' : 'mat3(modelMatrix) * position + rest'};
         `,
         );
       shader.fragmentShader =
-        histology + 'uniform bool vascularSurface, brainTissue, whiteMatter; uniform vec4 stimulus; uniform bool cerebellum; varying vec3 samplePoint, specimenNormal; varying float fold; uniform float shadowStrength, lightLevel;\n' +
+        (solid ? '#define SOLID_CORTEX\nvarying float interior;' : '') +
+        histology +
+        'uniform bool vascularSurface, brainTissue, whiteMatter; uniform vec4 stimulus; uniform bool cerebellum; varying vec3 samplePoint, specimenNormal; varying float fold; uniform float shadowStrength, lightLevel;\n' +
         shader.fragmentShader.replace(
           'vec3 outgoingLight = diffuseColor.rgb * matcapColor.rgb;',
           shading,
         );
     };
-    material.customProgramCacheKey = () => (material.userData.tissue ? 'tissue' : 'paper');
+    material.customProgramCacheKey = () =>
+      material.userData.solid
+        ? 'solid'
+        : material.userData.tissue
+          ? specimen
+            ? 'specimen'
+            : 'tissue'
+          : 'paper';
   }
 }

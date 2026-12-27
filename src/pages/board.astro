@@ -1,0 +1,183 @@
+---
+import { commands, toolKeys } from '../components/lab/shortcuts';
+import order from '../data/part-order.json';
+function preview(code: string) {
+  const i = order.indexOf(code);
+  if (i < 0) throw new Error('Regenerate board previews for '+code);
+  return `background-position:${i%11*10}% ${Math.floor(i/11)*100/(Math.ceil(order.length/11)-1)}%`;
+}
+import Lab from '../layouts/Lab.astro';
+import Icon from '../components/Icon.astro';
+import { anatomy } from '../data/guide';
+import '../styles/board.css';
+const tools = {
+  move:'گرفتن و جابه‌جایی · V', multi:'انتخاب چندتایی با کلیک یا کشیدن کادر · W', pan:'حرکت روی تخته · H', rotate:'چرخاندن قطعه · R',
+  pen:'قلم · P', highlight:'ماژیک · M', arrow:'پیکان · A', rectangle:'مستطیل · B',
+  ellipse:'بیضی · O', note:'یادداشت · N', erase:'پاک‌کن · E', laser:'اشاره‌گر لیزری · L',
+};
+const actions:Record<string,[string,string]>={
+  assemble:['brain','افزودن مغز کامل'], library:['add','انتخاب ساختار مغز'],
+  separate:['separate','چیدن قطعات کنار هم'], labels:['tag','نام قطعات'],
+  undo:['undo','واگرد · Ctrl Z'],redo:['redo','انجام دوباره · Ctrl Shift Z'],
+  clear:['clear','خالی کردن اسلاید'], duplicate:['duplicate','کپی اسلاید'], blank:['add','اسلاید خالی'],
+  discard:['clear','حذف اسلاید'], present:['play','شروع ارائه'], leave:['close','پایان ارائه'],
+  plus:['add','بزرگ‌نمایی تخته'], minus:['minus','کوچک‌نمایی تخته'],fit:['fit','نمایش همه · F'],
+  prev:['prev','اسلاید قبلی'],next:['next','اسلاید بعدی'],help:['help','راهنمای تخته'],
+  explain:['note','یادداشت توضیحی کنار قطعه'], remove:['clear','حذف قطعه'], clone:['duplicate','کپی قطعه'],
+  larger:['add','بزرگ کردن قطعه'],smaller:['minus','کوچک کردن قطعه'],settings:['settings','رنگ و ضخامت قلم']
+};
+---
+<Lab title="تختهٔ آموزش مغز" description="برای گفت‌وگو و ارائه، قطعات سه‌بعدی مغز را جابه‌جا کنید و روی تخته توضیح بنویسید.">
+<main id="board">
+  <span id="board-announcement" aria-live="polite" aria-atomic="true"></span>
+  <div id="stage">
+    <canvas id="model"></canvas>
+    <div id="captions"></div>
+    <svg id="ink" xmlns="http://www.w3.org/2000/svg" tabindex="0" aria-label="صفحهٔ ترسیم و جابه‌جایی ساختارها"><g></g></svg>
+    <canvas id="trail" aria-hidden="true"></canvas>
+    <div id="key-cursor" hidden></div>
+    <div id="empty" hidden>
+      <button id="start-brain"><Icon name="brain" size={38}/>افزودن مغز کامل</button>
+      <button id="start-grid"><Icon name="separate" size={18}/>مغز با قطعات جدا</button>
+      <button id="start-part"><Icon name="search" size={18}/>انتخاب یک ساختار</button>
+    </div>
+    <div id="marquee" hidden></div>
+    <div id="group-box" hidden></div>
+    <div id="group-tools" class="float" hidden role="group" aria-label="ویرایش انتخاب">
+      <output></output>
+      {[
+        ['bind','group','گروه‌بندی · Ctrl G'],['unbind','ungroup','جداسازی گروه · Ctrl Shift G'],
+        ['reduce','minus','کوچک‌تر'],['enlarge','add','بزرگ‌تر'],
+        ['copy-group','duplicate','کپی انتخاب · D'],['delete-group','clear','حذف انتخاب'],
+      ].map(([id,icon,label])=><button id={id} data-tip={label} aria-label={label}><Icon name={icon} size={18}/></button>)}
+    </div>
+    <button id="resize-group" hidden data-tip="تغییر اندازهٔ انتخاب" aria-label="تغییر اندازهٔ انتخاب"><Icon name="scale" size={17}/></button>
+    <div id="selection" class="float" hidden>
+      <button id="read-part" popovertarget="part-reader" aria-haspopup="dialog" aria-keyshortcuts="I"><Icon name="encyclopedia" size={17}/><span></span></button>
+      {['smaller','larger','clone','explain','remove'].map(id=><button id={id} data-tip={actions[id][1]} aria-label={actions[id][1]}><Icon name={actions[id][0]} size={18}/></button>)}
+    </div>
+    <button id="rotate-part" hidden aria-label="برای چرخش سه‌بعدی بکشید یا برای بازگشت به زاویهٔ اولیه بزنید" data-tip="کشیدن برای چرخش سه‌بعدی · کلیک برای زاویهٔ اولیه"><Icon name="rotate" size={21}/></button>
+    <button id="resize-part" hidden aria-label="برای تغییر اندازه بکشید" data-tip="تغییر اندازه با کشیدن"><Icon name="scale" size={17}/></button>
+    <p role="status" hidden></p>
+  </div>
+  <aside id="part-reader" class="float" popover role="dialog" aria-labelledby="reader-title">
+    <header>
+      <button data-back aria-label="ساختار قبلی" data-tip="ساختار قبلی"><Icon name="prev" size={18}/></button>
+      <i aria-hidden="true"></i>
+      <div><h2 id="reader-title"></h2><bdi dir="ltr" lang="en"></bdi></div>
+      <button data-close aria-label="بستن توضیح" data-tip="بستن"><Icon name="close" size={18}/></button>
+    </header>
+    <div class="reader-body" tabindex="0">
+      <p data-summary></p>
+      <p data-detail></p>
+      <p data-example></p>
+      <details><summary>نکتهٔ آموزشی</summary><p data-lesson></p></details>
+      <button data-related><i aria-hidden="true"></i><span>ساختار مرتبط<strong></strong></span><Icon name="next" size={17}/></button>
+    </div>
+    <footer>
+      <button data-note><Icon name="note" size={17}/>یادداشت</button>
+      <button data-insert><Icon name="add" size={17}/>افزودن قطعه</button>
+      <a data-model target="_blank" rel="noopener">اطلس<Icon name="arrow" size={14}/></a>
+      <a data-source target="_blank" rel="noopener">منبع<Icon name="arrow" size={14}/></a>
+    </footer>
+  </aside>
+  <header class="board-head">
+    <a href="/" data-tip="بازگشت به اطلس" aria-label="بازگشت به اطلس"><Icon name="brain" size={28}/></a>
+    <strong>تختهٔ آموزش</strong>
+    <button id="menu" aria-label="فهرست و ابزارهای بیشتر" data-tip="فهرست" popovertarget="more"><Icon name="menu"/></button>
+    <span id="saved" tabindex="0" data-tip="ذخیره روی همین دستگاه · مشخصات بیمار را وارد نکنید." aria-label="ذخیره روی همین دستگاه"><Icon name="saved" size={17}/></span>
+    <div class="insert">
+      {['assemble','library','separate','labels'].map(id=><button id={id} data-tip={actions[id][1]} aria-label={actions[id][1]}><Icon name={actions[id][0]}/></button>)}
+    </div>
+    <div class="history">
+      {['clear','undo','redo','help','present'].map(id=><button id={id} data-tip={actions[id][1]} aria-label={actions[id][1]}><Icon name={actions[id][0]} size={19}/>{id==='present'&&<span>ارائه</span>}</button>)}
+    </div>
+  </header>
+  <div class="tools float" role="group" aria-label="ابزارهای تخته">
+    {Object.entries(tools).map(([id,label])=><button data-tool={id} aria-keyshortcuts={label.split(' · ')[1]} aria-label={label} data-tip={label} aria-pressed={id==='move'}><Icon name={id}/></button>)}
+    <button id="settings" popovertarget="brush" data-tip={actions.settings[1]} aria-label={actions.settings[1]}><i></i></button>
+  </div>
+  <div id="zoom">
+    <button id="minus" data-tip={actions.minus[1]} aria-label={actions.minus[1]}><Icon name="minus" size={17}/></button>
+    <button id="actual" data-tip="اندازهٔ واقعی">۱۰۰٪</button>
+    {['plus','fit'].map(id=><button id={id} data-tip={actions[id][1]} aria-label={actions[id][1]}><Icon name={actions[id][0]} size={18}/></button>)}
+  </div>
+  <div id="slides">
+    <button id="prev" data-tip={actions.prev[1]} aria-label={actions.prev[1]}><Icon name="prev" size={16}/></button>
+    <output></output>
+    {['next','blank','duplicate'].map(id=><button id={id} data-tip={actions[id][1]} aria-label={actions[id][1]}><Icon name={actions[id][0]} size={18}/></button>)}
+  </div>
+  <button id="present-settings" hidden popovertarget="brush" data-tip="تنظیمات لیزر · ," aria-label="تنظیمات لیزر"><Icon name="laser"/></button>
+  <button id="leave" hidden data-tip={actions.leave[1]} aria-label={actions.leave[1]}><Icon name="close"/></button>
+  <div popover id="more" class="float">
+    {Object.entries({encyclopedia:'دانشنامه',clinical:'نمونه‌های بالینی',networks:'شبکه‌ها',mri:'برش‌های MRI'}).map(([id,label])=><a href={'/'+id+'/'}><Icon name={id} size={18}/>{label}</a>)}
+    <button id="hollow" aria-pressed="false"><Icon name="shell" size={18}/><span>نمای توخالی قشر مغز</span></button>
+    <button id="region-colors" aria-pressed="false"><Icon name="palette" size={18}/><span>رنگ‌بندی ناحیه‌ها</span></button>
+    <button id="add-grid"><Icon name="separate" size={18}/>افزودن مغز با قطعات جدا</button>
+    <button id="rejoin"><Icon name="brain" size={18}/>چیدن دوبارهٔ مغز</button>
+    <button id="menu-guide"><Icon name="help" size={18}/>راهنمای تخته</button>
+    {['discard'].map(id=><button id={id}><Icon name={actions[id][0]} size={18}/>{actions[id][1]}</button>)}
+    <small>بافت داخل برش‌های قشر مغز بازسازی آموزشی است.</small>
+    <small>فقط روی این دستگاه ذخیره می‌شود. مشخصات بیمار را ننویسید.</small>
+  </div>
+  <div popover id="brush" class="float">
+    <div><strong id="brush-title">قلم</strong><button type="button" popovertarget="brush" popovertargetaction="hide" aria-label="بستن"><Icon name="close" size={18}/></button></div>
+    <div id="swatches">{['#b74432' ,'#1b5048','#366ba3','#b47a17','#754982'].map(c=><button data-color={c} aria-label={c} style={'--swatch:'+c}><i></i></button>)}<input type="color" aria-label="رنگ دلخواه" value="#b74432"/></div>
+    <label id="pen-size">ضخامت <input type="range" aria-label="ضخامت قلم" dir="ltr" min="1" max="14" value="4"/><output></output></label>
+    <section id="laser-options" hidden>
+      <div>{[['#f53928','قرمز'],['#058a69','سبز'],['#1979e9','آبی'],['#9638dc','بنفش'],['#f48a08','نارنجی']].map(([c,label])=><button data-laser={c} aria-label={label} style={'--swatch:'+c}><i></i></button>)}<input id="laser-color" aria-label="رنگ دلخواه لیزر" type="color" value="#f53928"/></div>
+      <label>ضخامت <input id="laser-width" type="range" min="3" max="30" value="12" dir="ltr"/><output></output></label>
+      <label>ماندگاری <input id="laser-duration" type="range" min="0" max="5" step=".1" value=".8" dir="ltr"/><output></output></label>
+      <label>دنباله فقط هنگام کشیدن<input id="laser-hold" type="checkbox" role="switch"/></label>
+      <small>زمان را روی صفر بگذارید تا فقط نقطه دیده شود.</small>
+    </section>
+    <section id="erase-options" hidden>
+      <label>قطر پاک‌کن <input id="erase-width" type="range" min="6" max="88" value="28" dir="ltr"/><output></output></label>
+      <label>قطعات مغز هم پاک شوند<input type="checkbox" role="switch" id="erase-parts" checked/></label>
+      <small>هر بار کشیدن پاک‌کن با یک واگرد برمی‌گردد.</small>
+    </section>
+  </div>
+  <dialog id="confirm-clear" class="float" aria-labelledby="clear-title" aria-describedby="clear-detail">
+    <h2 id="clear-title"></h2>
+    <p id="clear-detail"></p>
+    <form method="dialog">
+      <button autofocus value="cancel">انصراف</button>
+      <button value="confirm" id="confirm-action"><Icon name="clear" size={17}/><span></span></button>
+    </form>
+  </dialog>
+  <dialog id="parts" class="float">
+    <form method="dialog"><label><Icon name="search"/><input type="search" placeholder="نام فارسی یا انگلیسی ساختار…" aria-label="جست‌وجوی ساختار" autofocus/></label><button aria-label="بستن"><Icon name="close"/></button></form>
+    <div class="part-list">
+      {anatomy.map(chapter=><section><h3>{chapter.title}</h3>{chapter.regions.map(r=><button data-code={r.code}><i aria-hidden="true" style={preview(r.code!)}/><span>{r.fa}</span><bdi dir="ltr">{r.name.split(':').at(-1)?.trim()}</bdi></button>)}</section>)}
+      <p hidden>ساختاری با این نام پیدا نشد.</p>
+    </div>
+  </dialog>
+  <template id="note-editor">
+    <textarea class="note-field" rows="1" maxlength="600" placeholder="یادداشت…" aria-label="ویرایش یادداشت" dir="auto"></textarea>
+    <div class="note-actions float" dir="rtl">
+      <button type="button" data-grow aria-label="بزرگ کردن یادداشت" data-tip="بزرگ‌تر"><Icon name="add" size={17}/></button>
+      <button type="button" data-shrink aria-label="کوچک کردن یادداشت" data-tip="کوچک‌تر"><Icon name="minus" size={17}/></button>
+      <button type="button" data-plain aria-label="فقط متن" data-tip="فقط متن"><Icon name="text" size={16}/></button>
+      <button type="button" data-done aria-label="پایان ویرایش" data-tip="پایان ویرایش"><Icon name="done" size={17}/></button>
+    </div>
+  </template>
+  <dialog id="instructions" class="float">
+    <form method="dialog"><strong>کار با تخته</strong><button aria-label="بستن"><Icon name="close"/></button></form>
+    <input type="search" autofocus id="shortcut-search" placeholder="جست‌وجوی ابزار یا میان‌بر…" aria-label="جست‌وجوی میان‌برها"/>
+    <div id="shortcuts">
+      {[...Object.entries(toolKeys).map(([key,id])=>[key,tools[id as keyof typeof tools].split(' · ')[0]]),...commands].map(([key,label])=><div><span>{label}</span><kbd dir="ltr">{key}</kbd></div>)}
+    </div>
+    <p id="no-shortcuts" hidden>میان‌بری پیدا نشد.</p>
+    <small>در مک به جای Ctrl از ⌘ استفاده کنید. میان‌برها با چیدمان فارسی هم کار می‌کنند.</small>
+    <p>با نماد مغز یک مدل کامل بگذارید. با ابزار انتخاب، هر بخش را بگیرید و هرجا خواستید رها کنید. برای تغییر اندازه، دستگیرهٔ کنار قطعه را بکشید.</p>
+    <p>قطعه را انتخاب کنید و روی نامش بزنید یا کلید I را فشار دهید. در پنجرهٔ توضیح می‌توانید ساختارهای مرتبط را بخوانید و آن‌ها را به تخته اضافه کنید.</p>
+    <p>با چرخ ماوس یا دو انگشت بزرگ‌نمایی کنید. برای جابه‌جایی تخته فضای خالی را بکشید. کلید F همهٔ محتوا را در قاب جا می‌دهد.</p>
+    <p>برای ویرایش یادداشت، با ابزار انتخاب روی آن بزنید. نوشته خودکار ذخیره می‌شود. برای جابه‌جایی، لبهٔ کاغذ را بکشید. برای ساختن مرحلهٔ بعد، اسلاید را کپی کنید. در ارائه با کلیدهای جهت جابه‌جا شوید و با Esc برگردید.</p>
+    <small>تخته در همین مرورگر ذخیره می‌شود. اطلاعات شناسایی بیمار را وارد نکنید.</small>
+  </dialog>
+</main>
+</Lab>
+<script>
+  import {board} from '../components/lab/board';
+  board();
+</script>

@@ -8,6 +8,7 @@ import { insideVolume, loadVolume, sectionMaterial } from './volume';
 export class Sections {
   private volume?: THREE.Data3DTexture;
   status: 'idle' | 'loading' | 'ready' | 'failed' = 'idle';
+  grayscale = false;
   open = false;
 
   reset() {
@@ -154,6 +155,7 @@ export class Sections {
       // Restrict isolated parts and highlights to their own stencil.
       cap.material.stencilFunc = continuous ? THREE.AlwaysStencilFunc : THREE.NotEqualStencilFunc;
       const uniforms = cap.material.uniforms;
+      uniforms.grayscale.value = this.grayscale;
       uniforms.base.value.copy(material.color).multiplyScalar(0.84);
       uniforms.lightLevel.value = tissue?.light.value ?? 1;
       uniforms.tissueMode.value = !!tissue;

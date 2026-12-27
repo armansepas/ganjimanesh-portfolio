@@ -74,3 +74,25 @@ confounds discussed in the lessons are not annotations of observed artifacts.
 - [Clinical EEG terminology and alpha rhythm](https://pmc.ncbi.nlm.nih.gov/articles/PMC6123891/)
 - [Movement and sensorimotor rhythms](https://pmc.ncbi.nlm.nih.gov/articles/PMC2248230/)
 - [Theta and alpha activity during a numerical attention task](https://pmc.ncbi.nlm.nih.gov/articles/PMC6123881/)
+
+## Clinical comparison viewer
+
+These separate excerpts were prepared with scripts/references.py. Each file
+contains two rows, each with P3-O1, F3-C3 and C3-P3 in that order. Each
+channel contains 12 seconds of little-endian float32 microvolts. Display
+windows are consecutive four-second intervals. No per-row scaling is used.
+
+- memory.f32 — Miltiadous et al., [OpenNeuro ds004504](https://doi.org/10.18112/openneuro.ds004504.v1.0.9),
+  CC0. [Methods](https://doi.org/10.3390/data8060095). Rest, eyes closed,
+  derivatives at 500 Hz, [40,52) seconds in the processed files. Controls
+  sub-039 (C) and Alzheimer's sub-003 (A), both male, age 70 according to
+  participants.tsv. Electrode differences calculated after preprocessing.
+  Cache derivatives/sub-XXX/eeg/sub-XXX_task-eyesclosed_eeg.set as XXX.set
+  from https://s3.amazonaws.com/openneuro.org/ds004504/ for 039 and 003.
+- seizure.f32 — Guttag J. [CHB-MIT Scalp EEG Database v1.0.0](https://doi.org/10.13026/C2K01R),
+  PhysioNet, 2010. [Open Data Commons Attribution License 1.0](https://opendatacommons.org/licenses/by/1-0/).
+  Cache [chb01_03.edf](https://physionet.org/files/chbmit/1.0.0/chb01/chb01_03.edf) as chb.edf.
+  Original bipolar leads, 256 Hz, [2960,2972) and [3000,3012) seconds.
+  [Annotated seizure](https://physionet.org/content/chbmit/1.0.0/chb01/chb01-summary.txt)
+  2996–3036 seconds. Both excerpts are from the same participant. No
+  seizure localization or specific epilepsy syndrome is inferred here.

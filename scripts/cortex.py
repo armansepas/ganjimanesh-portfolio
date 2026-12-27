@@ -1,6 +1,6 @@
 """Bake the Colin 27 pial surface for the assembled atlas.
 node scripts/surface.mjs | python scripts/cortex.py [surface_pial_both.mat]
-Requires numpy, scipy, trimesh, embreex and gltfpack on PATH.
+Requires numpy, scipy, trimesh, PyMaxflow, embreex and gltfpack on PATH.
 """
 import hashlib
 import json
@@ -11,6 +11,7 @@ import sys
 import tempfile
 import urllib.request
 
+from cortex_edges import boundaries, round_rim
 import numpy as np
 from scipy.io import loadmat
 from scipy.spatial import ConvexHull, cKDTree
@@ -52,7 +53,6 @@ weights = np.exp(-distance**2 / .007)
 stretch = ((ratio[neighbour] - 1) * weights).sum(1) / weights.sum(1)
 points += delta * stretch[:,None] * np.minimum(1, radius / 5)
 cortex = trimesh.Trimesh(points, faces, process=False)
-normals = cortex.vertex_normals.astype('f')
 
 # Transfer atlas labels by neighbourhood voting. Smooth votes along the
 # cortical sheet so nearby opposite banks can retain different labels.
@@ -67,7 +67,8 @@ adj = coo_matrix((np.ones(len(edges), 'f'), edges.T), shape=(len(points),)*2).to
 degree = adj.sum(1).A
 for _ in range(18):
     votes = (votes + adj @ votes) / (1 + degree)
-indices = sum(votes[col] for col in faces.T).argmax(1)
+indices, lift = boundaries(points, faces, votes, data['sulc'], data['curv'])
+normals = trimesh.Trimesh(points, faces, process=False).vertex_normals.astype('f')
 
 # Soft shadows in the sulci, baked before splitting to avoid seams.
 scene = EmbreeScene()
@@ -89,20 +90,27 @@ depth = np.clip((data['sulc'] + .6) / 1.5, 0, 1)
 concave = np.clip((data['curv'] + .04) / .25, 0, 1)
 shade = np.clip(visibility / 16, 0, 1) * (1 - .24*depth - .21*concave)
 shade = np.round(255 * shade).astype('uint8')
+# Optional intermediate for the board's closed teaching pieces.
+if len(sys.argv) > 2:
+    np.savez(sys.argv[2], points=points, faces=faces, labels=indices,
+             names=[p['name'] for p in patches], shade=shade)
+    sys.exit(0)
 result = trimesh.Scene()
 for i, patch in enumerate(patches):
     vertices, tri = np.unique(faces[indices == i], return_inverse=True)
     if not len(vertices):
         raise ValueError(patch['name'])
-    mesh = trimesh.Trimesh(points[vertices], tri.reshape(-1,3), process=False,
-                           vertex_normals=normals[vertices],
-                           vertex_colors=np.repeat(shade[vertices,None],3,axis=1))
+    xyz, triangles, direction, ao = round_rim(
+        points[vertices], tri.reshape(-1,3), normals[vertices], shade[vertices])
+    flex = np.pad(lift[vertices], (0,len(xyz)-len(vertices)))
+    mesh = trimesh.Trimesh(xyz, triangles, process=False, vertex_normals=direction,
+                           vertex_colors=np.c_[ao,flex,ao])
     result.add_geometry(mesh, node_name=patch['name'])
 with tempfile.TemporaryDirectory() as work:
     path = Path(work) / 'brain.glb'
     result.export(path)
     subprocess.run(['gltfpack','-i',path,'-o','public/brain-atlas/cortex.glb',
-                    '-kn','-cc','-ce','ext','-si','0.46','-vp','14'], check=True)
+                    '-kn','-cc','-ce','ext','-slb','-si','0.43','-vp','14'], check=True)
 
 # Carry the permission notice even if the GLB is copied by itself.
 asset = Path('public/brain-atlas/cortex.glb')

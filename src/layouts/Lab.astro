@@ -1,0 +1,23 @@
+---
+import StudyNav from '../components/StudyNav.astro';
+import Base from './Base.astro';
+const {title, description} = Astro.props;
+---
+<Base title={title + ' | اطلس مغز'} description={description} bodyClass="study">
+  {Astro.url.pathname !== '/board/' && <StudyNav/>}
+  <slot/>
+</Base>
+<style is:global>
+.study {--pine:#184e47;--rule:#264f4529;color:#203e39;background:var(--color-paper)}
+.study .controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.study button,.study select,.study textarea,.study input {font:inherit;accent-color:var(--pine)}
+.study button,.study select {background:transparent;color:var(--pine);border:0;border-radius:10px;padding:7px 12px;cursor:pointer;transition:background .18s}
+.study button:hover{background:#e6eee6}
+.study button:disabled{opacity:.45;cursor:default}
+.study button[aria-pressed=true],.study button.primary{color:#164b43;background:#dce8df}
+.study main.lab{width:min(1420px,92vw);margin:3vh auto;font-size:15px;line-height:1.95}
+.study h1{font-size:clamp(24px,3vw,40px);line-height:1.4;margin:0 0 12px}
+.study .source{margin:20px 0;padding-block:16px;font-size:14px;color:#49625d}
+.study a{text-underline-offset:5px}
+@media(max-width:680px){.study main.lab{font-size:14px}}
+</style>

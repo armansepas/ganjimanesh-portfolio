@@ -1,0 +1,93 @@
+---
+import Icon from './Icon.astro';
+const links = [
+  ['/encyclopedia/','encyclopedia','دانشنامه'],
+  ['/encyclopedia/eeg/','eeg','نوار مغز'],
+  ['/clinical/','clinical','بالینی'],
+  ['/mri/','mri','MRI'],
+  ['/networks/','networks','شبکه‌ها'],
+  ['/board/','board','تخته'],
+  ['/about/','profile','درباره من'],
+];
+const path = Astro.url.pathname;
+const active = links.filter(([url])=>path.startsWith(url)).at(-1)?.[0];
+---
+<nav class="study-nav" aria-label="بخش‌های اطلس">
+  <a class="atlas-brand" href="/" aria-label="اطلس سه‌بعدی مغز">
+    <img src="/favicon.svg" width="34" height="34" alt=""/>
+    <span>اطلس<span class="long-name"> سه‌بعدی مغز</span></span>
+  </a>
+  <button class="study-toggle" popovertarget="study-links" aria-label="منوی اصلی" aria-controls="study-links">
+    <Icon name="menu" size={24}/>
+    <Icon name="close" size={22}/>
+  </button>
+  <div id="study-links">
+  {links.map(([url,icon,title])=><a href={url} aria-current={path===url?'page':url===active?'location':undefined}>
+    <Icon name={icon} size={18}/>{title}
+  </a>)}
+  </div>
+</nav>
+<script>
+  const menu = document.getElementById('study-links')!;
+  const small = matchMedia('(max-width: 960px)');
+  function syncMenu() {
+    if (small.matches) menu.popover = 'auto';
+    else menu.removeAttribute('popover');
+  }
+  syncMenu();
+  small.addEventListener('change', syncMenu);
+  menu.addEventListener('click', event => {
+    if (menu.matches(':popover-open') && (event.target as Element).closest('a')) menu.hidePopover();
+  });
+  // Smooth only explicit jumps. Deep links and history should open at the destination.
+  document.addEventListener('click', event => {
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = (event.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
+    if (!link?.hash) return;
+    document.documentElement.classList.add('local-jump');
+    requestAnimationFrame(() => document.documentElement.classList.remove('local-jump'));
+  });
+</script>
+<style>
+  .study-nav {
+    display:flex; align-items:center; justify-content:center; gap:clamp(14px,2vw,44px); padding-inline:clamp(16px,2vw,42px);
+    position:sticky; top:0; z-index:12; height:58px; background:#f9f6eef5;
+    backdrop-filter:blur(12px); font-size:14px; color:#315951;
+  }
+  .study-nav a { display:flex; align-items:center; gap:7px; text-decoration:none; color:inherit; padding:7px 0; }
+  .study-nav a:is(:hover,[aria-current]) {color:#993d2a}
+  .study-nav a[aria-current] {font-weight:800}
+  .study-nav .atlas-brand {margin-inline-end:auto;font-size:17px;font-weight:800;color:#1e4841}
+  @media(max-width:1020px) {
+    .study-nav {gap:10px;font-size:13px}
+    .long-name {display:none}
+  }
+  .study-toggle {display:none}
+  #study-links {display:contents}
+  @media(max-width:960px) {
+    .study-nav {gap:0; padding-inline:14px 8px}
+    .study-nav .atlas-brand {font-size:16px;gap:6px}
+    .long-name {display:inline}
+    .atlas-brand img {width:30px;height:30px}
+    .study-nav .study-toggle {
+      display:grid; place-items:center; width:44px; height:44px; padding:0;
+      color:inherit; border:0; background:transparent; border-radius:12px; cursor:pointer;
+    }
+    .study-toggle :global(svg:last-child), .study-nav:has(:popover-open) .study-toggle :global(svg:first-child) {display:none}
+    .study-nav:has(:popover-open) .study-toggle :global(svg:last-child) {display:block}
+    #study-links {
+      display:none; position:fixed; inset:54px auto auto 10px; margin:0; padding:8px;
+      width:min(248px,calc(100vw - 20px)); max-height:calc(100dvh - 68px);
+      background:var(--color-paper); color:#214b44; border:0; border-radius:18px;
+      font-size:15px; box-shadow:0 8px 32px #143c3626; overscroll-behavior:contain;
+    }
+    #study-links:popover-open {display:block}
+    #study-links a {min-height:46px; padding:8px 14px; gap:14px; border-radius:11px}
+    #study-links a:is(:hover,[aria-current]) {background:#214f490b}
+  }
+  @media(max-width:960px) and (prefers-reduced-motion:no-preference) {
+    #study-links {opacity:0;transform:translateY(-6px);transition:opacity .16s,transform .18s,display .18s allow-discrete,overlay .18s allow-discrete}
+    #study-links:popover-open {opacity:1;transform:none}
+    @starting-style {#study-links:popover-open {opacity:0;transform:translateY(-6px)}}
+  }
+</style>

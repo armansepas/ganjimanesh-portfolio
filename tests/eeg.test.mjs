@@ -1,7 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { cases, bandPower, compare, decodeRecording } from '../src/components/atlas/eeg/recordings.ts';
+import { sites } from '../src/components/atlas/eeg/cap.ts';
+import {
+  cases,
+  bandPower,
+  compare,
+  decodeRecording,
+  sampleAt,
+} from '../src/components/atlas/eeg/recordings.ts';
 
 test('band power rejects DC and recovers the mean square of a 10 Hz waveform', () => {
   const signal = Float32Array.from(
@@ -65,4 +72,38 @@ test('removing a paired second can reverse the lead channel without changing the
   ];
   assert.deepEqual(compare(windows, 0).changes, [-50, 100]);
   assert.deepEqual(compare(windows).power, [1.75, 2.75]);
+});
+
+test('the replay and setup use valid, correctly lateralized scalp sites', () => {
+  assert.equal(Object.keys(sites).length, 19);
+  for (const lesson of cases) {
+    assert.equal(new Set(lesson.channels).size, 4);
+    for (const channel of lesson.channels) assert.ok(channel in sites);
+  }
+  for (const [name, [x, z]] of Object.entries(sites)) {
+    if (name.endsWith('z')) assert.equal(x, 0);
+    else assert.equal(Math.sign(x), Number(name.at(-1)) % 2 ? -1 : 1);
+    if (name.startsWith('O')) assert.ok(z < 0);
+    if (name.startsWith('F')) assert.ok(z > 0);
+  }
+});
+
+test('cursor reads the correct channel and never interpolates across the join', () => {
+  const recording = {
+    halves: [
+      [
+        [0, 1, 2, 3],
+        [4, 5, 6, 7],
+      ],
+      [
+        [9, 8, 7, 6],
+        [3, 2, 1, 0],
+      ],
+    ],
+  };
+  assert.equal(sampleAt(recording, 1, -1), 4);
+  assert.equal(sampleAt(recording, 0, 3.999), 3);
+  assert.equal(sampleAt(recording, 0, 4), 9);
+  assert.equal(sampleAt(recording, 1, 4.999), 3);
+  assert.equal(sampleAt(recording, 1, 8), 0);
 });

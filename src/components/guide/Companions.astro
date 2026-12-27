@@ -1,0 +1,29 @@
+---
+import { handbook } from '../../data/handbook';
+import { topics, pagePath } from '../../data/guide';
+import Icon from '../Icon.astro';
+const {slug} = Astro.props as {slug:string};
+const source = handbook.find(x=>x.slug===slug);
+const links = source ? source.links : handbook.filter(x=>x.links.includes(slug)).map(x=>x.slug);
+const items = links.map(id=>[...topics,...handbook].find(item=>item.slug===id)!);
+---
+{items.length>0 && <section class="companions" id="related-reading">
+  <h2>موضوع‌های مکمل</h2>
+  {items.map(item=><div>
+    <a href={pagePath(item.slug)} data-preview={'related-'+item.slug}>
+      <Icon name="encyclopedia" size={16}/><strong>{item.title}</strong>
+    </a>
+    <p>{item.description}</p>
+    <template id={'related-'+item.slug} data-title={item.title}>
+      <small dir="ltr" lang="en">{item.kind==='topic'?item.topic.english:item.english}</small>
+      <p>{item.description}</p>
+      <p>{item.kind==='topic'?item.topic.note:item.explanation}</p>
+      <p>{item.kind==='topic'?item.topic.detail:item.example}</p>
+      {item.kind==='handbook' && <><h3>{item.question}</h3><p>{item.answer}</p></>}
+    </template>
+  </div>)}
+</section>}
+<style>
+  .companions a {display:inline-flex;align-items:center;gap:.55rem;text-decoration:none}
+  .companions p {margin:0 0 1em;font-size:.95rem;color:#526961}
+</style>

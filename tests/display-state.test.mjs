@@ -9,7 +9,7 @@ function fixture() {
     sliceValue: -0.42,
     surfaceOpacity: 0.32,
     spread: 0.24,
-    sections: { open: true },
+    sections: { open: true, grayscale: true },
     boneOpacity: 0.7,
     appearance: 'paper',
     tissue: { light: { value: 1.15 } },

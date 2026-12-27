@@ -51,3 +51,18 @@ test('nearby tissue refines incrementally and releases the extra meshes on zoom-
   assert.equal(disposed, 8);
   assert.equal(refined().length, 0);
 });
+
+test('refinement keeps the cortical rim anchored and interpolates the lift across folds', () => {
+  const geometry = patch().geometry;
+  geometry.setAttribute(
+    'liftWeight',
+    new THREE.BufferAttribute(new Uint8Array([0, 0, 255, 255]), 1, true),
+  );
+  const refined = refineTissue(geometry);
+  const weights = refined.getAttribute('liftWeight');
+  assert.equal(weights.count, refined.attributes.position.count);
+  for (let i = 0; i < weights.count; i++) {
+    const expected = 0.5 - refined.attributes.position.getY(i);
+    assert.ok(Math.abs(expected - weights.getX(i)) < 1 / 255);
+  }
+});
