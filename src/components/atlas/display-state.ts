@@ -18,6 +18,7 @@ export function saveDisplay(atlas: BrainAtlas) {
         boneOpacity,
         light: atlas.tissue.light.value,
         open: atlas.sections.open,
+        grayscale: atlas.sections.grayscale,
         layers: [...atlas.enabled],
         opacity: Object.fromEntries(atlas.overlays.opacity),
       }),
@@ -35,6 +36,7 @@ export function restoreDisplay(atlas: BrainAtlas, keys: Layer[]): Layer[] {
     if ([0, 1, 2].includes(data.sliceAxis)) atlas.sliceAxis = data.sliceAxis;
     if (valid(data.sliceValue, -0.95)) atlas.sliceValue = data.sliceValue;
     atlas.sections.open = data.open === true && atlas.sliceValue < 1;
+    if (typeof data.grayscale === 'boolean') atlas.sections.grayscale = data.grayscale;
     if (valid(data.spread)) atlas.spread = data.spread;
     if (valid(data.surfaceOpacity)) atlas.surfaceOpacity = data.surfaceOpacity;
     if (valid(data.boneOpacity, 0.08)) atlas.boneOpacity = data.boneOpacity;

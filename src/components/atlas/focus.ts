@@ -1,21 +1,48 @@
 import * as THREE from 'three';
 
-// Translate parallel to the camera plane. Every vertex keeps its original
-// depth and perspective scale, even at close zoom. Picking uses the rest pose.
+// Apply the same anchored displacement to the tissue pass and ID contour.
+// The vector is in world units and parallel to the camera plane, so no
+// vertex changes depth. The resting geometry remains available for picking.
+export function bindLift(material: THREE.Material, rise: THREE.Vector3) {
+  const edge = { value: 1 };
+  material.userData.edgeLight = edge;
+  const compile = material.onBeforeCompile.bind(material);
+  const key = material.customProgramCacheKey.bind(material);
+  material.customProgramCacheKey = () => key() + '-anchored';
+  material.onBeforeCompile = (shader, renderer) => {
+    compile(shader, renderer);
+    shader.uniforms.rise = { value: rise };
+    if (material.userData.tissue) {
+      shader.uniforms.edgeLight = edge;
+      shader.vertexShader =
+        'varying float edgeBlend;\n' +
+        shader.vertexShader.replace(
+          '#include <begin_vertex>',
+          '#include <begin_vertex>\nedgeBlend = liftWeight;',
+        );
+      shader.fragmentShader =
+        'uniform float edgeLight; varying float edgeBlend;\n' +
+        shader.fragmentShader.replace(
+          '#include <opaque_fragment>',
+          `
+          outgoingLight *= mix(edgeLight, 1., smoothstep(0.,.67,edgeBlend));
+          #include <opaque_fragment>
+        `,
+        );
+    }
+    shader.vertexShader =
+      'attribute float liftWeight; uniform vec3 rise;\n' +
+      shader.vertexShader.replace(
+        '#include <project_vertex>',
+        `
+        #include <project_vertex>
+        gl_Position += projectionMatrix * vec4(mat3(viewMatrix) * rise * liftWeight, 0.);
+      `,
+      );
+  };
+}
+
 export class RegionLift {
-  // The detailed cortex is an open sheet. Keep a recessed, shaded copy at
-  // its footprint so lifting an edge never exposes the paper behind it.
-  private backing = new THREE.Scene();
-  private shade = new THREE.ShaderMaterial({
-    // Draw only in the cracks where the main pass left the depth buffer clear.
-    vertexShader: `void main(){
-      gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
-      gl_Position.z=gl_Position.w;
-    }`,
-    fragmentShader: `void main(){ gl_FragColor=vec4(.48,.25,.20,1.); }`,
-    depthWrite: false,
-  });
-  private copies: THREE.Mesh[] = [];
   private offsets = new Map<string, number>();
 
   update(active: string | null, selected: string | null, dt: number, reduced: boolean) {
@@ -43,28 +70,21 @@ export class RegionLift {
   render(
     meshes: THREE.Mesh[],
     up: THREE.Vector3,
-    renderer: THREE.WebGLRenderer,
-    camera: THREE.Camera,
+    _renderer: THREE.WebGLRenderer,
+    _camera: THREE.Camera,
     draw: () => void,
   ) {
     if (!this.offsets.size) return draw();
     const moved: THREE.Mesh[] = [];
-    let used = 0;
+    const raised: THREE.Vector3[] = [];
     for (const mesh of meshes) {
       const amount = this.amount(mesh.userData.code);
       if (!amount || !(mesh.material as THREE.Material).visible) continue;
-      if ((mesh.material as THREE.Material).userData.pial) {
-        let copy = this.copies[used++];
-        if (!copy) {
-          copy = new THREE.Mesh(mesh.geometry, this.shade);
-          copy.matrixAutoUpdate = false;
-          this.copies.push(copy);
-          this.backing.add(copy);
-        }
-        copy.geometry = mesh.geometry;
-        copy.matrix.copy(mesh.matrixWorld);
-        copy.matrixWorldNeedsUpdate = true;
-        copy.visible = true;
+      const rise = mesh.userData.rise as THREE.Vector3 | undefined;
+      if (rise) {
+        rise.copy(up).multiplyScalar(amount);
+        raised.push(rise);
+        continue;
       }
       mesh.matrixWorldAutoUpdate = false;
       const e = mesh.matrixWorld.elements;
@@ -75,11 +95,8 @@ export class RegionLift {
     }
     try {
       draw();
-      if (used) {
-        for (let i = used; i < this.copies.length; i++) this.copies[i].visible = false;
-        renderer.render(this.backing, camera);
-      }
     } finally {
+      for (const rise of raised) rise.setScalar(0);
       for (const mesh of moved) {
         mesh.matrixWorldAutoUpdate = true;
         mesh.updateMatrixWorld(true);

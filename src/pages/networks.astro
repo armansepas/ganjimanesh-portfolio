@@ -1,0 +1,215 @@
+---
+import Lab from '../layouts/Lab.astro';
+import Icon from '../components/Icon.astro';
+import { networks } from '../data/networks';
+
+const halves = [
+  'M10.5 3.3C8 1.9 5.1 4 5.1 6.2 2 7 1.5 10.4 3.3 12.4 1.7 15 3 17.8 5.4 18.2c.1 2.4 3.3 4 5.1 2.4Z',
+  'M13.5 3.3C16 1.9 18.9 4 18.9 6.2 22 7 22.5 10.4 20.7 12.4 22.3 15 21 17.8 18.6 18.2c-.1 2.4-3.3 4-5.1 2.4Z',
+];
+const cameras = [
+  ['out', 'کوچک‌نمایی', 'minus'],
+  ['home', 'بازگشت به نمای آغازین', 'fit'],
+  ['in', 'بزرگ‌نمایی', 'add'],
+  ['spin', 'چرخش خودکار', 'rotate'],
+];
+---
+<Lab title="هفت شبکهٔ عملکردی مغز" description="مغز را بچرخانید و صد ناحیهٔ قشر مغز را در هفت شبکهٔ عملکردی، بر پایهٔ تقسیم‌بندی شفر و یئو، ببینید.">
+<main class="lab">
+<h1>هفت شبکهٔ عملکردی مغز</h1>
+<p class="lead">هنگام استراحت هم فعالیت مغز تغییر می‌کند. نواحی یک شبکه، حتی اگر از هم دور باشند، در تصویرهای پژوهشی الگوی تغییر مشابهی دارند.</p>
+<div class="map">
+  <section aria-label="مدل سه‌بعدی شبکه‌ها">
+    <div id="surface">
+      <canvas aria-label="مدل قابل چرخش شبکه‌های مغز"></canvas>
+    </div>
+    <div class="controls camera" dir="ltr">
+      <div class="controls" role="group" aria-label="انتخاب نیمکره">
+        {['left','both','right'].map((side,i)=>{
+          const label = ['نیمکرهٔ چپ','هر دو نیمکره','نیمکرهٔ راست'][i];
+          return <button data-view={side} aria-pressed={side==='both'} data-tip={label} aria-label={label}>
+            <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+              {halves.map((path,j)=><path d={path} fill={i===1||i===2*j?'currentColor':'none'} opacity={i===1||i===2*j?'1':'.48'}/>)}
+            </svg>
+          </button>
+        })}
+      </div>
+      <div class="controls" role="group" aria-label="کنترل دوربین">
+        {cameras.map(([id,label,icon])=><button id={id} aria-label={label} data-tip={label} aria-pressed={id==='spin'?'false':undefined}>
+          <Icon name={icon}/>
+        </button>)}
+      </div>
+    </div>
+    <output>در حال بارگیری…</output>
+  </section>
+  <aside>
+    <div class="controls legend" role="group" aria-label="انتخاب شبکه">
+      <button data-net="" aria-pressed="true"><Icon name="brain" size={17}/>بافت مغز</button>
+      <button data-net="all" aria-pressed="false"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14">
+        {networks.map((n,i)=><circle cx={7+5*Math.cos(i*2*Math.PI/7)} cy={7+5*Math.sin(i*2*Math.PI/7)} r="1.9" fill={n[3]}/>)}
+      </svg>همهٔ شبکه‌ها</button>
+      {networks.map(([key,label,,color])=><button data-net={key} aria-pressed="false"><i style={'background:'+color}></i>{label}</button>)}
+    </div>
+    <div aria-live="polite">
+      <h2>از یک رنگ شروع کنید</h2>
+      <bdi lang="en" id="term">Schaefer 2018 · Yeo 7</bdi>
+      <p id="explain">یک شبکه را انتخاب کنید تا فقط نواحی آن رنگ بگیرند. با «همهٔ شبکه‌ها» می‌توانید هر هفت رنگ را کنار هم ببینید. برای چرخاندن مدل روی آن بکشید و برای دیدن نام پژوهشی هر قطعه روی آن بزنید. آیا ناحیه‌های هم‌رنگ را در هر دو نیمکره می‌بینید؟</p>
+      <div class="links">
+        <a hidden id="read"></a>
+        <a hidden id="anatomy"></a>
+      </div>
+    </div>
+  </aside>
+</div>
+<details>
+  <summary>چرا هفت رنگ؟</summary>
+  <p>پژوهشگران برای مقایسهٔ افراد، سطح قشر مغز را به قطعه‌هایی تقسیم می‌کنند. در این نقشه، صد قطعهٔ تقسیم‌بندی شفر بر اساس شباهت سیگنال در هفت شبکهٔ یئو دسته‌بندی شده‌اند. با روشی دیگر یا در مقیاسی ریزتر، تعداد شبکه‌ها و مرز آن‌ها می‌تواند تغییر کند.</p>
+  <p>هر فعالیت روزمره معمولاً چند شبکه را درگیر می‌کند. مثال‌های این صفحه کمک می‌کنند کاربرد هر شبکه را تصور کنید. رنگ‌ها تغییر لحظه‌به‌لحظهٔ فعالیت یا مسیر رشته‌های عصبی را نشان نمی‌دهند. در نمای «همهٔ شبکه‌ها»، بخش بدون برچسب در سطح داخلی به رنگ طبیعی بافت باقی می‌ماند.</p>
+  <p>برای دیدن شکل بافت مغز، <a href="/mri/">سه برش MRI</a> را مقایسه کنید. برای دنبال کردن تغییر سیگنال در گذر زمان، <a href="/encyclopedia/eeg/">نمونه‌های نوار مغز</a> را ببینید.</p>
+</details>
+<p class="source">این نقشه از داده‌های گروهی <bdi>fMRI</bdi> در حالت استراحت به دست آمده است. از این تصویر نمی‌توان وضعیت یا توانایی‌های یک فرد را تعیین کرد.</p>
+<nav class="references" aria-label="منابع علمی و داده‌های شبکه‌ها">
+  <a href="https://pubmed.ncbi.nlm.nih.gov/28981612/">تقسیم‌بندی قشر مغز، شفر و همکاران</a>
+  <a href="https://pubmed.ncbi.nlm.nih.gov/21653723/">شبکه‌های عملکردی، یئو و همکاران</a>
+  <a href="/brain-atlas/ATTRIBUTION.md">داده و مجوزها</a>
+</nav>
+</main>
+</Lab>
+<script>
+  import { mountNetworks } from '../components/lab/networks';
+  mountNetworks().catch(
+    () =>
+      (document.querySelector('output')!.textContent =
+        'مدل بارگیری نشد. دسترسی به WebGL را بررسی کنید.'),
+  );
+</script>
+<style>
+  .lead {
+    max-width: 76ch;
+    margin: 0;
+  }
+  .map {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(320px, 1fr);
+    gap: 4vw;
+    align-items: center;
+    margin: 10px 0 30px;
+  }
+  #surface {
+    position: relative;
+    height: clamp(320px, 53vh, 690px);
+  }
+  canvas {
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    touch-action: none;
+  }
+  canvas:active {
+    cursor: grabbing;
+  }
+  output {
+    display: block;
+    color: #4e6861;
+    text-align: center;
+    min-height: 2em;
+    font-size: 13px;
+    margin-top: 7px;
+    overflow-wrap: anywhere;
+  }
+  .camera.controls {
+    justify-content: center;
+    gap: clamp(6px, 2vw, 36px);
+  }
+  .camera .controls {
+    gap: 2px;
+  }
+  .camera button {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+  }
+  aside {
+    padding: 22px 0;
+  }
+  .legend.controls {
+    gap: 6px 4px;
+  }
+  .legend button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    padding: 8px 10px;
+  }
+  .legend button[aria-pressed='true'] {
+    font-weight: 750;
+  }
+  i {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+  }
+  h2 {
+    margin: 25px 0 0;
+    font-size: 1.4rem;
+  }
+  #term {
+    font-size: 14px;
+    color: #677973;
+  }
+  #explain {
+    margin: 10px 0 16px;
+    max-width: 48ch;
+  }
+  .links,
+  .references {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 22px;
+    font-size: 14px;
+  }
+  .references {
+    font-size: 13px;
+  }
+  details {
+    max-width: 76ch;
+  }
+  summary {
+    cursor: pointer;
+    font-weight: 650;
+    color: var(--pine);
+  }
+  @media (max-width: 860px) {
+    .map {
+      display: block;
+      margin-top: 0;
+    }
+    #surface {
+      height: clamp(235px, 36vh, 420px);
+    }
+    .camera button {
+      width: clamp(34px, 10vw, 41px);
+    }
+    .legend.controls {
+      gap: 4px 2px;
+    }
+    .legend button {
+      font-size: 13px;
+      padding: 7px 8px;
+    }
+    aside {
+      padding: 14px 0 0;
+    }
+    h2 {
+      margin-top: 16px;
+      font-size: 1.2rem;
+    }
+    #explain {
+      max-width: none;
+    }
+  }
+</style>

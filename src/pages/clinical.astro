@@ -1,0 +1,241 @@
+---
+import Icon from '../components/Icon.astro';
+import ReadingPreview from '../components/ReadingPreview.astro';
+import Lab from '../layouts/Lab.astro';
+import {conditions} from '../data/clinical';
+const studies=[
+  {id:'memory',title:'دو نفر هم‌سن در حالت استراحت',rate:500,limit:50,starts:[40,40],labels:['داوطلب سالم','فرد مبتلا به آلزایمر'],topic:'alzheimer',description:'هر دو نفر ۷۰ ساله‌اند و هنگام ثبت چشم‌هایشان بسته بوده است. در چهار ثانیهٔ اول به ارتفاع موج‌ها نگاه کنید. سپس بازهٔ دوم را ببینید. آیا شکل موج حتی برای یک نفر هم ثابت می‌ماند؟',note:'تفاوت این دو نمونه را نمی‌توان به همهٔ افراد تعمیم داد یا به آلزایمر نسبت داد. نوار فرد سالم هم فقط یک نمونه است و محدودهٔ طبیعی را تعیین نمی‌کند.',url:'https://doi.org/10.18112/openneuro.ds004504.v1.0.9',source:'OpenNeuro · ds004504'},
+  {id:'seizure',title:'یک نفر، پیش از تشنج و هنگام آن',rate:256,limit:400,starts:[2960,3000],labels:['پیش از تشنج','هنگام تشنج'],topic:'epilepsy',description:'در این ثبت، پژوهشگران شروع تشنج را در ثانیهٔ ۲۹۹۶ و پایان آن را در ثانیهٔ ۳۰۳۶ علامت زده‌اند. در یک کانال ثابت به تغییر دامنه و تکرار موج‌ها دقت کنید. سپس کانال دیگری را ببینید.',note:'ردیف اول مربوط به همان فرد مبتلا به صرع است. این نمونه برای دیدن تغییر در زمان حمله است و محل شروع تشنج یا نوع صرع را مشخص نمی‌کند. مقیاس عمودی این دو ردیف با مثال بالا فرق دارد.',url:'https://physionet.org/content/chbmit/1.0.0/chb01/chb01-summary.txt',source:'PhysioNet · CHB-MIT'}
+];
+---
+<Lab title="نقش نوار مغز و تصویر در تشخیص" description="دو مقایسه با نوارهای واقعی، مرجع تصویربرداری و راهنمای نقش EEG و MRI در پنج وضعیت بالینی.">
+<main class="lab">
+  <h1>نوار مغز و تصویر چه می‌گویند؟</h1>
+  <p>نوار مغز تغییرات الکتریکی را در گذر زمان ثبت می‌کند. تصویر ساختاری شکل بافت‌ها را نشان می‌دهد. برای دیدن نقش هر کدام در ارزیابی، یک پرسش را انتخاب کنید.</p>
+  <nav class="questions" aria-label="پیش‌نمایش ارزیابی بالینی">{conditions.map(c=><a data-preview={c.id} href={'/encyclopedia/'+c.id+'/#assessment'}><strong>{c.name}</strong><span>{c.question}</span><i><Icon name="encyclopedia" size={17}/></i></a>)}</nav>
+  {conditions.map(c=><template id={c.id} data-title={c.name}>
+    <p><strong>{c.question}</strong></p><p>{c.assessment}</p>
+    <h3>نوار مغز · EEG</h3><p>{c.eeg}</p>
+    <h3>تصویر ساختاری · MRI</h3><p>{c.mri}</p>
+  </template>)}
+  <ReadingPreview/>
+  <nav class="jump" aria-label="مقایسه‌ها">
+    <a href="#memory">نوار مرجع و آلزایمر</a>
+    <a href="#seizure">پیش از تشنج و هنگام آن</a>
+    <a href="/encyclopedia/alzheimer/#temporal">تصویر آلزایمر در کنار نمونهٔ سالم</a>
+    <a href="/mri/?scan=both">دو مرجع تصویری <bdi>MRI</bdi></a>
+  </nav>
+  {studies.map(s=><section id={s.id} data-rate={s.rate} data-limit={s.limit}>
+    <h2>{s.title}</h2>
+    <p>{s.description}</p>
+    <div class="controls">
+      <div class="choice"><span>جفت الکترود</span>
+        <div role="group" aria-label={'جفت الکترود · '+s.title} dir="ltr">
+          {['P3 − O1','F3 − C3','C3 − P3'].map((text,i)=><button data-channel aria-pressed={i===0?'true':'false'}>{text}</button>)}
+        </div>
+      </div>
+      <div class="choice"><span>بازهٔ زمانی</span>
+        <div role="group" aria-label={'بازهٔ زمانی · '+s.title}>
+          {['اول','دوم','سوم'].map((t,i)=><button data-window aria-pressed={i===0?'true':'false'}>{t}</button>)}
+        </div>
+      </div>
+    </div>
+    <div class="paper">
+      {s.labels.map((label,i)=><figure data-start={s.starts[i]}>
+        <figcaption><strong>{label}</strong><output></output></figcaption>
+        <svg viewBox="0 -100 1000 200" preserveAspectRatio="none" role="img" aria-label={label}>
+          <path d="M0 0H1000 M250 -100V100 M500 -100V100 M750 -100V100" stroke="#20453b35" vector-effect="non-scaling-stroke"/>
+          <polyline fill="none" vector-effect="non-scaling-stroke" stroke={i?'#a34130':'#175a52'} stroke-width="1.25" stroke-linejoin="round"/>
+        </svg>
+      </figure>)}
+      <div class="scale">هر ستون یک ثانیه · از خط وسط تا لبهٔ بالا {s.limit.toLocaleString('fa-IR')} میکروولت · {s.rate.toLocaleString('fa-IR')} نمونه در ثانیه</div>
+    </div>
+    <p role="status">در حال خواندن ثبت…</p>
+    <p>{s.note}</p>
+    <nav><a data-preview={s.topic} href={'/encyclopedia/'+s.topic+'/#assessment'}>توضیح بالینی و یافته‌های تصویربرداری</a>
+    {s.id==='memory' && <a href="/encyclopedia/alzheimer/#temporal">مقایسهٔ تصویری هیپوکامپ</a>}
+    {s.id==='seizure' && <a href="#memory">بازگشت به نوار داوطلب سالم</a>}
+    <a dir="ltr" href={s.url}>{s.source}</a></nav>
+  </section>)}
+  <nav><a href="/encyclopedia/eeg/">تمرین‌های نوار مغز</a><a href="/eeg/CREDITS.md">روش استخراج و مجوز ثبت‌ها</a></nav>
+</main>
+</Lab>
+<script>
+  for (const section of document.querySelectorAll<HTMLElement>('section[data-rate]')) {
+    const rate = Number(section.dataset.rate),
+      limit = Number(section.dataset.limit);
+    const status = section.querySelector<HTMLElement>('[role=status]')!;
+    const channels = section.querySelectorAll<HTMLButtonElement>('[data-channel]');
+    const buttons = section.querySelectorAll<HTMLButtonElement>('[data-window]');
+    const count = 4 * rate;
+    let windowIndex = 0, channel = 0;
+    fetch('/eeg/' + section.id + '.f32')
+      .then(async (response) => {
+        if (!response.ok) throw Error();
+        const values = new Float32Array(await response.arrayBuffer());
+        if (values.length !== count * 18) throw Error();
+        function render() {
+          channels.forEach((button, i) => (button.ariaPressed = String(i === channel)));
+          buttons.forEach((button, i) => (button.ariaPressed = String(i === windowIndex)));
+          section.querySelectorAll('figure').forEach((fig, i) => {
+            const offset = (i * 9 + channel * 3 + windowIndex) * count;
+            const start = Number(fig.dataset.start) + windowIndex * 4;
+            const wave = values.subarray(offset, offset + count);
+            const points = Array.from(
+              wave,
+              (v, j) => ((j * 1000) / count).toFixed(2) + ',' + ((-v * 100) / limit).toFixed(2),
+            );
+            fig.querySelector('polyline')!.setAttribute('points', points.join(' '));
+            const range = Math.round(Math.max(...wave) - Math.min(...wave));
+            fig.querySelector('output')!.textContent =
+              start.toLocaleString('fa-IR', { useGrouping: false }) +
+              ' تا ' +
+              (start + 4).toLocaleString('fa-IR', { useGrouping: false }) +
+              ' ثانیه · اختلاف قله و دره ' +
+              range.toLocaleString('fa-IR') +
+              ' میکروولت';
+          });
+        }
+        channels.forEach((button, i) => {
+          button.onclick = () => {
+            channel = i;
+            render();
+          };
+        });
+        buttons.forEach(
+          (b, i) =>
+            (b.onclick = () => {
+              windowIndex = i;
+              render();
+            }),
+        );
+        render();
+        status.hidden = true;
+      })
+      .catch(() => {
+        status.textContent = 'ثبت باز نشد. صفحه را دوباره بارگیری کنید.';
+      });
+  }
+</script>
+<style>
+  :global(.study) main.lab {
+    max-width: 900px;
+    padding-bottom: 4rem;
+  }
+  p {
+    max-width: 70ch;
+    line-height: 2.1;
+  }
+  nav,
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1.6rem;
+    align-items: baseline;
+  }
+  nav {
+    font-size: 14px;
+    margin: 1.5rem 0;
+  }
+  .questions {
+    display: grid;
+    margin-block: 2rem;
+  }
+  .questions a {
+    display: grid;
+    grid-template-columns: 12rem 1fr auto;
+    text-decoration: none;
+    padding: 0.35em 0;
+    font-size: 1rem;
+  }
+  .questions a i {
+    color:#55776f;
+    align-self:center;
+    grid-column:3;
+    grid-row:1;
+  }
+  .questions a:hover span {
+    text-decoration: underline;
+  }
+  strong {
+    color: var(--pine);
+  }
+  .jump,
+  .questions a:hover strong {
+    color: #9b422e;
+  }
+  section {
+    margin-top: 4rem;
+    scroll-margin-top: 1.5rem;
+  }
+  h2 {
+    font-size: clamp(20px, 3vw, 28px);
+    margin: 0;
+  }
+  .controls {
+    justify-content: space-between;
+    font-size: 14px;
+  }
+  .choice, .choice div {display:flex;align-items:center;gap:12px}
+  .choice div {gap:2px;background:#eaece3;padding:3px;border-radius:14px}
+  :global(.study) .choice button {padding:6px 12px;min-height:36px;white-space:nowrap;font-variant-numeric:tabular-nums}
+  :global(.study) .choice button[aria-pressed=true] {
+    background:#fffcf6;color:#164b43;font-weight:700;box-shadow:0 2px 7px #203e391a;
+  }
+  @media(max-width:740px) {
+    :global(.study) .controls {align-items:stretch;flex-direction:column}
+    .choice {justify-content:space-between;gap:6px;font-size:13px}
+    :global(.study) .choice button {padding-inline:7px}
+  }
+  @media(max-width:370px) {
+    .choice {align-items:start;flex-direction:column}
+  }
+  .paper {
+    background: #faf9f3;
+    margin: 1rem 0;
+    padding: 1.2rem;
+    border-radius: 12px;
+  }
+  figure {
+    margin: 0 0 1.1rem;
+  }
+  figcaption {
+    justify-content: space-between;
+    gap: 0.15rem;
+  }
+  figure + figure strong {
+    color: #a34130;
+  }
+  output,
+  .scale {
+    font-size: 13px;
+    color: #49625d;
+  }
+  svg {
+    width: 100%;
+    height: clamp(104px, 16vw, 158px);
+    display: block;
+    direction: ltr;
+  }
+  @media (max-width: 620px) {
+    .questions a {
+      grid-template-columns: 1fr auto;
+      font-size: 14px;
+    }
+    .questions a i {grid-column:2;grid-row:1 / 3}
+    .questions a span {grid-column:1}
+    .paper {
+      padding: 0.8rem;
+    }
+    .controls {
+      gap: 4px;
+    }
+    :global(.study) button {
+      padding: 6px 10px;
+    }
+    output,
+    .scale {
+      font-size: 12px;
+    }
+  }
+</style>

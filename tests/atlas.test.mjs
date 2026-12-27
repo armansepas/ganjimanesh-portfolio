@@ -140,6 +140,9 @@ test('the detailed cortex maps to the atlas and carries normals, fold shading an
     assert.equal(normal.count, position.count);
     assert.equal(color.count, position.count);
     assert.ok(color.normalized);
+    const weights = new Set();
+    for (let i = 0; i < color.count; i++) weights.add(color.getY(i));
+    assert.ok(weights.has(0) && weights.has(1) && weights.size > 5, mesh.parent.name);
     triangles += mesh.geometry.index.count / 3;
   });
   assert.deepEqual(found, new Set(expected));

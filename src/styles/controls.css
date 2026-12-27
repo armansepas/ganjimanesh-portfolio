@@ -1,0 +1,100 @@
+input[role="switch"] {
+  appearance: none;
+  direction: rtl;
+  flex: none;
+  margin: 0;
+  width: 36px;
+  height: 21px;
+  padding: 3px;
+  border: 0;
+  border-radius: 20px;
+  background: #b3bab1;
+  cursor: pointer;
+}
+input[role="switch"]::before {
+  content: "";
+  display: block;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #fffbef;
+  box-shadow: 0 1px 3px #1f362840;
+}
+input[role="switch"]:checked { background: var(--green, #214f49); }
+input[role="switch"]:checked::before { transform: translateX(-15px); }
+@media (prefers-reduced-motion: no-preference) {
+  input[role="switch"] { transition: background-color .18s; }
+  input[role="switch"]::before { transition: transform .18s ease-out; }
+}
+@media (forced-colors: active) {
+  input[role="switch"] { appearance: auto; }
+  input[role="switch"]::before { display: none; }
+}
+
+/* Keep browser keyboard, touch and high-contrast behavior. Progress follows
+   the thumb even when MRI and EEG update values programmatically. */
+@media (forced-colors: none) {
+  input[type="range"] {
+    --ink: var(--slider-ink, #214f49);
+    --rail: var(--slider-rail, #d3dbd2);
+    --fill-offset: -100vmax;
+    appearance: none;
+    background: transparent;
+    height: 32px;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+    cursor: pointer;
+    overflow: hidden;
+    border-radius: 6px;
+  }
+  input[type="range"]:dir(rtl) {
+    --fill-offset: 100vmax;
+  }
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 4px;
+    background: var(--rail);
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    margin-top: -6px;
+    border-radius: 50%;
+    background: var(--ink);
+    box-shadow: var(--fill-offset) 0 0 100vmax var(--ink);
+    /* Clip the fill to the rail and round the thumb where the shadow overlaps. */
+    clip-path: polygon(
+      -100vmax 6px, .25px 6px, 1.1px 4px, 2.35px 2.35px, 4px 1.1px, 6px .25px, 8px 0,
+      10px .25px, 12px 1.1px, 13.65px 2.35px, 14.9px 4px, 15.75px 6px, 100vmax 6px,
+      100vmax 10px, 15.75px 10px, 14.9px 12px, 13.65px 13.65px, 12px 14.9px, 10px 15.75px,
+      8px 16px, 6px 15.75px, 4px 14.9px, 2.35px 13.65px, 1.1px 12px, .25px 10px, -100vmax 10px
+    );
+  }
+  input[type="range"]::-moz-range-track {
+    height: 4px;
+    border-radius: 4px;
+    background: var(--rail);
+  }
+  input[type="range"]::-moz-range-progress {
+    height: 4px;
+    border-radius: 4px;
+    background: var(--ink);
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--ink);
+  }
+  input:is([type="range"], [role="switch"]):focus-visible {
+    outline: 2px solid var(--slider-ink, #347468);
+    outline-offset: 2px;
+  }
+  input:is([type="range"], [role="switch"]):disabled {
+    opacity: .45;
+    cursor: default;
+  }
+}

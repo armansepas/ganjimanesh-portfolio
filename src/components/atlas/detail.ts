@@ -11,6 +11,9 @@ export function roundFolds(geometry: THREE.BufferGeometry, folds: Uint8Array) {
   const points = new Float32Array(capacity * 3);
   const normals = new Float32Array(capacity * 3);
   const visibility = new Uint8Array(capacity);
+  const weight = geometry.getAttribute('liftWeight');
+  const flex = weight ? new Uint8Array(capacity) : undefined;
+  if (flex) flex.set(weight.array);
   const indices = new Uint32Array(triangles.length * 4);
   const edges = new Map<number, number>();
   const a = new THREE.Vector3(),
@@ -43,6 +46,7 @@ export function roundFolds(geometry: THREE.BufferGeometry, folds: Uint8Array) {
     na.add(nb)
       .normalize()
       .toArray(normals, 3 * k);
+    if (flex) flex[k] = (flex[i] + flex[j]) / 2;
     visibility[k] = (folds[i] + folds[j]) / 2;
     return k;
   }
@@ -58,6 +62,8 @@ export function roundFolds(geometry: THREE.BufferGeometry, folds: Uint8Array) {
   geometry.setIndex(new THREE.BufferAttribute(indices, 1));
   geometry.setAttribute('position', new THREE.BufferAttribute(points.slice(0, count * 3), 3));
   geometry.setAttribute('normal', new THREE.BufferAttribute(normals.slice(0, count * 3), 3));
+  if (flex)
+    geometry.setAttribute('liftWeight', new THREE.BufferAttribute(flex.slice(0, count), 1, true));
   geometry.computeBoundingBox();
   geometry.computeBoundingSphere();
   return visibility.slice(0, count);
@@ -66,6 +72,8 @@ export function roundFolds(geometry: THREE.BufferGeometry, folds: Uint8Array) {
 export function refineTissue(source: THREE.BufferGeometry) {
   const geometry = new THREE.BufferGeometry();
   geometry.setIndex(source.index);
+  if (source.attributes.liftWeight)
+    geometry.setAttribute('liftWeight', source.attributes.liftWeight);
   geometry.setAttribute('position', source.attributes.position);
   geometry.setAttribute('normal', source.attributes.normal);
   // The pial mesh stores occlusion in red, other meshes use a scalar.

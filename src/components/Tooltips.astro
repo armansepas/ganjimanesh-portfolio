@@ -1,0 +1,41 @@
+<div id="control-tip" aria-hidden="true" hidden></div>
+<script>
+  const tip = document.getElementById('control-tip')!;
+  let active: HTMLElement | null = null;
+  let timer = 0;
+  function hide() {
+    clearTimeout(timer);
+    active = null;
+    tip.hidden = true;
+  }
+  function show(event: Event) {
+    if (event instanceof PointerEvent && event.pointerType === 'touch') return;
+    const target = (event.target as Element).closest<HTMLElement>('[data-tip]');
+    if (!target || target===active || !target.dataset.tip) return;
+    if(event.type==='focusin' && !target.matches(':focus-visible')) return;
+    hide();
+    active = target;
+    timer = window.setTimeout(()=>{
+      if (!target.isConnected || !target.getClientRects().length) return hide();
+      const r=target.getBoundingClientRect();
+      tip.textContent=target.dataset.tip!;
+      tip.hidden=false;
+      const w=tip.offsetWidth,h=tip.offsetHeight;
+      const edge=r.right>innerWidth-82 && r.left>w+20;
+      const x=edge?r.left-w-10:r.left+(r.width-w)/2;
+      const y=edge?r.top+(r.height-h)/2:r.top>h+14?r.top-h-9:r.bottom+9;
+      tip.style.left=Math.max(6,Math.min(innerWidth-w-6,x))+'px';
+      tip.style.top=Math.max(6,Math.min(innerHeight-h-6,y))+'px';
+    },event.type==='focusin'?50:360);
+  }
+  for(const name of ['pointerover','focusin']) document.addEventListener(name,show);
+  document.addEventListener('pointerout',event=>{
+    if(active && !active.contains(event.relatedTarget as Node|null)) hide();
+  });
+  for(const name of ['pointerdown','focusout','scroll','keydown','click'])document.addEventListener(name,hide,true);
+  window.addEventListener('resize',hide);
+  window.addEventListener('pagehide',hide);
+</script>
+<style>
+#control-tip{position:fixed;z-index:2147483647;pointer-events:none;padding:5px 10px;border-radius:7px;background:#183d37;color:#fffcf3;max-width:min(270px,90vw);font:500 12px/1.7 var(--font-body);text-align:center}
+</style>

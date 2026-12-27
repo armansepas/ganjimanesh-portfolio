@@ -1,0 +1,80 @@
+---
+import type { HandbookEntry } from '../../data/handbook';
+import Icon from '../Icon.astro';
+const {entry} = Astro.props as {entry:HandbookEntry};
+const urgent = ['perinatal-depression','myasthenia','concussion','panic','ataxia','psychosis'].includes(entry.slug);
+const tools:Record<string,[string,string]> = {
+  correlation:['/networks/?net=Cont','بررسی شبکهٔ کنترل در دو نیمکره'],
+  emg:['/encyclopedia/eeg/#hand','مقایسه با نوار مغز هنگام حرکت دست'],
+  'neuro-exam':['/encyclopedia/cranial-nerves/','مرور اعصاب مغزی و کار هر عصب'],
+  ms:['/encyclopedia/white-matter/','شناخت مسیرهای مادهٔ سفید'],
+  stroke:['/encyclopedia/vessels/','آشنایی با رگ‌های مغز'],
+  ataxia:['/encyclopedia/cerebellum/','شناخت مخچه و هماهنگی حرکت'],
+  als:['/encyclopedia/brainstem/','مرور ساختارهای ساقهٔ مغز'],
+  retrieval:['/board/?part=1.1.4.3.3','روی تخته دو مثال برای یادآوری و بازشناسی بنویسید'],
+  'cognitive-testing':['/encyclopedia/eeg/#math','بررسی نمونهٔ ثبت هنگام تفریق ذهنی'],
+  ptg:['/board/','برای مینا دو یادداشت جدا بنویسید. چه مشکلی ادامه دارد؟ چه تغییری برایش ارزشمند است؟'],
+  cbt:['/board/','روی تخته برای یک موقعیت، دو برداشت و پیامد هر کدام را بنویسید'],
+  aphasia:['/encyclopedia/language/','مقایسهٔ صدا، واژه و معنا'],
+};
+const tool = tools[entry.slug];
+const publishers:Record<string,string> = {
+  'www.nice.org.uk':'NICE · NG220', 'www.nhlbi.nih.gov':'NHLBI · Insomnia',
+  'www.uhb.nhs.uk':'University Hospitals Birmingham · MS relapse',
+  'www.genomicseducation.hee.nhs.uk':'NHS · Genomics Education',
+  'www.nimh.nih.gov':'NIMH', 'medlineplus.gov':'MedlinePlus', 'www.nhs.uk':'NHS',
+  'www.cdc.gov':'CDC', 'www.ptsd.va.gov':'National Center for PTSD',
+  'www.who.int':'WHO', 'www.nia.nih.gov':'NIA', 'www.nidcd.nih.gov':'NIDCD',
+  'www.apa.org':'APA', 'www.psychiatry.org':'American Psychiatric Association',
+  'www.nccih.nih.gov':'NCCIH', 'openstax.org':'OpenStax · Psychology 2e',
+};
+function sourceName(url:string) {
+  const {hostname,pathname} = new URL(url);
+  if (hostname==='medlineplus.gov' && pathname.includes('/ency/')) return pathname.includes('003430') ? 'MedlinePlus · Drug levels' : 'MedlinePlus · Panic disorder';
+  if (hostname==='www.mssociety.org.uk') return pathname.includes('temperature') ? 'MS Society · Temperature' : 'MS Society · Relapses';
+  if (hostname==='www.nimh.nih.gov' && pathname.includes('/publications/')) return 'NIMH · ' + pathname.split('/').at(-1)!.replaceAll('-',' ');
+  if (hostname==='www.cdc.gov') return 'CDC · ' + pathname.split('/')[1].replaceAll('-',' ');
+  if (hostname==='pubmed.ncbi.nlm.nih.gov') return pathname.includes('24291397')
+    ? 'PTG and PTSD · Meta-analysis' : 'Posttraumatic Growth Inventory';
+  if (hostname==='www.nhs.uk') return 'NHS · ' + pathname.split('/').filter(Boolean).at(-1)!.replaceAll('-',' ');
+  if (hostname==='www.nimh.nih.gov' && pathname.endsWith('mental-health-medications')) return 'NIMH · Mental Health Medications';
+  return publishers[hostname] ?? hostname;
+}
+---
+<p>{entry.explanation}</p>
+{urgent && <div class="urgent"><strong>{entry.question}</strong><p>{entry.answer}</p></div>}
+{entry.reading.map(section=><div class="lesson-block">
+  <h2 id={section.id}>{section.title}</h2>
+  {section.paragraphs.map(p=><p>{p.text} <a class="reference" aria-label={'منبع ' + sourceName(p.source)} href={p.source} target="_blank" rel="noopener"><sup>[{(entry.sources.indexOf(p.source)+1).toLocaleString('fa-IR')}]</sup></a></p>)}
+</div>)}
+<h2 id="example">یک مثال برای فهم بهتر</h2>
+<p>{entry.example}</p>
+{entry.slug==='ptg' && <div class="compare">
+  <h2>سه پرسش دربارهٔ یک تجربه</h2>
+  <dl>
+    <dt>نشانه‌های پس از سانحه</dt><dd>یادآوری ناخواسته، اجتناب یا احساس خطر چه اثری بر زندگی مینا دارد؟</dd>
+    <dt>تاب‌آوری</dt><dd>چه حمایت‌هایی کمک کرده‌اند که او با دشواری‌های زندگی روزمره کنار بیاید؟</dd>
+    <dt>رشد</dt><dd>مینا کدام تغییر را در مقایسه با گذشته برای خودش ارزشمند می‌داند؟</dd>
+  </dl>
+  <p>اگر مینا از تغییری مثبت حرف نزند، به او فرصت بدهیم تجربه‌اش را به زبان خودش تعریف کند. این پرسش‌ها برای فهم داستان‌اند و نمرهٔ تشخیصی ندارند.</p>
+</div>}
+{!urgent && <details class="prompt"><summary>{entry.question}</summary><p>{entry.answer}</p></details>}
+{tool && <a class="with-icon" href={tool[0]}><Icon name="next" size={16}/>{tool[1]}</a>}
+<section class="sources" id="sources">
+  <h2>منابع و مطالعهٔ بیشتر</h2>
+  <div>{entry.sources.map((url,index)=><a href={url} rel="noopener" target="_blank">
+    <span>[{(index+1).toLocaleString('fa-IR')}]</span><Icon name="arrow" size={14}/><bdi dir="ltr">{sourceName(url)}</bdi>
+  </a>)}</div>
+</section>
+<style>
+  .sources svg {flex:none}
+  .reference {white-space:nowrap;text-decoration:none;padding-inline:3px;color:#386e64}
+  .reference:hover {text-decoration:underline}
+  .lesson-block {margin-block-start:2.25rem}
+  .lesson-block h2 {scroll-margin-top:1rem}
+  .urgent { color:#8c3526;font-weight:600 }
+  .sources div {display:flex;flex-wrap:wrap;gap:.5rem 1.4rem}
+  .sources a {max-width:100%;overflow-wrap:anywhere;display:inline-flex;align-items:center;gap:.4rem;font-size:.92rem}
+  dt {font-weight:700;color:#214f49}
+  dd {margin:0 0 1rem}
+</style>

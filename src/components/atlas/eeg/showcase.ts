@@ -1,9 +1,46 @@
+import { icon, iconButton } from '../icons';
 import type { BrainAtlas } from '../brain-atlas';
-import { Cap } from './cap';
-import { cases, compare, groups, recording, source, trace, type Recording } from './recordings';
+import { Cap, sites } from './cap';
+import {
+  cases,
+  compare,
+  groups,
+  recording,
+  sampleAt,
+  source,
+  trace,
+  type Recording,
+} from './recordings';
 import styles from './showcase.css?inline';
 
 const fa = (n: number) => n.toLocaleString('fa-IR', { maximumFractionDigits: 1 });
+const regions: Record<string, string> = {
+  Fp: 'قطب پیشانی',
+  F: 'پیشانی',
+  T: 'گیجگاهی',
+  C: 'مرکزی',
+  P: 'آهیانه‌ای',
+  O: 'پس‌سری',
+};
+function siteLabel(name: string) {
+  const prefix = name.replace(/[0-9z]/, '');
+  const side = name.endsWith('z') ? 'خط میانی' : Number(name.at(-1)) % 2 ? 'چپ' : 'راست';
+  return regions[prefix] + ' · ' + side;
+}
+function montage() {
+  return `<div class="lab-map" dir="ltr" role="group" aria-label="الکترودهای کلاه از بالا، بینی در بالا">
+    <svg viewBox="0 0 240 212" aria-hidden="true" fill="none" stroke="currentColor">
+      <circle cx="120" cy="110" r="97"/><path d="M106 14L120 3L134 14M24 91Q6 74 12 110T24 130M216 91Q234 74 228 110T216 130"/>
+      <path d="M23 110H217M120 13V207" stroke-dasharray="3 4" opacity=".5"/>
+    </svg>
+    ${Object.entries(sites)
+      .map(
+        ([name, [x, z]]) =>
+          `<button data-site="${name}" data-tip="${siteLabel(name)}" aria-pressed="false" aria-label="${name} · ${siteLabel(name)}" style="left:${((120 + x * 50) / 240) * 100}%;top:${((110 - z * 50) / 212) * 100}%">${name}</button>`,
+      )
+      .join('')}
+  </div>`;
+}
 const stages = ['آشنایی', 'کلاه', 'اتصال', 'ثبت', 'تحلیل', 'گزارش'];
 const arrow = `
   <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -11,7 +48,7 @@ const arrow = `
   </svg>`;
 const next = (label: string) =>
   `<button class="lab-next" data-next><span>${label}</span>${arrow}</button>`;
-const back = `<button data-prev>${arrow}<span>مرحلهٔ قبل</span></button>`;
+const back = iconButton('back', 'مرحلهٔ قبل', 'data-prev');
 
 // Stack alternatives in one grid cell so wrapping is measured at the current font and width.
 function message(name: string, alternatives: string[], current = '') {
@@ -43,15 +80,15 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
   panel.className = 'lab';
   panel.setAttribute('aria-label', 'آزمایشگاه نوار مغز');
   panel.innerHTML = `
-    <header><div><small>مهدیه گنجی‌منش · نمایش تعاملی</small><h2>آزمایشگاه نوار مغز</h2></div>
-    <button data-exit>بازگشت به اطلس ×</button></header>
+    <header><div><small>مهدیه گنجی‌منش · EEG</small><h2>آزمایشگاه نوار مغز</h2></div>
+    ${iconButton('close', 'بازگشت به اطلس', 'data-exit')}</header>
     <div class="lab-model">
       <div class="lab-label" data-caption role="status"></div>
       <div class="lab-layers">
         <label hidden data-cap-control>کدری کلاه<input type="range" min="0" max="100" value="58" data-opacity aria-label="کدری کلاه"></label>
-        <button data-portrait aria-pressed="false">چهره</button>
-        <button data-inside>نمای درون مغز</button>
-        <button data-center aria-label="بازنشانی زاویهٔ دید">↺</button>
+        ${iconButton('portrait', 'نمایش چهره', 'data-portrait aria-pressed="false"')}
+        ${iconButton('inside', 'نمای درون مغز', 'data-inside aria-pressed="false"')}
+        ${iconButton('reset', 'بازنشانی زاویهٔ دید', 'data-center')}
       </div>
     </div>
     <div class="lab-desk">
@@ -90,6 +127,7 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
   let step = 0,
     lesson = cases[0],
     data: Recording | undefined;
+  let inspected = '';
   let omitted = -1;
   let selectedAnswer: number | undefined;
   let prepared = false,
@@ -121,6 +159,14 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
       atlas.fitRadius * (step === 0 && !prepared ? 1.03 : step === 2 ? 1.54 : 1.34);
     atlas.invalidate();
   }
+  function focusContact(name: string) {
+    const { theta, phi } = cap.view(name);
+    atlas.goal.theta = theta;
+    atlas.goal.phi = phi;
+    atlas.goal.target.set(0, 0, 0);
+    if (atlas.showingHead) atlas.goal.radius = atlas.home.radius * 0.82;
+    atlas.invalidate();
+  }
   function close() {
     closed = true;
     cancelAnimationFrame(frame);
@@ -150,9 +196,15 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
   const setPortrait = (on: boolean) => {
     if (on) atlas.enabled.add('face').add('neck');
     else atlas.enabled.clear();
+    if (portrait.dataset.tip !== 'نمایش چهره') {
+      portrait.dataset.tip = 'نمایش چهره';
+      portrait.setAttribute('aria-label', portrait.dataset.tip);
+      caption.textContent = 'مدل سه‌بعدی را بچرخانید';
+    }
     portrait.setAttribute('aria-pressed', String(on));
     cap.group.scale.set(on ? 1.13 : 1, on ? 1.19 : 1, on ? 1.2 : 1);
-    cap.group.position.z = on ? 0.09 : 0;
+    cap.group.position.z = on ? 0.15 : 0;
+    cap.group.position.x = on ? -0.025 : 0;
     atlas.updateHome();
     atlas.applyMaterials();
     recenter();
@@ -164,7 +216,9 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
       await Promise.all([atlas.overlays.load('face'), atlas.overlays.load('neck')]);
       if (!closed) setPortrait(true);
     } catch {
-      portrait.textContent = 'تلاش دوباره';
+      portrait.dataset.tip = 'بارگیری چهره ناموفق بود. دوباره تلاش کنید.';
+      portrait.setAttribute('aria-label', portrait.dataset.tip);
+      caption.textContent = portrait.dataset.tip;
     } finally {
       portrait.disabled = false;
     }
@@ -179,14 +233,18 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
       if (!loaded || closed) return;
       atlas.surfaceOpacity = 0.13;
     } else atlas.surfaceOpacity = 1;
-    inside.textContent = atlas.surfaceOpacity === 1 ? 'نمای درون مغز' : 'نمای کامل مغز';
+    inside.dataset.tip = atlas.surfaceOpacity === 1 ? 'نمای درون مغز' : 'نمای کامل مغز';
     inside.setAttribute('aria-pressed', String(atlas.surfaceOpacity !== 1));
     atlas.applyMaterials();
   };
+  const scrollByStep = new Map<number, number>();
+  let returningToStep = false;
   function stage(n: number, title: string, html: string) {
     cancelAnimationFrame(frame);
     playing = false;
+    scrollByStep.set(step, desk.scrollTop);
     step = n;
+    inspected = '';
     signal.w = 0;
     get('[data-cap-control]').hidden = n === 0 && !prepared;
     panel.querySelectorAll('li').forEach((item, i) => {
@@ -196,7 +254,8 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
     });
     page.innerHTML = `<div class="lab-title"><h3 tabindex="-1">${title}</h3>${n ? back : ''}</div>${html}`;
     if (n) get('[data-prev]').onclick = goBack;
-    desk.scrollTop = 0;
+    desk.scrollTop = returningToStep ? (scrollByStep.get(n) ?? 0) : 0;
+    returningToStep = false;
     get('h3').focus({ preventScroll: true });
     recenter();
   }
@@ -212,6 +271,7 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
     tick(start);
   }
   function goBack() {
+    returningToStep = true;
     switch (step) {
       case 1:
         cap.group.visible = false;
@@ -234,30 +294,31 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
     selectedAnswer = undefined;
     skippedSetup = prepared;
     if (prepared) cap.fit(1);
+    else cap.group.visible = false;
     caption.textContent = prepared
       ? `${fa(completed.size)} از ${fa(cases.length)} ثبت بررسی شد`
       : 'مدل سه‌بعدی را بچرخانید';
     if (prepared) cap.lights(ready);
     stage(
       0,
-      prepared ? 'یک ثبت دیگر را بررسی کنید' : 'از آماده‌سازی تا تحلیل امواج',
+      prepared ? 'یک ثبت دیگر را بررسی کنید' : 'کدام ثبت را ببینیم؟',
       `
-      <p>ارزیابی الکتروفیزیولوژیک مغز با ثبت اختلاف پتانسیل الکتریکی روی پوست سر (EEG) آغاز می‌شود. در تحلیل کمی (qEEG) ویژگی‌هایی مثل توان یک بازهٔ فرکانسی را مقایسه می‌کنیم.</p>
+      <p>دو برش چهارثانیه‌ای از یک نوار واقعی را مقایسه کنید.</p>
       <div class="lab-groups" role="group" aria-label="گروه سناریو">${groups.map((label, i) => `<button data-group="${i}" aria-pressed="${lesson.group === i}">${label}</button>`).join('')}</div>
       <div class="lab-options">${cases
         .map(
           (item, i) => `
-        <button data-case="${i}" ${item.group === lesson.group ? '' : 'hidden'} aria-pressed="${lesson === item}"><b>${item.title}</b><span>${completed.has(item.id) ? '✓ بررسی شد' : item.event}</span></button>`,
+        <button data-case="${i}" ${item.group === lesson.group ? '' : 'hidden'} aria-pressed="${lesson === item}"><b>${item.title}</b><span>${completed.has(item.id) ? icon('done', 14) + 'بررسی شد' : item.event}</span></button>`,
         )
         .join('')}</div>
-      ${message(
-        'context',
-        cases.map((item) => item.context),
-        lesson.context,
-      )}
       ${next(prepared ? 'پخش نمونه' : 'شروع آماده‌سازی')}
       ${prepared ? '<button data-restart>تکرار از ابتدا</button>' : ''}
-      <small>بازپخش ثبت‌های پژوهشی PhysioNet با مدل آموزشی. این نمایش داده‌ای از شما نمی‌گیرد و برای تشخیص یا خواندن افکار نیست. <a href="/eeg/CREDITS.md" target="_blank" rel="noopener">منابع و روش محاسبه ↗</a></small>`,
+      <p><span data-context role="status">${lesson.context}</span></p>
+      <a class="lab-reading" href="/clinical/#memory">نوار مرجع در استراحت و نمونه‌های بالینی ←</a>
+      <small>نمونه‌های پژوهشی PhysioNet · بدون ثبت اطلاعات شما یا تشخیص پزشکی</small>
+      <details class="lab-check"><summary>نوار مغز چه چیزی را نشان می‌دهد؟</summary>
+      <p>الکترودهای روی سر اختلاف ولتاژ را ثبت می‌کنند. به این ثبت EEG می‌گویند. در تحلیل کمی یا qEEG می‌توانیم سهم یک بازهٔ فرکانسی را در دو وضعیت بسنجیم. مثلاً آیا هنگام بستن چشم‌ها توان ریتم آلفا بیشتر شده است؟</p>
+      <a href="/eeg/CREDITS.md" target="_blank" rel="noopener">فهرست قطعه‌ها و روش محاسبه ↗</a></details>`,
     );
     const tabs = page.querySelectorAll<HTMLButtonElement>('[data-group]');
     const options = page.querySelectorAll<HTMLButtonElement>('[data-case]');
@@ -287,7 +348,7 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
     prepared = skippedSetup = false;
     if (!returning) {
       ready.length = 0;
-      inside.textContent = 'نمای درون مغز';
+      inside.dataset.tip = 'نمای درون مغز';
       inside.setAttribute('aria-pressed', 'false');
       atlas.surfaceOpacity = 1;
       atlas.applyMaterials();
@@ -300,8 +361,10 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
       1,
       'قرار دادن کلاه ثبت',
       `
-      <p>ابتدا کارشناس هدف ثبت را توضیح می‌دهد و اندازهٔ سر و جای الکترودها را بررسی می‌کند. با دکمهٔ «چهره» می‌توانید جای کلاه روی سر را ببینید یا چهره را برای بررسی مغز پنهان کنید.</p>
-      <p>الکترودها روی پوست سر قرار می‌گیرند و اختلاف ولتاژ را دریافت می‌کنند. برای دیدن زیر کلاه، کدری آن را با لغزنده تغییر دهید.</p>
+      <p>از روی نقشه یک الکترود را انتخاب کنید تا جای آن را روی کلاه ببینید. برای دیدن پوست سر، نشان چهره را زیر مدل بزنید.</p>
+      ${montage()}
+      <p class="lab-site" data-location role="status">نمای بالا · بینی در بالای نقشه</p>
+      <small>آرایش آموزشی ۱۰–۲۰ · عدد فرد سمت چپ، عدد زوج سمت راست و z روی خط میانی است. تعداد کانال‌های ثبت اصلی ممکن است بیشتر باشد.</small>
       ${next('آماده‌سازی الکترودها')}`,
     );
     const button = get('[data-next]');
@@ -314,9 +377,20 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
         () => (button.disabled = false),
       );
     }
+    const sitesOnMap = page.querySelectorAll<HTMLButtonElement>('[data-site]');
+    sitesOnMap.forEach((site) => {
+      site.onclick = () => {
+        const name = site.dataset.site!;
+        sitesOnMap.forEach((b) => b.setAttribute('aria-pressed', String(b === site)));
+        get('[data-location]').textContent = name + ' · ' + siteLabel(name);
+        cap.lights([], name);
+        focusContact(name);
+      };
+    });
     button.onclick = contacts;
   }
   function contacts() {
+    cap.fit(1);
     const targets = [...new Set([channel(), 'Cz', lesson.channels[2], lesson.channels[1]])].slice(
       0,
       3,
@@ -354,7 +428,7 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
         const done = ready.includes(targets[i]);
         button.disabled = done;
         button.classList.toggle('ok', done);
-        button.textContent = targets[i] + (done ? ' ✓' : '');
+        button.innerHTML = targets[i] + (done ? icon('done', 15) : '');
       });
       start.disabled = ready.length !== targets.length;
       if (ready.length)
@@ -369,8 +443,8 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
           const name = targets[i];
           buttons.forEach((b) => (b.disabled = true));
           cap.lights(ready, name);
-          atlas.goal.theta =
-            name === 'C3' || name === 'P3' ? -0.98 : name === 'O1' ? -2.7 : name === 'C4' ? 1 : 0.2;
+          focusContact(name);
+          caption.textContent = name + ' · ' + siteLabel(name);
           animate(
             1050,
             (t) => cap.prepare(name, t),
@@ -383,7 +457,7 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
     );
   }
   const monitor = () => `<div class="lab-screen" dir="ltr">
-    <div><b>EEG &nbsp; / &nbsp; 04 CH</b><span>${lesson.rate} Hz</span><span data-time>0.0 / 8 s</span></div>
+    <div><b data-sample>EEG &nbsp; / &nbsp; 04 CH</b><span>${lesson.rate} Hz</span><span data-time>0.0 / 8 s</span></div>
     <canvas role="img" aria-label="چهار کانال نوار مغز، خط میانی مرز دو بازه است"></canvas>
     <div><span>±${lesson.rate === 160 ? 250 : 80} µV</span><span dir="rtl">بازپخش · PhysioNet</span></div>
     </div>
@@ -391,23 +465,36 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
   function paint() {
     const canvas = get<HTMLCanvasElement>('.lab-screen canvas');
     if (!canvas || !data) return;
-    trace(canvas, lesson, data, seconds);
+    trace(canvas, lesson, data, seconds, inspected);
+    const sample = get('[data-sample]');
+    if (inspected) {
+      const amplitude = sampleAt(data, lesson.channels.indexOf(inspected), seconds);
+      sample.textContent = inspected + ' ' + amplitude.toFixed(1) + ' µV';
+    } else if (!sample.textContent?.startsWith('EEG')) sample.textContent = 'EEG / 04 CH';
     get('[data-time]').textContent = seconds.toFixed(1) + ' / 8 s';
   }
   const observer = new ResizeObserver(paint);
   observer.observe(desk);
   function cue() {
     const task = seconds >= 4;
-    const label = task ? `نمای شماتیک · ${lesson.area}` : 'بازهٔ اول · ' + lesson.before;
+    const label = inspected
+      ? inspected + ' · ' + siteLabel(inspected)
+      : task
+        ? `نمای شماتیک · ${lesson.area}`
+        : 'بازهٔ اول · ' + lesson.before;
     if (caption.textContent !== label) caption.textContent = label;
     const [x, y, z] = lesson.point;
     signal.set(
       x,
       y,
       z,
-      task && lesson.group !== 3 ? (reduced ? 0.9 : 0.95 + 0.22 * Math.sin(4 * seconds)) : 0,
+      task && !inspected && lesson.group !== 3
+        ? reduced
+          ? 0.9
+          : 0.95 + 0.22 * Math.sin(4 * seconds)
+        : 0,
     );
-    cap.lights(lesson.channels, task ? channel() : '');
+    cap.lights(lesson.channels, inspected || (task ? channel() : ''));
     atlas.invalidate();
   }
   async function load() {
@@ -439,6 +526,11 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
       `${monitor()}
       <div class="lab-transport"><button data-play></button>
       <input type="range" aria-label="زمان بازپخش" min="0" max="8" step=".01" value="0" dir="ltr" data-scrub></div>
+      <div class="lab-probes" dir="ltr" role="group" aria-label="تمرکز روی کانال">
+        ${lesson.channels.map((name) => `<button data-probe="${name}" data-tip="${siteLabel(name)}" aria-pressed="false">${name}</button>`).join('')}
+        <button data-speed aria-label="سرعت بازپخش" data-tip="تغییر سرعت بازپخش">1×</button>
+      </div>
+      <small data-probe-info role="status">برای پیدا کردن الکترود روی کلاه، نام کانال را بزنید.</small>
       ${message('event', [before, after])}
       ${next('مقایسهٔ کمی')}
       <small>خط طلایی مرز دو قطعه است. این قطعه‌ها ممکن است پیوسته نباشند. ${lesson.group === 3 ? 'در هر دو بازه دستور یکسان است.' : 'نور روی مدل فقط راهنمای آناتومی است و از روی امواج محاسبه نشده است.'}</small>`,
@@ -448,6 +540,28 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
     const analyze = get('[data-next]');
     analyze.onclick = analysis;
     let lastTask: boolean | undefined;
+    let speed = 1;
+    const pace = get('[data-speed]');
+    pace.onclick = () => {
+      speed = speed === 1 ? 0.5 : speed === 0.5 ? 0.25 : 1;
+      pace.textContent = speed + '×';
+      pace.setAttribute('aria-label', 'سرعت بازپخش ' + fa(speed) + ' برابر');
+    };
+    const probes = page.querySelectorAll<HTMLButtonElement>('[data-probe]');
+    probes.forEach((button) => {
+      button.onclick = () => {
+        inspected = inspected === button.dataset.probe ? '' : button.dataset.probe!;
+        probes.forEach((b) =>
+          b.setAttribute('aria-pressed', String(inspected === b.dataset.probe)),
+        );
+        get('[data-probe-info]').textContent = inspected
+          ? inspected + ' · ' + siteLabel(inspected) + ' · محل الکترود روی پوست سر'
+          : 'برای پیدا کردن الکترود روی کلاه، نام کانال را بزنید.';
+        if (inspected) focusContact(inspected);
+        else recenter();
+        draw();
+      };
+    });
     function draw() {
       paint();
       cue();
@@ -462,7 +576,7 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
     function tick(now: number) {
       if (!playing) return;
       if (now - previous >= 40) {
-        seconds = Math.min(8, seconds + Math.min(0.25, (now - previous) / 1000));
+        seconds = Math.min(8, seconds + speed * Math.min(0.25, (now - previous) / 1000));
         previous = now;
         draw();
       }
@@ -476,7 +590,9 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
         seconds = 0;
         draw();
       }
-      play.textContent = run ? 'مکث' : seconds === 8 ? 'پخش دوباره' : 'پخش';
+      play.dataset.tip = run ? 'مکث' : seconds === 8 ? 'پخش دوباره' : 'پخش';
+      play.setAttribute('aria-label', play.dataset.tip);
+      play.innerHTML = icon(run ? 'pause' : seconds === 8 ? 'reset' : 'play');
       if (run) {
         previous = performance.now();
         frame = requestAnimationFrame(tick);
@@ -543,7 +659,7 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
       4,
       'از موج تا عدد',
       `
-      <p>هر قطعهٔ چهارثانیه‌ای را به چهار پنجرهٔ یک‌ثانیه‌ای تقسیم کردیم و میانگین توان باند انتخابی را در کانال طلایی به دست آوردیم.</p>
+      <p>هر قطعهٔ چهارثانیه‌ای را به چهار پنجرهٔ یک‌ثانیه‌ای تقسیم کردیم و میانگین توان باند انتخابی را در کانال ${channel()} به دست آوردیم.</p>
       ${comparison()}
       <details class="lab-check" ${challenge || omitted >= 0 ? 'open' : ''}><summary>اگر یک ثانیه را کنار بگذاریم چه می‌شود؟</summary>
       <small>یک ثانیه را از هر دو قطعه موقتاً حذف کنید. این آزمایش حساسیت میانگین را نشان می‌دهد و به معنی وجود نویز در آن ثانیه نیست. اعداد بالا همیشه برای کل ثبت‌اند.</small>
@@ -552,7 +668,7 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
       <p>${question}</p>
       <div class="lab-quiz">${answers.map((text) => `<button>${text}</button>`).join('')}</div>
       ${message('feedback', feedback)}
-      ${next('پایان ثبت و دریافت گزارش')}<button data-replay>بازپخش</button>`,
+      ${next('پایان ثبت و دریافت گزارش')}${iconButton('reset', 'بازپخش', 'data-replay')}`,
     );
     cue();
     get('[data-replay]').onclick = () => playback();
@@ -597,7 +713,9 @@ export function showcase(atlas: BrainAtlas, launch: HTMLButtonElement) {
         <small>هر بازه ۴ ثانیه · میانگین توان طیفی با پنجرهٔ هان ۱ ثانیه‌ای · چهار کانال منتخب · محدودهٔ آموزشی مدل: ${lesson.area}</small>
         <small>نمونهٔ پژوهشی عمومی، بدون ارزیابی شخصی یا تشخیص اضطراب. <a href="${source(lesson)}" target="_blank" rel="noopener">PhysioNet · <bdi>${lesson.files}</bdi> ↗</a></small>
       </div>
-      <button class="lab-next" data-print>چاپ یا ذخیرهٔ PDF</button><button data-cases>سناریوی دیگر</button><button data-replay>بازپخش</button>`,
+      <a class="lab-reading" href="/encyclopedia/eeg/#${lesson.id}" target="_blank" rel="noopener">همین نمونه در دانشنامه ↗</a>
+      <a class="lab-reading" href="/clinical/#memory">نوار مرجع و نمونه‌های بالینی ←</a>
+      <button class="lab-next" data-print>${icon('print')} چاپ یا ذخیرهٔ PDF</button><button data-cases>سناریوی دیگر</button>${iconButton('reset', 'بازپخش', 'data-replay')}`,
     );
     seconds = 8;
     paint();

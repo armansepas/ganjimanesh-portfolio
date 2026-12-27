@@ -1,19 +1,10 @@
 import * as THREE from 'three';
 import { histology } from './histology';
 
-// ICBM 152 nonlinear symmetric 2009a, see public/brain-atlas/MNI-LICENSE.txt.
-// Rows start at MNI (0, -110, -72). The other hemisphere is mirrored in GLSL.
+import { loadVoxels } from '../lab/voxels';
+
 export async function loadVolume() {
-  const response = await fetch('/brain-atlas/t1.bin.gz');
-  if (!response.ok) throw new Error('MRI template unavailable');
-  let bytes = new Uint8Array(await response.arrayBuffer());
-  // Some static hosts already decode gzip at the HTTP layer.
-  if (bytes[0] === 31 && bytes[1] === 139) {
-    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
-    bytes = new Uint8Array(await new Response(stream).arrayBuffer());
-  }
-  const data = bytes.subarray(bytes.indexOf(0) + 1);
-  if (data.length !== 76 * 188 * 156) throw new Error('Invalid MRI dimensions');
+  const data = await loadVoxels();
   const texture = new THREE.Data3DTexture(data, 76, 188, 156);
   texture.format = THREE.RedFormat;
   texture.minFilter = texture.magFilter = THREE.LinearFilter;
@@ -67,6 +58,7 @@ export function sectionMaterial() {
       field: { value: null },
       vesselStrength: { value: 0 },
       vesselMap: { value: null },
+      grayscale: { value: false },
       tissueMode: { value: false },
       scaleMM: { value: scale },
       origin: { value: origin },
@@ -87,7 +79,7 @@ export function sectionMaterial() {
     `,
     fragmentShader: /* glsl */ `
       ${histology}
-      uniform bool tissueMode;
+      uniform bool tissueMode, grayscale;
       uniform highp sampler3D volume;
       uniform vec3 base, scaleMM, origin;
       uniform float lightLevel;
@@ -102,6 +94,7 @@ export function sectionMaterial() {
         vec3 uv = (mm + origin + .5) / vec3(textureSize(volume, 0));
         if (any(lessThan(uv,vec3(0.))) || any(greaterThan(uv,vec3(1.)))) discard;
         float t = texture(volume, uv).r;
+        if (grayscale) return vec4(sRGBTransferEOTF(vec4(vec3(t),1.)).rgb,t);
         // Recover local contrast in the averaged template at a fixed 2 mm
         // radius, independent of zoom and slice direction.
         vec3 stepUV = 2. / vec3(textureSize(volume, 0));
@@ -138,14 +131,14 @@ export function sectionMaterial() {
           if (slice.a < ${maskThreshold}) discard;
           color = slice.rgb;
         }
-        if (tissueMode) {
+        if (tissueMode && !grayscale) {
           float relief = 0.;
           vec3 axis = normalize(cross(dFdx(atlasPosition), dFdy(atlasPosition)));
           color *= tissueDetail(atlasPosition, axis, smoothstep(.28,.69,color.g), relief);
           color *= 1. + 230.*relief;
         }
         if (highlight) color = mix(color, base, .19) * 1.13;
-        gl_FragColor = vec4(color * lightLevel, 1.);
+        gl_FragColor = vec4(color * (grayscale ? 1. : lightLevel), 1.);
         #include <colorspace_fragment>
       }
     `,

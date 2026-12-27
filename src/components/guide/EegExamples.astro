@@ -4,6 +4,7 @@ import { cases, compare, decodeRecording, source } from '../atlas/eeg/recordings
 
 const format = new Intl.NumberFormat('fa-IR', {maximumFractionDigits: 2});
 ---
+<a href="/clinical/">نوار مرجع داوطلب سالم، آلزایمر و تشنج</a>
 <h2>از ثبت سیگنال تا مقایسهٔ دو وضعیت</h2>
 <p>الکترودهای روی پوست سر اختلاف پتانسیل الکتریکی را ثبت می‌کنند. در تحلیل کمی می‌توان پرسید در یک کانال مشخص چه مقدار از توان سیگنال در یک بازهٔ فرکانسی قرار دارد. مثلاً در اولین نمونه، توان آلفا را در کانال پس‌سری هنگام باز و بسته بودن چشم‌ها می‌سنجیم.</p>
 <p>برای هر وضعیت، یک قطعهٔ چهارثانیه‌ای را به چهار بخش یک‌ثانیه‌ای تقسیم کرده‌ایم. عدد کنار هر نوار میانگین توان این چهار بخش بر حسب میکروولت مربع است. دو قطعه لزوماً پشت سر هم ثبت نشده‌اند. طول نوارها فقط درون همان جفت قابل مقایسه است.</p>
@@ -25,7 +26,7 @@ const format = new Intl.NumberFormat('fa-IR', {maximumFractionDigits: 2});
       </div>)}
     </figure>
     <p>{lesson.why}</p>
-    <a href={source(lesson)}>مجموعه‌دادهٔ این نمونه در PhysioNet</a>
+    <a href="/clinical/#memory">دیدن نوار مرجع در استراحت</a> · <a href={source(lesson)}>مجموعه‌دادهٔ این نمونه در PhysioNet</a>
   </section>
 })}
 <style>

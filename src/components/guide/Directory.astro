@@ -1,29 +1,49 @@
 ---
-import { anatomy, topics, structuresIndex, overview, pagePath } from '../../data/guide';
+import { chapters, handbook } from '../../data/handbook';
+import Icon from '../Icon.astro';
+import {topicGroups as groups} from '../../data/guide-navigation';
+import { anatomy, topics, structuresIndex, pagePath } from '../../data/guide';
 import { cases } from '../atlas/eeg/recordings';
-const groups = [...new Set(topics.map(t => t.topic.group))];
+
 const count = (n:number) => n.toLocaleString('fa-IR');
 ---
 <header>
   <div>
     <h1>دانشنامه مغز و<br/>روان‌شناسی شناختی</h1>
-    <p class="lead">از یک پرسش روزمره شروع کنید، ساختارهای مرتبط را در اطلس پیدا کنید یا تغییر امواج مغز را در {count(cases.length)} نمونهٔ واقعی دنبال کنید.</p>
+    <p class="lead">در راهنما از یک پرسش شروع کنید، موضوع‌های نزدیک را مقایسه کنید یا ساختارهای مغز را در اطلس سه‌بعدی ببینید.</p>
     <label hidden id="search-label">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>
-      <input type="search" aria-label="جست‌وجوی دانشنامه" placeholder="جست‌وجوی موضوع یا ساختار مغز…" />
+      <input type="search" aria-label="جست‌وجوی دانشنامه" placeholder="فیلتر عنوان‌ها و نام‌ها، مثل PTG…" />
     </label>
-    <nav aria-label="بخش‌های دانشنامه">
-      <a href="#topics">{count(topics.length)} موضوع</a>
-      <a href="#anatomy">{count(structuresIndex.length)} ساختار</a>
-      <a href="/encyclopedia/eeg/">نوار مغز (EEG)</a>
-    </nav>
   </div>
   <figure><img src="/atlas-preview.jpg" width="1200" height="630" alt="نمای جانبی نیمکرهٔ مغز و مخچه در اطلس" /></figure>
 </header>
+<nav class="routes" aria-label="بخش‌های دانشنامه">
+  <a href="#anatomy"><Icon name="separate"/>ساختارهای مغز<small>{count(structuresIndex.length)}</small></a>
+  <a href="#assessment"><Icon name="clinical"/>ارزیابی شناختی</a>
+  <a href="#topics"><Icon name="brain"/>موضوع‌های سه‌بعدی<small>{count(topics.length)}</small></a>
+  <a href="#handbook"><Icon name="encyclopedia"/>راهنمای روان‌شناسی<small>{count(handbook.length)}</small></a>
+</nav>
 <p role="status" id="matches"></p>
-<div class="columns">
+<section id="anatomy" data-group>
+  <h2>ساختارهای مغز</h2>
+  <div class="anatomy-list">
+      {anatomy.map(chapter => <div data-group>
+        <a class="row" data-term="" href={pagePath(chapter.slug)}>{chapter.title}<small>{count(chapter.regions.length)} ساختار</small></a>
+        {chapter.regions.map(r => <a hidden data-region data-term={r.name} href={`${pagePath(chapter.slug)}#r-${r.code}`}>{r.fa}</a>)}
+      </div>)}
+  </div>
+</section>
+<section id="assessment" data-group>
+  <h2>ارزیابی شناختی</h2>
+  <div class="index-list">
+    <a data-term="EEG" href="/encyclopedia/eeg/"><strong>ثبت و تحلیل نوار مغز</strong><span>در {count(cases.length)} نمونهٔ ثبت‌شده، تغییر موج‌ها را هنگام استراحت، حرکت و محاسبه دنبال کنید.</span></a>
+    <a data-term="MRI" href="/mri/"><strong>تصویربرداری مغز</strong><span>یک ساختار را در سه نمای تصویر ام‌آر‌آی پیدا کنید.</span></a>
+    <a data-term="بالینی EEG MRI" href="/clinical/"><strong>مقایسهٔ بالینی</strong><span>نمونه‌ها را با ثبت مرجع مقایسه کنید و ببینید از هر تفاوت چه نتیجه‌ای می‌توان گرفت.</span></a>
+  </div>
+</section>
   <div id="topics" data-group>
-    {groups.map(group => <section data-group>
+    {groups.map((group,i) => <section id={'topic-group-'+i} data-group>
       <h2>{group}</h2>
       <div class="questions">
         {topics.filter(t => t.topic.group === group).map(t =>
@@ -31,27 +51,31 @@ const count = (n:number) => n.toLocaleString('fa-IR');
       </div>
     </section>)}
   </div>
-  <aside data-group>
-    <section id="anatomy" data-group>
-      <h2>ساختارهای مغز</h2>
-      {anatomy.map(chapter => <div data-group>
-        <a class="row" data-term="" href={pagePath(chapter.slug)}>{chapter.title}<small>{count(chapter.regions.length)} ساختار</small></a>
-        {chapter.regions.map(r => <a hidden data-region data-term={r.name} href={`${pagePath(chapter.slug)}#r-${r.code}`}>{r.fa}</a>)}
-      </div>)}
-    </section>
-    <section data-group>
-      <h2>ارزیابی شناختی</h2>
-      {overview.slice().reverse().map(item => <a data-term={item.slug} href={pagePath(item.slug)}><strong>{item.title}</strong><span>{item.description}</span></a>)}
-    </section>
-  </aside>
+<div id="handbook" data-group>
+  <nav id="chapters" aria-label="فصل‌های راهنما">
+    {Object.entries(chapters).map(([id,name])=><a href={'#chapter-'+id}>{name}</a>)}
+  </nav>
+  {Object.entries(chapters).map(([id,name])=><section id={'chapter-'+id} data-group>
+    <h2>{name}</h2>
+    <div class="index-list">
+      {handbook.filter(t=>t.group===id).map(t=>
+        <a data-term={[t.english,t.aliases,name].join(' ')} href={pagePath(t.slug)}>
+          <strong>{t.title}</strong><span>{t.description}</span>
+        </a>)}
+    </div>
+  </section>)}
 </div>
 <script is:inline>
   const label = document.getElementById('search-label');
   label.hidden = false;
-  const normalize = s => s.toLowerCase().replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[\s\u200c\u064b-\u065f]/g,'');
+  const normalize = s => s.toLowerCase().replace(/[أإآ]/g,'ا').replace(/[-–—]/g,'').replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[\s\u200c\u064b-\u065f]/g,'');
   const terms = Array.from(document.querySelectorAll('[data-term]'), a => [a, normalize(a.textContent + a.dataset.term)]);
-  label.querySelector('input').addEventListener('input', e => {
+  const field = label.querySelector('input');
+  window.addEventListener('pagehide', () => history.replaceState({...history.state, filter:field.value}, ''));
+  field.addEventListener('input', e => {
     const q = normalize(e.target.value);
+    document.getElementById('chapters').hidden = !!q;
+
     let count = 0;
     for (const [a, text] of terms) {
       a.hidden = q ? !text.includes(q) : a.hasAttribute('data-region');
@@ -60,27 +84,62 @@ const count = (n:number) => n.toLocaleString('fa-IR');
     document.querySelectorAll('[data-group]').forEach(g => g.hidden = !g.querySelector('[data-term]:not([hidden])'));
     document.getElementById('matches').textContent = !q ? '' : count ? count.toLocaleString('fa-IR') + ' نتیجه' : 'نتیجه‌ای پیدا نشد. واژهٔ کوتاه‌تری را امتحان کنید.';
   });
+  document.querySelectorAll('.routes a[href^="#"], #docs-tree a[href^="#"]').forEach(a=>a.addEventListener('click',()=>{
+    if (!field.value) return;
+    field.value='';
+    field.dispatchEvent(new Event('input'));
+  }));
+  if(history.state?.filter) {
+    field.value = history.state.filter;
+    field.dispatchEvent(new Event('input'));
+  }
 </script>
 <style>
   [hidden] { display:none!important }
-  header { display:grid; grid-template-columns:1.1fr 1fr; align-items:center; gap:2rem; padding:3rem 0 }
-  header h1 { font-size:clamp(2rem,4.4vw,3.9rem); line-height:1.35 }
-  figure { margin:0; aspect-ratio:1.24; position:relative; overflow:hidden; mix-blend-mode:multiply; mask-image:radial-gradient(ellipse 54% 54% at 51% 48%,black 80%, transparent 96%) }
+  header { display:grid; grid-template-columns:1.1fr 1fr; align-items:center; gap:2rem; padding:.6rem 0 1.5rem }
+  header h1 { font-size:clamp(2rem,4.6cqw,4.1rem); line-height:1.35 }
+  figure { margin:0; aspect-ratio:1.6; position:relative; overflow:hidden; mix-blend-mode:multiply; mask-image:radial-gradient(ellipse 54% 54% at 51% 48%,black 80%, transparent 96%) }
   img { position:absolute; width:145%; max-width:none; height:auto; left:0; top:0 }
   label { display:flex; align-items:center; padding:.8rem 1rem; background:#e7eae1; gap:.7rem; border-radius:1rem }
   label:focus-within { outline:2px solid #347468 }
   input { font:inherit; width:100%; min-width:0; color:inherit; background:none; outline:none; border:none }
+  nav a {display:inline-flex;gap:6px;align-items:center;text-decoration:none}
   nav { display:flex; gap:1.3rem; margin-top:.8rem; font-size:.9rem; flex-wrap:wrap }
-  .questions { display:grid; grid-template-columns:repeat(2,1fr); gap:1rem 2rem }
+
   section a { display:block; text-decoration:none }
   strong { font-size:1.12rem }
   span { display:block; color:#506460; font-size:.95rem; line-height:1.9 }
   section a.row { display:flex; justify-content:space-between; padding:.45rem 0 }
   small { color:#61716b }
   [data-region] { font-size:.94rem; padding-inline-start:1rem }
-  aside section + section a { margin-bottom:1rem }
+  .routes {margin:0 0 1.2rem;gap:1rem 2.2rem;font-size:1rem;font-weight:700}
+  .routes a {gap:9px}
+  .routes small {font-weight:450}
+  .anatomy-list {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.4rem 2.5rem}
+  .row {gap:1rem;font-weight:650}
+  .row small {white-space:nowrap;font-weight:400}
+  @container (max-width:740px) {
+    .routes {display:grid;grid-template-columns:1fr 1fr;gap:1rem;font-size:.9rem}
+    .routes small {display:none}
+    .routes a {gap:6px}
+  }
+  #chapters {margin:0 0 1rem;gap:.75rem 1.6rem}
+  @media(min-width:961px){#chapters{display:none}}
+  #chapters a {text-decoration:underline;text-underline-offset:.4em;text-decoration-color:#b9cbc3}
+  .index-list,.questions {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:1.85rem clamp(1.6rem,3vw,4rem)}
+  section a span {margin-top:.35rem}
+  h2 {margin-bottom:1.3rem}
+  figure {max-height:300px}
+  img {top:50%;transform:translateY(-50%)}
+  @container (max-width: 800px) {
+    header {display:block}
+    figure {display:none}
+  }
+  #handbook section {padding-block:2rem}
+
+  @media(max-width:620px){.index-list {grid-template-columns:1fr;gap:1rem}}
   #matches:empty { display:none }
-  .columns:has(> [hidden]) { display:block }
+
   @media(max-width:760px) {
     header { display:block; padding:1.6rem 0 }
     figure { display:none }
